@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>玩家视觉验收 — 18 骨骼 + 绑带</title>
+<style>
+  body { background: #18202c; color: #fcfcfc; font: 12px/1.4 monospace; margin: 0; padding: 12px; }
+  h2 { font-size: 13px; margin: 16px 0 6px; color: #fcd8e8; }
+  canvas { image-rendering: pixelated; background: #5c94fc; display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cell { text-align: center; }
+  .cell span { display: block; font-size: 10px; color: #a8c0d8; padding-top: 2px; }
+  #err { color: #fc8c28; font-weight: bold; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="err"></div>
+<div id="out"></div>
+<script type="module">
+import { drawPlayer, getGunGeometry } from '../src/game/engine/Sprites.js'
+import { COLORS, PLAYER_W, PLAYER_H, PLAYER_H_CROUCH } from '../src/game/constants.js'
+
+const out = document.getElementById('out')
+const errBox = document.getElementById('err')
+
+// 当前 section 的行容器 (cell 会追加到这里)
+let currentRow = null
+
+// 单元: 画布 WxH 像素, 游戏坐标区域为 [0, W/Z] x [0, H/Z]
+function cell(W, H, Z) {
+  const d = document.createElement('div')
+  d.className = 'cell'
+  const c = document.createElement('canvas')
+  c.width = W; c.height = H
+  const s = document.createElement('span')
+  d.appendChild(c); d.appendChild(s)
+  ;(currentRow || out).appendChild(d)
+  const ctx = c.getContext('2d')
+  ctx.fillStyle = COLORS.sky
+  ctx.fillRect(0, 0, W, H)
+  return { ctx, label: s, Z, W, H }
+}
+
+function section(title) {
+  const h = document.createElement('h2')
+  h.textContent = title
+  out.appendChild(h)
+  const r = document.createElement('div')
+  r.className = 'row'
+  out.appendChild(r)
+  currentRow = r
+  return r
+}
+
+// 把角色放到画布中央: 返回绘制用的游戏坐标 (碰撞盒左上角)
+function place(c, marginBottom = 5, boxH = PLAYER_H) {
+  const gh = c.H / c.Z
+  const gw = c.W / c.Z
+  return { gx: gw / 2 - PLAYER_W / 2, gy: gh - marginBottom - boxH, gh, gw, boxH }
+}
+
+// 绘制一个玩家 (放大显示)
+// opts.crop: {x, y, w, h} —— 游戏坐标下的取景框 (用于特写)
+// opts.variant: 'red' | 'blue' —— 头带颜色
+function render(c, state, aim, frame, dir = 1, weapon = 'S', deathTimer = 0, opts = {}) {
+  const { ctx, Z } = c
+  const boxH = state === 'crouch' ? PLAYER_H_CROUCH : PLAYER_H
+  const marginBottom = opts.marginBottom === undefined ? 5 : opts.marginBottom
+  const p = place(c, marginBottom, boxH)
+  const gy = p.gy
+
+  // 参考: 碰撞盒轮廓 + 地面线
+  if (opts.refBox !== false) {
+    ctx.save()
+    ctx.setTransform(Z, 0, 0, Z, 0, 0)
+    ctx.strokeStyle = 'rgba(255,255,255,0.40)'
+    ctx.lineWidth = 0.4
+    ctx.strokeRect(p.gx, gy, PLAYER_W, boxH)
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)'
+    ctx.lineWidth = 0.4
+    ctx.beginPath()
+    ctx.moveTo(0, gy + boxH); ctx.lineTo(p.gw, gy + boxH)
+    ctx.stroke()
+    ctx.restore()
+  }
+
+  ctx.save()
+  ctx.setTransform(Z, 0, 0, Z, 0, 0)
+  if (opts.crop) {
+    // 取景框在**游戏坐标**下 (需先施加缩放变换再裁剪)
+    ctx.beginPath()
+    ctx.rect(opts.crop.x, opts.crop.y, opts.crop.w, opts.crop.h)
+    ctx.clip()
+  }
+  drawPlayer(ctx, p.gx, gy, PLAYER_W, boxH, dir, state, aim, frame, weapon, deathTimer, null, opts.variant || 'red')
+  ctx.restore()
+  return { p, gy, boxH }
+}
+
+// 画一个枪口标记 (黄圈)
+function markMuzzle(c, g, gy, boxH) {
+  const { ctx, Z } = c
+  ctx.save()
+  ctx.setTransform(Z, 0, 0, Z, 0, 0)
+  ctx.strokeStyle = '#fcfc28'
+  ctx.lineWidth = 0.5
+  ctx.beginPath(); ctx.arc(g.muzzleX, g.muzzleY, 1.6, 0, Math.PI * 2); ctx.stroke()
+  ctx.restore()
+}
+
+try {
+  // --- A. 8 个姿态 ---
+  const poses = [
+    ['stand', 0, 0, '站立 stand'],
+    ['run', 0, 7, '跑动 run'],
+    ['jump', 0, 0, '跳跃 jump'],
+    ['crouch', 0, 0, '蹲下 crouch'],
+    ['stand', -1.1, 0, '上瞄准 aimup'],
+    ['stand', 1.1, 0, '下瞄准 aimdown'],
+    ['stand', -0.75, 0, '斜上 aimdiag'],
+    ['die', 0, 0, '死亡 die']
+  ]
+  const rowA = section('A. 玩家 8 个姿态 (白框=碰撞盒 14x22, 视觉 2 倍, 脚底锚定, 红枪管)')
+  for (const [state, aim, frame, label] of poses) {
+    const c = cell(160, 160, 3)
+    render(c, state, aim, frame, 1, 'S', state === 'die' ? 20 : 0)
+    c.label.textContent = label
+  }
+
+  // --- B. 头带特写 (1P 红 / 2P 蓝) ---
+  const Z = 8
+  const CELL_W = 20 * Z   // 游戏区 20 宽 (容得下飘带)
+  const CELL_H = 50 * Z   // 游戏区 50 高
+  const HEAD_CROP = { dx: -10, dy: -3, w: 20, h: 14 }
+  const rowB = section('B. 头带特写 (1P 纯红 / 2P 纯蓝, 无白条纹)')
+  for (const variant of ['red', 'blue']) {
+    for (const frame of [0, 6]) {
+      const c = cell(CELL_W, CELL_H, Z)
+      const gh = c.H / c.Z, gw = c.W / c.Z
+      render(c, 'stand', 0, frame, -1, 'S', 0, {
+        marginBottom: 3, refBox: false, variant,
+        crop: { x: gw / 2 + HEAD_CROP.dx, y: gh - 3 - 44 + HEAD_CROP.dy, w: HEAD_CROP.w, h: HEAD_CROP.h }
+      })
+      c.label.textContent = variant + ' f' + frame
+    }
+  }
+
+  // --- B2. 飘带方向随状态变化 ---
+  // 注意: 蹲姿头部比站立低很多, 所以按各状态的实际视觉高单独取景
+  const rowB2 = section('B2. 飘带方向: stand 轻摆 / run 向后拉直 / jump 向上后飘 / crouch 下垂贴背')
+  const HEAD_CROP2 = { dx: -10, dy: -3, w: 20, h: 15 }
+  for (const [state, frame, visH, label] of [['stand', 0, 44, 'stand'], ['run', 3, 44, 'run'], ['jump', 0, 44, 'jump'], ['crouch', 0, 26, 'crouch']]) {
+    const c = cell(CELL_W, CELL_H, Z)
+    const gh = c.H / c.Z, gw = c.W / c.Z
+    render(c, state, 0, frame, -1, 'S', 0, {
+      marginBottom: 3, refBox: false,
+      crop: { x: gw / 2 + HEAD_CROP2.dx, y: gh - 3 - visH + HEAD_CROP2.dy, w: HEAD_CROP2.w, h: HEAD_CROP2.h }
+    })
+    c.label.textContent = label
+  }
+
+  // --- C. 24 帧跑动连续帧 ---
+  const rowC = section('C. 24 帧跑动连续帧 (躯干前倾 + 垂直弹跳 + 提膝 + 枪口恒定)')
+  for (let i = 0; i < 24; i++) {
+    const c = cell(90, 110, 2)
+    render(c, 'run', 0, i, 1, 'S', 0, { marginBottom: 3, refBox: false })
+    c.label.textContent = 'f' + i
+  }
+
+  // --- C2. 8 帧跳跃连续帧 ---
+  const rowC2 = section('C2. 8 帧跳跃连续帧 (收腿提膝, 头顶保持站立高度)')
+  for (let i = 0; i < 8; i++) {
+    const c = cell(90, 110, 2)
+    render(c, 'jump', 0, i, 1, 'S', 0, { marginBottom: 3, refBox: false })
+    c.label.textContent = 'f' + i
+  }
+
+  // --- D. 枪口对齐 ---
+  const rowD = section('D. 枪口对齐: 黄圈 = getGunGeometry.muzzle (子弹生成点) 应与红枪管末端重合')
+  for (const [state, aim, label] of [['stand', 0, '水平'], ['stand', -1.1, '上'], ['stand', 1.1, '下'], ['run', 0, '跑动'], ['crouch', 0, '蹲下'], ['jump', 0, '跳跃']]) {
+    const c = cell(160, 160, 3)
+    const r = render(c, state, aim, 0, 1, 'S', 0)
+    const g = getGunGeometry(r.p.gx, r.gy, PLAYER_W, r.boxH, 1, state, aim, 0)
+    markMuzzle(c, g, r.gy, r.boxH)
+    c.label.textContent = label
+  }
+
+  // --- E. 左右镜像 ---
+  const rowE = section('E. 左右镜像对称 (同一姿态, 朝左)')
+  for (const [state, aim, label] of [['stand', 0, '站立'], ['run', 0, '跑动'], ['stand', -1.1, '上瞄准']]) {
+    const c = cell(160, 160, 3)
+    render(c, state, aim, 0, -1, 'S', 0)
+    c.label.textContent = label
+  }
+
+  // --- F. 2P 蓝色头带全身 ---
+  const rowF = section('F. 2P 蓝色头带 (纯蓝, 与 1P 红色区分)')
+  for (const [state, label] of [['stand', 'stand'], ['run', 'run'], ['jump', 'jump'], ['crouch', 'crouch']]) {
+    const c = cell(160, 160, 3)
+    render(c, state, 0, 0, 1, 'S', 0, { variant: 'blue' })
+    c.label.textContent = label
+  }
+
+  // --- 导出接口: 把 canvas 转成 PNG dataURL ---
+  window.__shots = {
+    rowCount() { return document.querySelectorAll('#out .row').length },
+    // 导出某个 row 的所有 canvas 为 PNG (横向拼接)
+    exportRow(rowIndex) {
+      const row = [...document.querySelectorAll('#out .row')][rowIndex]
+      const cs = [...row.querySelectorAll('canvas')]
+      const cw = Math.max(...cs.map(c => c.width)), ch = Math.max(...cs.map(c => c.height))
+      const big = document.createElement('canvas')
+      big.width = (cw + 6) * cs.length
+      big.height = ch
+      const g = big.getContext('2d')
+      g.fillStyle = '#5c94fc'
+      g.fillRect(0, 0, big.width, big.height)
+      cs.forEach((c, i) => g.drawImage(c, i * (cw + 6), 0))
+      return big.toDataURL('image/png')
+    },
+    exportCell(rowIndex, cellIndex) {
+      const row = [...document.querySelectorAll('#out .row')][rowIndex]
+      const c = [...row.querySelectorAll('canvas')][cellIndex]
+      return c.toDataURL('image/png')
+    },
+    async upload(url, name, dataUrl) {
+      const res = await fetch(url + '/shot?name=' + encodeURIComponent(name), {
+        method: 'POST',
+        body: dataUrl
+      })
+      return await res.text()
+    },
+    // 把整页各 row 一次性导出并上传 (返回每行的状态)
+    async uploadAll(url, names) {
+      const rows = [...document.querySelectorAll('#out .row')]
+      const out = []
+      for (let i = 0; i < rows.length; i++) {
+        const msg = await this.upload(url, names[i] || ('row' + i + '.png'), this.exportRow(i))
+        out.push(msg)
+      }
+      return out
+    },
+    // 逐个 cell 导出 (一个 cell 一张 PNG, 便于单张核对)
+    async uploadCells(url, rowIndex, names) {
+      const row = [...document.querySelectorAll('#out .row')][rowIndex]
+      const cs = [...row.querySelectorAll('canvas')]
+      const out = []
+      for (let i = 0; i < cs.length; i++) {
+        const msg = await this.upload(url, names[i] || ('cell' + i + '.png'), cs[i].toDataURL('image/png'))
+        out.push(msg)
+      }
+      return out
+    }
+  }
+} catch (e) {
+  errBox.textContent = 'ERROR: ' + e.message + '\n' + e.stack
+}
+</script>
+</body>
+</html>

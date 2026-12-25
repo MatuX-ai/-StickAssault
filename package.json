@@ -1,0 +1,39 @@
+{
+  "name": "stick-assault-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "cap:build": "vite build && npx cap sync android",
+    "cap:apk": "cd android && gradlew.bat assembleDebug",
+    "build:minigame": "vite build --config vite.config.minigame.js",
+    "snapshot": "node scripts/snapshot.mjs --check",
+    "snapshot:write": "node scripts/snapshot.mjs --write",
+    "snapshot:compare": "node scripts/snapshot/compare.mjs --frames 240",
+    "test:muzzle": "node scripts/check-muzzle.mjs",
+    "test:flip": "node scripts/check-flip.mjs",
+    "test:audio": "node scripts/check-audio.mjs",
+    "test:runpose": "node scripts/check-run-pose.mjs",
+    "test:collision": "node scripts/check-collision-equivalence.mjs --check",
+    "test:uihit": "node scripts/check-ui-hit.mjs",
+    "collision:write": "node scripts/check-collision-equivalence.mjs --write",
+    "shots": "node scripts/export-shots.mjs",
+    "shots:ui": "node scripts/shot-server.mjs",
+    "shot:server": "node scripts/shot-server.mjs",
+    "test:wechat": "node scripts/mock-wechat.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/cli": "^8.5.3",
+    "@capacitor/core": "^8.5.3",
+    "vue": "^3.4.21"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "sharp": "^0.35.5",
+    "vite": "^5.2.0"
+  }
+}

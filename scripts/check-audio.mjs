@@ -1,0 +1,247 @@
+#!/usr/bin/env node
+// 音效差异化验证 (阶段 3A 后续)
+//
+// 目的: 验证"不同子弹有不同音效"确实成立, 且 BGM 与音效使用独立总线。
+// 做法: 用 mock Web Audio 记录每次音效实际合成的波形参数
+//       (振荡器类型 / 频率 / 音量 / 时长 / 输出总线), 再做两两比对。
+//
+// 检查项:
+//   A. 六个武器音效 (shoot/machineGun/spread/laser/fireball/flash) 的合成签名两两不同
+//   B. 每个武器音效的波形特征符合设计意图 (音色/音高走向)
+//   C. 音效走 sfxBus, BGM 走 musicBus (两条总线互不干扰)
+//   D. 各音效音量处于可听范围, 且音效总线音量高于音乐总线
+//
+// 用法: node scripts/check-audio.mjs
+
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(__dirname, '..')
+
+let failures = 0
+let checks = 0
+function check(name, condition, detail = '') {
+  checks++
+  if (condition) console.log(`  [PASS] ${name}`)
+  else { failures++; console.error(`  [FAIL] ${name}${detail ? ' -> ' + detail : ''}`) }
+}
+
+// ---------------------------------------------------------------- mock Web Audio
+function createMockCtx() {
+  const log = []
+  const nodes = { gain: [], filter: [], buffer: [] }
+  let currentTime = 0
+
+  const mkParam = (initial) => {
+    const events = []
+    return {
+      value: initial,
+      events,
+      setValueAtTime(v, t) { events.push({ type: 'set', v, t }); return this },
+      exponentialRampToValueAtTime(v, t) { events.push({ type: 'exp', v, t }); return this },
+      linearRampToValueAtTime(v, t) { events.push({ type: 'lin', v, t }); return this }
+    }
+  }
+
+  const ctx = {
+    get currentTime() { return currentTime },
+    get sampleRate() { return 48000 },
+    get state() { return 'running' },
+    get destination() { return { id: 'destination' } },
+    resume() { return Promise.resolve() },
+    createOscillator() {
+      const rec = { kind: 'osc', type: null, freqParam: null, start: null, stop: null, out: null, gainRec: null }
+      const freq = mkParam(440)
+      rec.freqParam = freq
+      const osc = {
+        get type() { return rec.type },
+        set type(v) { rec.type = v },
+        frequency: freq,
+        connect(dst) {
+          rec.out = dst
+          // 记录该振荡器直连的增益节点 (用于统计峰值音量)
+          if (dst && dst.__gainRec) rec.gainRec = dst.__gainRec
+          return dst
+        },
+        start(t) { rec.start = t; log.push(rec) },
+        stop(t) { rec.stop = t }
+      }
+      return osc
+    },
+    createGain() {
+      const rec = { kind: 'gain', value: 1, events: [], out: null }
+      const g = {
+        __gainRec: rec,
+        gain: {
+          get value() { return rec.value },
+          set value(v) { rec.value = v },
+          setValueAtTime(v, t) { rec.events.push({ v, t }); return this },
+          exponentialRampToValueAtTime(v, t) { rec.events.push({ v, t }); return this }
+        },
+        connect(dst) { rec.out = dst; return dst }
+      }
+      nodes.gain.push(rec)
+      return g
+    },
+    createBuffer(ch, len, rate) {
+      const rec = { kind: 'buffer', len, rate, out: null }
+      const b = {
+        getChannelData: () => new Float32Array(len),
+        connect(dst) { rec.out = dst; return dst }
+      }
+      nodes.buffer.push(rec)
+      return b
+    },
+    createBufferSource() {
+      const rec = { kind: 'src', out: null, start: null, stop: null }
+      const s = {
+        buffer: null,
+        connect(dst) { rec.out = dst; return dst },
+        start(t) { rec.start = t; log.push(rec) },
+        stop(t) { rec.stop = t }
+      }
+      return s
+    },
+    createBiquadFilter() {
+      const rec = { kind: 'filter', type: null, freq: null, out: null }
+      const f = {
+        get type() { return rec.type },
+        set type(v) { rec.type = v },
+        frequency: { value: 0 },
+        connect(dst) { rec.out = dst; return dst }
+      }
+      nodes.filter.push(rec)
+      return f
+    }
+  }
+  return { ctx, log, nodes }
+}
+
+async function main() {
+  // mock 浏览器全局 (platform/web.js 依赖 window)
+  const { ctx, log, nodes } = createMockCtx()
+  globalThis.window = {
+    innerWidth: 1024, innerHeight: 768, devicePixelRatio: 1,
+    location: { search: '' },
+    addEventListener() {}, removeEventListener() {},
+    AudioContext: function () { return ctx },
+    webkitAudioContext: function () { return ctx }
+  }
+  globalThis.document = {
+    hidden: false, addEventListener() {}, removeEventListener() {},
+    createElement: () => ({ getContext: () => null, style: {} })
+  }
+  globalThis.localStorage = {
+    _m: new Map(),
+    getItem(k) { return this._m.has(k) ? this._m.get(k) : null },
+    setItem(k, v) { this._m.set(k, v) }
+  }
+
+  const platform = (await import('../src/platform/index.js')).default
+  const webAdapter = await import('../src/platform/web.js')
+  platform.registerPlatform('web', webAdapter)
+  platform.selectPlatform('web')
+
+  const { AudioSystem } = await import('../src/game/engine/Audio.js')
+  const audio = new AudioSystem()
+  audio.init()
+
+  console.log('=== A. 总线结构 ===')
+  check('已创建音效总线 sfxBus', !!audio.sfxBus)
+  check('已创建音乐总线 musicBus', !!audio.musicBus)
+  check('sfxBus 与 musicBus 是不同节点', audio.sfxBus !== audio.musicBus)
+  check('音效总线音量 = 1.0', audio.sfxBus && audio.sfxBus.gain.value === 1.0,
+    String(audio.sfxBus && audio.sfxBus.gain.value))
+  check('音乐总线音量 < 音效总线 (BGM 不盖音效)',
+    audio.musicBus.gain.value < audio.sfxBus.gain.value,
+    `music=${audio.musicBus.gain.value} sfx=${audio.sfxBus.gain.value}`)
+
+  console.log('\n=== B. 各武器音效的合成签名 ===')
+  const WEAPON_SFX = ['shoot', 'machineGun', 'spread', 'laser', 'fireball', 'flash']
+  const signatures = {}
+  for (const name of WEAPON_SFX) {
+    log.length = 0
+    nodes.gain.length = 0
+    audio[name]()
+    // 签名: 每个振荡器的 (类型, 起始频率, 时长) + 是否有噪声
+    const oscs = log.filter(r => r.kind === 'osc').map(r => {
+      const f0 = r.freqParam.events.find(e => e.type === 'set')
+      const fEnd = r.freqParam.events.find(e => e.type === 'exp')
+      const peak = r.gainRec ? Math.max(...r.gainRec.events.map(e => e.v)) : 0
+      const dur = fEnd && f0 ? +(fEnd.t - f0.t).toFixed(3) : 0
+      return { type: r.type, f0: f0 ? Math.round(f0.v) : null, fEnd: fEnd ? Math.round(fEnd.v) : null, dur, peak: +peak.toFixed(3) }
+    })
+    const hasNoise = nodes.buffer.length > 0
+    signatures[name] = { oscs, hasNoise }
+    console.log(`  ${name.padEnd(11)}: ${JSON.stringify(oscs)}${hasNoise ? ' +噪声' : ''}`)
+  }
+
+  console.log('\n=== C. 两两签名互不相同 ===')
+  const names = Object.keys(signatures)
+  let dupPairs = []
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i + 1; j < names.length; j++) {
+      const a = JSON.stringify(signatures[names[i]])
+      const b = JSON.stringify(signatures[names[j]])
+      if (a === b) dupPairs.push(`${names[i]} == ${names[j]}`)
+    }
+  }
+  check('六个武器音效签名两两不同', dupPairs.length === 0, dupPairs.join('; '))
+
+  console.log('\n=== D. 音色特征符合设计意图 ===')
+  const hasType = (name, type) => signatures[name].oscs.some(o => o.type === type)
+  const maxFreq = (name) => Math.max(...signatures[name].oscs.map(o => o.f0 || 0))
+  const minFreq = (name) => Math.min(...signatures[name].oscs.map(o => o.f0 || 99999))
+
+  check('普通弹 shoot: 方波', hasType('shoot', 'square'))
+  check('机关枪 machineGun: 方波', hasType('machineGun', 'square'))
+  check('散弹 spread: 方波', hasType('spread', 'square'))
+  check('激光 laser: 锯齿波', hasType('laser', 'sawtooth'))
+  check('喷火 fireball: 三角波', hasType('fireball', 'triangle'))
+  check('闪光弹 flash: 正弦波', hasType('flash', 'sine'))
+
+  check('激光起始频率 > 散弹 (更尖锐)', maxFreq('laser') > maxFreq('spread'),
+    `laser=${maxFreq('laser')} spread=${maxFreq('spread')}`)
+  check('喷火起始频率最低 (低沉轰鸣)', minFreq('fireball') < minFreq('shoot'),
+    `fireball=${minFreq('fireball')} shoot=${minFreq('shoot')}`)
+  check('闪光弹含高频正弦 (>2000Hz)', signatures.flash.oscs.some(o => o.type === 'sine' && o.f0 >= 2000),
+    JSON.stringify(signatures.flash.oscs))
+  check('喷火含噪声气流声', signatures.fireball.hasNoise === true)
+  check('激光为下行扫频 (fEnd < f0)', signatures.laser.oscs.some(o => o.fEnd !== null && o.fEnd < o.f0),
+    JSON.stringify(signatures.laser.oscs))
+  check('散弹为上行扫频 (fEnd > f0)', signatures.spread.oscs.some(o => o.fEnd !== null && o.fEnd > o.f0),
+    JSON.stringify(signatures.spread.oscs))
+
+  console.log('\n=== E. 音量可听范围 ===')
+  for (const name of WEAPON_SFX) {
+    const peak = Math.max(...signatures[name].oscs.map(o => o.peak))
+    check(`${name} 峰值音量 >= 0.15`, peak >= 0.15, String(peak))
+  }
+
+  console.log('\n=== F. 音效与 BGM 走不同总线 ===')
+  {
+    // 播放音效: 增益节点最终应连到 sfxBus
+    log.length = 0; nodes.gain.length = 0
+    audio.shoot()
+    const sfxGains = nodes.gain.filter(g => g.out === audio.sfxBus)
+    check('音效的增益节点连到 sfxBus', sfxGains.length > 0, `${sfxGains.length} 个`)
+
+    // 播放 BGM: 增益节点应连到 musicBus
+    log.length = 0; nodes.gain.length = 0
+    audio.startMusic()
+    const musicGains = nodes.gain.filter(g => g.out === audio.musicBus)
+    check('BGM 的增益节点连到 musicBus', musicGains.length > 0, `${musicGains.length} 个`)
+    check('BGM 使用三角波/正弦 (与武器方波/锯齿区分)', log.some(r => r.kind === 'osc' && r.type === 'triangle'))
+    audio.stopMusic()
+  }
+
+  console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)
+  if (failures > 0) {
+    console.error(`[check-audio] ${failures} 项失败`)
+    process.exit(1)
+  }
+  console.log('[check-audio] 全部通过')
+}
+
+main().catch((e) => { console.error(e); process.exit(1) })

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>UI 视觉验收 — STICK ASSAULT · 火柴突击</title>
+<style>
+  body { background: #0b1020; color: #fcfcfc; font: 12px/1.5 monospace; margin: 0; padding: 16px; }
+  h2 { font-size: 13px; margin: 18px 0 6px; color: #28e8fc; }
+  canvas { image-rendering: pixelated; display: block; background: #000; }
+  #stage { position: absolute; left: -10000px; top: 0; }
+  #log { white-space: pre-wrap; color: #a8b0c8; }
+  .cell { margin-bottom: 10px; }
+  .cell span { display: block; font-size: 10px; color: #a8b0c8; padding-top: 3px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="out"></div>
+<pre id="log"></pre>
+
+<script type="module">
+import { Game } from '../src/game/engine/Game.js'
+import { GAME_WIDTH, GAME_HEIGHT } from '../src/game/constants.js'
+import platform from '../src/platform/index.js'
+import * as webPlatform from '../src/platform/web.js'
+
+const log = (s) => { document.getElementById('log').textContent += s + '\n' }
+const errors = []
+window.addEventListener('error', (e) => errors.push('pageerror: ' + e.message))
+window.addEventListener('unhandledrejection', (e) => errors.push('unhandledrejection: ' + e.reason))
+const origError = console.error
+console.error = (...a) => { errors.push('console.error: ' + a.map(String).join(' ')); origError(...a) }
+
+platform.registerPlatform('web', webPlatform)
+platform.selectPlatform('web')
+
+// 逻辑画布: 512x288, CSS 尺寸严格等于逻辑尺寸 -> beginFrame 的视图变换为
+// scale = max(512/512, 288/288) = 1, offset = 0  =>  真正的 1:1 逻辑画布。
+// 导出时按 2x 放大到 1024x576 (横向), 不用竖屏旋转裁切图判断。
+const Z = 2
+const stage = document.getElementById('stage')
+const canvas = document.createElement('canvas')
+canvas.style.width = GAME_WIDTH + 'px'
+canvas.style.height = GAME_HEIGHT + 'px'
+canvas.style.display = 'block'
+stage.appendChild(canvas)
+
+const game = new Game(canvas)
+// 验收固定为桌面网页键盘模式 (不受浏览器窗口宽度影响, 显示底部按键说明条)
+game.ui.touchMode = false
+game.start()
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms))
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+
+// 把当前游戏画布导出为 2x 横向 PNG (dataURL)
+function capture() {
+  const out = document.createElement('canvas')
+  out.width = GAME_WIDTH * Z
+  out.height = GAME_HEIGHT * Z
+  const g = out.getContext('2d')
+  g.imageSmoothingEnabled = false
+  g.drawImage(canvas, 0, 0, out.width, out.height)
+  return out.toDataURL('image/png')
+}
+
+async function upload(name, dataUrl) {
+  try {
+    const res = await fetch('http://127.0.0.1:4180/shot?name=' + encodeURIComponent(name), {
+      method: 'POST', body: dataUrl
+    })
+    return await res.text()
+  } catch (e) {
+    return 'upload failed: ' + e.message
+  }
+}
+
+function showPreview(name, dataUrl) {
+  const cell = document.createElement('div')
+  cell.className = 'cell'
+  const img = document.createElement('img')
+  img.src = dataUrl
+  img.style.width = (GAME_WIDTH * Z) + 'px'
+  img.style.imageRendering = 'pixelated'
+  const cap = document.createElement('span')
+  cap.textContent = name + '  (' + GAME_WIDTH + 'x' + GAME_HEIGHT + ' 逻辑 -> ' + GAME_WIDTH * Z + 'x' + GAME_HEIGHT * Z + ')'
+  cell.appendChild(img)
+  cell.appendChild(cap)
+  document.getElementById('out').appendChild(cell)
+}
+
+async function main() {
+  const shots = []
+  const grab = async (name) => {
+    await nextFrame()
+    const dataUrl = capture()
+    showPreview(name, dataUrl)
+    const msg = await upload(name, dataUrl)
+    shots.push({ name, msg })
+    log('saved ' + name + ' -> ' + msg)
+  }
+
+  // 1. 菜单 (启动画面)
+  game.setState('menu')
+  game.frame = 42
+  await grab('ui-menu.png')
+
+  // 2. 进入游戏, 抓 HUD
+  game.startGame()
+  game.score = 24800
+  if (game.player) { game.player.lives = 3; game.player.weapon = 'L' }
+  game.setState('playing')
+  await nextFrame()
+  await nextFrame()
+  await grab('ui-hud.png')
+
+  // 3. 暂停
+  game.setState('paused')
+  await grab('ui-pause.png')
+
+  // 4. Game Over
+  game.score = 12480
+  game.setState('gameover')
+  await grab('ui-gameover.png')
+
+  // 5. Victory
+  game.score = 31600
+  game.setState('victory')
+  await grab('ui-victory.png')
+
+  window.__shots = { shots, errors }
+  log('errors: ' + errors.length)
+  for (const e of errors) log('  ' + e)
+  log('done')
+}
+
+main().catch(e => { log('FATAL ' + e.message + '\n' + e.stack); window.__shots = { error: String(e) } })
+</script>
+</body>
+</html>
