@@ -1,7 +1,7 @@
 import {
-  PLAYER_SPEED, JUMP_POWER, PLAYER_W, PLAYER_H, PLAYER_H_CROUCH,
+  PLAYER_SPEED, JUMP_POWER, PLAYER_W, PLAYER_H, PLAYER_H_CROUCH, PLAYER_H_PRONE,
   GRAVITY, MAX_FALL, WEAPONS, DEFAULT_WEAPON, FALCON_LETTER,
-  INVULN_FRAMES, DROP_THROUGH_FRAMES,
+  INVULN_FRAMES, DROP_THROUGH_FRAMES, PRONE_HOLD_FRAMES,
   SWIM_SPEED, SWIM_BUOYANCY, SWIM_FRICTION, SWIM_UP_POWER, AIR_SPEED_MULT,
   FLIP_SPEED
 } from '../constants.js'
@@ -18,6 +18,8 @@ export class Player {
     this.dir = 1
     this.onGround = false
     this.crouch = false
+    this.prone = false        // 卧倒 (长按 ↓)
+    this.proneHold = 0       // ↓ 按住的帧数 (达到阈值切卧倒)
     this.aim = 0 // 弧度, 0=水平, 负=上, 正=下
     this.state = 'stand'
     this.frame = 0
@@ -50,6 +52,7 @@ export class Player {
     this.vx = 0; this.vy = 0
     this.w = PLAYER_W; this.h = PLAYER_H
     this.dir = 1; this.onGround = false; this.crouch = false
+    this.prone = false; this.proneHold = 0
     this.aim = 0; this.state = 'stand'; this.frame = 0
     this.alive = true; this.invuln = INVULN_FRAMES
     this.fireTimer = 0; this.weapon = DEFAULT_WEAPON
@@ -177,34 +180,45 @@ export class Player {
     const aimUp = input.up && !input.down
     const aimDown = input.down && !input.up
 
-    const wantCrouch = input.down && this.onGround && !movingLeft && !movingRight && !aimUp
+    // ↓ 键: 两段式姿态 —— 轻按=下蹲, 长按=卧倒 (原版魂斗罗的下蹲/卧倒切换)
+    //   wantCrouch: 按住 ↓ (未达卧倒时长)
+    //   wantProne : 继续按住 ↓ 超过 PRONE_HOLD_FRAMES -> 卧倒
+    //   卧倒时不能移动/跳跃; 松开 ↓ 立刻恢复站立。
+    const holdingDown = input.down && !aimUp && this.onGround
+    this.proneHold = holdingDown ? this.proneHold + 1 : 0
+    const wantProne = holdingDown && this.proneHold >= PRONE_HOLD_FRAMES
+    const wantCrouch = holdingDown && !wantProne && !movingLeft && !movingRight
 
     // 蹲起/站立时锚定脚底位置 (高度变化时调整y, 避免悬空导致onGround抖动)
-    const newH = wantCrouch ? PLAYER_H_CROUCH : PLAYER_H
+    const newH = wantProne ? PLAYER_H_PRONE : wantCrouch ? PLAYER_H_CROUCH : PLAYER_H
     if (newH !== this.h) {
       if (newH > this.h) {
         // 站起: 检查头顶是否有遮挡
         const headTiles = level.getSolidTiles(this.x, this.y - (newH - this.h), this.w, newH)
         if (headTiles.length > 0) {
-          // 头顶有障碍物, 保持蹲姿
-          this.crouch = true
-          this.h = PLAYER_H_CROUCH
+          // 头顶有障碍物, 保持低姿态 (卧倒优先)
+          this.crouch = !wantProne
+          this.prone = wantProne
+          this.h = wantProne ? PLAYER_H_PRONE : PLAYER_H_CROUCH
         } else {
           this.y -= newH - this.h
           this.h = newH
           this.crouch = wantCrouch
+          this.prone = wantProne
         }
       } else {
-        // 蹲下: 底部锚定 (y下移, 脚底不动)
+        // 蹲下/卧倒: 底部锚定 (y下移, 脚底不动)
         this.y += this.h - newH
         this.h = newH
         this.crouch = wantCrouch
+        this.prone = wantProne
       }
     } else {
       this.crouch = wantCrouch
+      this.prone = wantProne
     }
 
-    if (this.crouch) {
+    if (this.crouch || this.prone) {
       this.vx = 0
     } else {
       // 空中不比地面更快; 跳跃高度/滞空保持不变
@@ -236,7 +250,8 @@ export class Player {
     }
 
     // 地面/空中八向瞄准: 上/斜上/下/斜下/水平
-    if (aimUp) {
+    // 卧倒/下蹲时只能水平瞄准 (身体贴地, 无法举枪向上)
+    if (aimUp && !this.prone) {
       this.aim = (movingLeft || movingRight) ? -0.75 : -1.1
     } else if (aimDown && !this.onGround) {
       this.aim = (movingLeft || movingRight) ? 0.75 : 1.1
@@ -274,6 +289,7 @@ export class Player {
     }
 
     if (!this.onGround) this.state = 'jump'
+    else if (this.prone) this.state = 'prone'
     else if (this.crouch) this.state = 'crouch'
     else if (this.vx !== 0) this.state = 'run'
     else this.state = 'stand'

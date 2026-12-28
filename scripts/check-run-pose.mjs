@@ -42,7 +42,7 @@ function jointBend(a, b) {
 }
 
 async function main() {
-  const { computePlayerRig, skeleton, RIG_LINE_WIDTH } = await import('../src/game/engine/PlayerRig.js')
+  const { computePlayerRig, skeleton, RIG_LINE_WIDTH, pointsBounds } = await import('../src/game/engine/PlayerRig.js')
   const { getGunGeometry } = await import('../src/game/engine/Sprites.js')
   const { PLAYER_W, PLAYER_H } = await import('../src/game/constants.js')
 
@@ -111,7 +111,7 @@ async function main() {
     check(`肩部有相位弹动 (肩 x 摆幅 ${shoulderSwing.toFixed(2)}px)`, shoulderSwing > 0.5, `${shoulderSwing.toFixed(2)}`)
   }
 
-  console.log('\n=== D. jump: 双腿同时收 ===')
+  console.log('\n=== D. jump: 蜷身 (双膝收到胸前) ===')
   {
     const r = rig('jump', 0)
     const p = r.points
@@ -124,6 +124,14 @@ async function main() {
     const bendR = abs(r.pose, 'shin.R') - abs(r.pose, 'thigh.R')
     check(`两条腿都收起 (膝弯曲 L=${bendL.toFixed(0)}° R=${bendR.toFixed(0)}°, 都 > 60°)`,
       bendL > 60 && bendR > 60, `L=${bendL.toFixed(0)} R=${bendR.toFixed(0)}`)
+    // 蜷身要点: 身体收成紧凑团 (包围盒接近方形, 宽高相当)
+    const bb = pointsBounds(r.points)
+    check(`蜷身成团 (包围盒 ${bb.width.toFixed(1)}x${bb.height.toFixed(1)}, 宽高比 ${(bb.width / bb.height).toFixed(2)})`,
+      bb.width / bb.height > 0.7 && bb.width / bb.height < 1.6,
+      `${bb.width.toFixed(1)}x${bb.height.toFixed(1)}`)
+    // 蜷身要点: 头低垂 (头低于颈, 躯干前弓)
+    check(`蜷身时头颈前弓 (头在髋上方 ${(r.hipY - p.head.y).toFixed(1)}px, 目标 12-20px)`,
+      (r.hipY - p.head.y) > 10 && (r.hipY - p.head.y) < 22, `${(r.hipY - p.head.y).toFixed(1)}`)
   }
 
   console.log('\n=== E. crouch: 深蹲 ===')
@@ -137,14 +145,49 @@ async function main() {
     const sTop = s.points.head.y - s.points.headRadius
     const sBot = Math.max(s.points.footL.y, s.points.footR.y)
     const ratio = cH / (sBot - sTop)
-    check(`蹲姿视觉高 ${cH.toFixed(1)}px = 站立的 ${(ratio * 100).toFixed(0)}% (目标 55-60%)`,
-      ratio >= 0.52 && ratio <= 0.62, `${(ratio * 100).toFixed(0)}%`)
+    check(`蹲姿视觉高 ${cH.toFixed(1)}px = 站立的 ${(ratio * 100).toFixed(0)}% (目标 58-68%)`,
+      ratio >= 0.58 && ratio <= 0.68, `${(ratio * 100).toFixed(0)}%`)
     check(`头明显低于站立 (低 ${(cp.head.y - s.points.head.y).toFixed(1)}px)`,
       cp.head.y - s.points.head.y > 8)
     const shinR = abs(c.pose, 'shin.R')
-    check(`小腿近垂直 (小腿角 ${shinR.toFixed(1)}°, 目标接近 90°)`, Math.abs(shinR - 90) < 25, `${shinR.toFixed(1)}`)
-    const thighR = abs(c.pose, 'thigh.R')
-    check(`大腿接近水平 (大腿角 ${thighR.toFixed(1)}°, 目标接近 0°)`, Math.abs(thighR) < 30, `${thighR.toFixed(1)}`)
+    check(`小腿向后下折 (小腿角 ${shinR.toFixed(1)}°, 目标 85-105°)`, shinR > 80 && shinR < 110, `${shinR.toFixed(1)}`)
+    // 关键回归: 头必须在髋的**上方** (旧实现把头甩到身前 13px, 整个人糊成一团)
+    const headDx = cp.head.x - cp.hip.x
+    check(`头在髋正上方 (水平偏移 ${headDx.toFixed(1)}px, 目标 < 4px)`, Math.abs(headDx) < 4,
+      `${headDx.toFixed(1)}`)
+    // 脚掌必须平贴地面 (不能"踮脚")
+    const footR = abs(c.pose, 'foot.R')
+    check(`脚掌平贴地面 (脚掌角 ${footR.toFixed(1)}°, 目标 -15~15°)`, Math.abs(footR) < 15,
+      `${footR.toFixed(1)}`)
+    // 脚要落在髋前方 (重心在脚下, 不能前栽)
+    const footDx = cp.footR.x - cp.hip.x
+    check(`脚落在髋前方 ${footDx.toFixed(1)}px (目标 8-18px)`, footDx > 8 && footDx < 18,
+      `${footDx.toFixed(1)}`)
+  }
+
+  console.log('\n=== E2. prone: 卧倒 (身体贴地) ===')
+  {
+    const c = rig('prone', 0, 0, 1)
+    const s = rig('stand', 0)
+    const cp = c.points
+    const cTop = cp.head.y - cp.headRadius
+    const cBot = Math.max(cp.footL.y, cp.footR.y)
+    const cH = cBot - cTop
+    const sTop = s.points.head.y - s.points.headRadius
+    const sBot = Math.max(s.points.footL.y, s.points.footR.y)
+    const ratio = cH / (sBot - sTop)
+    check(`卧倒视觉高 ${cH.toFixed(1)}px = 站立的 ${(ratio * 100).toFixed(0)}% (目标 20-36%)`,
+      ratio >= 0.20 && ratio <= 0.36, `${(ratio * 100).toFixed(0)}%`)
+    // 躯干水平: 头与髋基本齐平 (卧倒时身体是横着的, 头略抬)
+    check(`卧倒时头与髋基本齐平 (头 ${cp.head.y.toFixed(1)} vs 髋 ${cp.hip.y.toFixed(1)})`,
+      Math.abs(cp.head.y - cp.hip.y) < 8, `${cp.head.y.toFixed(1)}/${cp.hip.y.toFixed(1)}`)
+    // 头应朝前 (在髋前方)
+    const headDx = cp.head.x - cp.hip.x
+    check(`卧倒时头朝前 (头在髋前 ${headDx.toFixed(1)}px)`, headDx > 8, `${headDx.toFixed(1)}`)
+    // 腿向后伸直 (脚在髋后方)
+    const footDx = cp.footR.x - cp.hip.x
+    check(`卧倒时腿向后 (脚在髋后 ${Math.abs(footDx).toFixed(1)}px)`, footDx < -10,
+      `${footDx.toFixed(1)}`)
   }
 
   console.log('\n=== F. stand: 双脚分开 + 站姿稳定 ===')

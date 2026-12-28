@@ -24,70 +24,45 @@ export function initSprites() {
 // 返回值全部为**世界坐标**(未做左右镜像), 可直接用于生成子弹。
 //
 // 计算持枪手臂与枪管的几何量 (不依赖 ctx, 纯数学)
-// flip: { angle, active } —— 空翻状态 (蜷身空翻)
-//       angle 为绕身体中心的旋转角 (局部空间, 正值 = 顺时针)
+// flip: { angle, active } —— 空翻状态 (蜷身 360° 翻滚)
+//       angle 为绕身体中心的旋转角 (仅供**绘制**使用)
 // 返回值全部为**世界坐标**(未做左右镜像), 可直接用于生成子弹。
 //
-// 常规分支: 枪口位置来自 PlayerRig.computePlayerRig() —— 与 drawPlayer 画出的
-// 枪管末端是**同一个计算**, 所以子弹必定从枪口飞出。手臂 IK 沿 aim 方向求解,
-// 因此躯干可以自由前倾/弹跳, 不再需要"锁死上半身"来保证枪口恒定。
+// 重要: 枪口**不随空翻旋转**。原版规则是"空翻是视觉动作, 射击方向由输入决定",
+//       所以 flip 分支与常规分支返回**同一套锚点**, 只有 drawPlayer 用
+//       flip.angle 去旋转身体剪影。
 export function getGunGeometry(x, y, w, h, dir, state, aim, frame = 0, flip = null) {
   const cx = x + w / 2
   const footY = y + h
   const vh = h * 2
   const crouch = state === 'crouch'
+  const prone = state === 'prone'
   const jump = state === 'jump'
   const run = state === 'run'
   const face = dir < 0 ? -1 : 1
 
-  // === 空翻分支: 身体蜷起并绕身体中心旋转 (仅用于绘制身体几何; 弹道枪口由 aim 决定) ===
+  // === 空翻分支: 几何与常规分支一致 (枪口不随身体旋转) ===
   if (flip && flip.active) {
-    const R = vh * 0.30            // 蜷身球半径
-    const bodyCy = y + h * 0.5     // 旋转中心 (身体中心)
-    const handDist = R * 0.92      // 握把到球心的距离
-    const barrelLen = vh * 0.14    // 枪管长度 (与常规分支一致)
-
-    // 局部坐标 (未旋转): 球心 (cx, bodyCy), 枪管沿 +x 指向面朝方向
-    const handLX = cx + handDist
-    const handLY = bodyCy
-    const lax = 1
-    const lay = 0
-
-    // 绕身体中心旋转 flipAngle
-    const a = flip.angle
-    const cosA = Math.cos(a)
-    const sinA = Math.sin(a)
-    const rot = (px, py) => {
-      const rx = px - cx
-      const ry = py - bodyCy
-      return {
-        x: cx + rx * cosA - ry * sinA,
-        y: bodyCy + rx * sinA + ry * cosA
-      }
-    }
-    const muzzleRot = rot(handLX + barrelLen * lax, handLY + barrelLen * lay)
-
-    // 换算回世界坐标 (镜像): 先旋转, 再镜像 —— 与 drawPlayer 的 ctx 变换顺序一致
+    const rig = computePlayerRig({ x, y, w, h, dir, state: 'jump', aim, frame })
+    const a = rig.anchor
     return {
-      cx, footY, vh, crouch, jump, run, face,
-      verticalAim: false,
-      headY: bodyCy, neckY: bodyCy, hipY: bodyCy, lean: 0, headR: vh * 0.125,
-      shoulderX: cx, shoulderY: bodyCy,
-      // 局部坐标 (由 drawPlayer 的 ctx.rotate 统一旋转)
-      ax: lax, ay: lay, armLen: handDist,
-      handX: handLX, handY: handLY,
-      // 枪口 (世界坐标, 已旋转+镜像)
-      muzzleX: cx + (muzzleRot.x - cx) * face,
-      muzzleY: muzzleRot.y,
-      // 枪管世界方向 (已旋转+镜像)
-      aimDx: cosA * face,
-      aimDy: sinA,
-      boxCy: bodyCy,
+      cx, footY, vh, crouch, prone, jump, run, face,
+      verticalAim: a.verticalAim,
+      headY: a.headY, neckY: a.neckY, hipY: a.hipY, lean: a.lean, headR: a.headR,
+      shoulderX: a.shoulderX, shoulderY: a.shoulderY,
+      ax: a.ax, ay: a.ay,
+      armLen: a.armLen,
+      handX: a.handX, handY: a.handY,
+      muzzleX: a.muzzleX,
+      muzzleY: a.muzzleY,
+      aimDx: a.ax * face,
+      aimDy: a.ay,
+      boxCy: a.boxCy,
       // 空翻专属
       somersault: true,
-      flipAngle: a,
-      somersaultR: R,
-      bodyCy
+      flipAngle: flip.angle,
+      somersaultR: 0,
+      bodyCy: y + h * 0.5
     }
   }
 
@@ -135,6 +110,7 @@ export function drawPlayer(ctx, x, y, w, h, dir, state, aim, frame, weapon, deat
   const footY = y + h
   const vh = h * 2
   const crouch = state === 'crouch'
+  const prone = state === 'prone'
   const jump = state === 'jump'
   const run = state === 'run'
   const face = dir < 0 ? -1 : 1
@@ -193,85 +169,59 @@ export function drawPlayer(ctx, x, y, w, h, dir, state, aim, frame, weapon, deat
     return
   }
 
-  // === 空翻绘制 (蜷身空翻) ===
-  // 身体蜷成一团绕身体中心旋转, 枪管/枪口方向由 aim 决定 (与子弹方向一致)。
+  // === 空翻绘制 (蜷身 360° 翻滚) ===
+  // 身体整体绕**身体中心**旋转 flip.angle (一整圈 = 2π), 头/躯干/四肢/头带一起转;
+  // 枪管**不随身体旋转** —— 仍沿 aim 方向指向固定锚点, 与子弹生成点完全一致
+  // (原版规则: 空翻是视觉动作, 射击方向由输入决定)。
   if (flip && flip.active) {
-    ctx.save()
-    const gunFlip = getGunGeometry(x, y, w, h, dir, state, aim, frame, flip)
-    const R = gunFlip.somersaultR
-    const bodyCy = gunFlip.bodyCy
-    const a = flip.angle
-    const cosA = Math.cos(a)
-    const sinA = Math.sin(a)
-    // 局部 -> 旋转后 (再由 ctx 的镜像变换换算到世界)
-    const rot = (px, py) => {
-      const rx = px - cx
-      const ry = py - bodyCy
-      return { x: cx + rx * cosA - ry * sinA, y: bodyCy + rx * sinA + ry * cosA }
-    }
-    const lw2 = RIG_LINE_WIDTH
-
-    // 蜷身球体: 头朝枪口方向前方, 双臂抱枪, 双腿收到身后 (实心粗管剪影)
-    ctx.fillStyle = bodyColor
-    ctx.strokeStyle = bodyColor
-    ctx.lineWidth = lw2
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-
-    // 躯干: 蜷成 C 形弧 (开口朝向枪口方向)
-    const torso = rot(cx, bodyCy)
-    ctx.beginPath()
-    ctx.arc(torso.x, torso.y, R * 0.58, Math.PI * 0.62, Math.PI * 1.38)
-    ctx.stroke()
-
-    // 头: 实心圆 (位于枪口方向的前上方, 抱枪姿态)
-    const head = rot(cx + R * 0.46, bodyCy - R * 0.30)
-    ctx.beginPath()
-    ctx.arc(head.x, head.y, RIG_HEAD_RADIUS, 0, Math.PI * 2)
-    ctx.fill()
-
-    // 蜷起的腿: 膝盖收到胸前 (在身体后下方)
-    const hip = rot(cx - R * 0.30, bodyCy + R * 0.34)
-    const knee = rot(cx - R * 0.04, bodyCy + R * 0.60)
-    const foot = rot(cx + R * 0.30, bodyCy + R * 0.16)
-    ctx.beginPath()
-    ctx.moveTo(hip.x, hip.y)
-    ctx.lineTo(knee.x, knee.y)
-    ctx.lineTo(foot.x, foot.y)
-    ctx.stroke()
-
-    // 空翻只旋转身体, 枪口/枪管朝向由 aim 决定 (局部坐标, 与既有空翻绘制镜像约定一致)
-    const gunAim = getGunGeometry(x, y, w, h, dir, state, aim, frame)
-    const aimHand = { x: gunAim.handX, y: gunAim.handY }
-    const aimMuzzle = { x: gunAim.muzzleLocalX, y: gunAim.muzzleLocalY }
-    const shoulder = rot(cx - R * 0.34, bodyCy - R * 0.08)
+    const rig = computePlayerRig({ x, y, w, h, dir, state: 'jump', aim, frame })
+    const a = rig.anchor
+    // 旋转中心 = **蜷身身体自身的包围盒中心** (而不是碰撞盒中心),
+    // 这样 360° 翻滚时身体绕自己的中心转, 不会甩出画面或蹭到地面。
+    const bb = pointsBounds(rig.points)
+    const bodyCx = (bb.minX + bb.maxX) / 2
+    const bodyCy = (bb.minY + bb.maxY) / 2
+    const rotated = rotatePoints(rig.points, bodyCx, bodyCy, flip.angle)
+    // 握把点 (枪管往回退一个枪管长度) —— 锚定在碰撞盒, 不随身体旋转
     const grip = {
-      x: aimHand.x + (aimMuzzle.x - aimHand.x) * 0.42,
-      y: aimHand.y + (aimMuzzle.y - aimHand.y) * 0.42
+      x: a.muzzleLocalX - a.ax * a.barrelLen,
+      y: a.muzzleLocalY - a.ay * a.barrelLen
     }
-    ctx.beginPath()
-    ctx.moveTo(shoulder.x, shoulder.y)
-    ctx.lineTo(grip.x, grip.y)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(shoulder.x, shoulder.y)
-    ctx.lineTo(aimHand.x, aimHand.y)
-    ctx.stroke()
 
-    // 头带随空翻旋转 (画在枪管之前, 保证枪管是最后一段笔画)
     ctx.save()
-    ctx.translate(head.x, head.y)
-    ctx.rotate(a)
-    ctx.translate(-head.x, -head.y)
-    drawHeadband(ctx, { head, headRadius: RIG_HEAD_RADIUS }, { motion: 'jump', color: bandColor, frame })
+    // 与常规姿态同一套镜像约定 (面朝 +x 的局部坐标 -> 世界坐标)
+    ctx.translate(cx, 0)
+    ctx.scale(face, 1)
+    ctx.translate(-cx, 0)
+
+    // 身体 (整体旋转后的蜷身剪影)
+    drawRigFigure(ctx, rotated, { color: bodyColor, lineWidth: lw })
+
+    // 头带: 随身体一起旋转 (绕头心再转 flip.angle)
+    ctx.save()
+    ctx.translate(rotated.head.x, rotated.head.y)
+    ctx.rotate(flip.angle)
+    ctx.translate(-rotated.head.x, -rotated.head.y)
+    drawHeadband(ctx, { head: rotated.head, headRadius: rotated.headRadius },
+      { motion: 'jump', color: bandColor, frame })
     ctx.restore()
 
-    // 枪管: 从主手指向瞄准方向, 末端等于子弹生成点
-    ctx.strokeStyle = gunColor
-    ctx.lineWidth = lw2 * 0.6
+    // 手臂够到枪把 (连接旋转后的肩与固定的握把点)
+    ctx.strokeStyle = bodyColor
+    ctx.lineWidth = lw
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
     ctx.beginPath()
-    ctx.moveTo(aimHand.x, aimHand.y)
-    ctx.lineTo(aimMuzzle.x, aimMuzzle.y)
+    ctx.moveTo(rotated.shoulderR.x, rotated.shoulderR.y)
+    ctx.lineTo(grip.x, grip.y)
+    ctx.stroke()
+
+    // 枪管: 从握把指向瞄准方向, 末端 = 子弹生成点 (最后一段同色描边)
+    ctx.strokeStyle = gunColor
+    ctx.lineWidth = lw * 0.6
+    ctx.beginPath()
+    ctx.moveTo(grip.x, grip.y)
+    ctx.lineTo(a.muzzleLocalX, a.muzzleLocalY)
     ctx.stroke()
 
     ctx.restore()

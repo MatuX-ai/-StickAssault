@@ -97,6 +97,32 @@ async function main() {
     check('落地后旋转角归零', p.flipAngle === 0, `flipAngle=${p.flipAngle}`)
   }
 
+  console.log('\n=== A2. 一次跳跃正好转满 360° ===')
+  {
+    const { FLIP_SPEED } = await import('../src/game/constants.js')
+    const p = new Player(40, 150)
+    for (let i = 0; i < 60 && !p.onGround; i++) {
+      p.update({ left: false, right: false, up: false, down: false, jump: false, shoot: false }, level, NOOP_AUDIO, () => {})
+    }
+    const input = { left: false, right: false, up: false, down: false, jump: true, jumpPressed: true, shoot: false }
+    p.update(input, level, NOOP_AUDIO, () => {})
+    let maxAngle = 0
+    let airFrames = 0
+    for (let i = 0; i < 60; i++) {
+      input.jumpPressed = false
+      input.jump = false
+      p.update(input, level, NOOP_AUDIO, () => {})
+      if (!p.onGround) { airFrames++; maxAngle = Math.max(maxAngle, p.flipAngle) }
+      if (p.onGround && i > 2) break
+    }
+    const turns = maxAngle / (Math.PI * 2)
+    console.log(`  滞空 ${airFrames} 帧, 累计旋转 ${(turns * 360).toFixed(0)}°`)
+    check(`一次跳跃转满 360° (实测 ${(turns * 360).toFixed(0)}°)`, turns >= 0.92 && turns <= 1.08,
+      `${turns.toFixed(3)} 圈`)
+    check(`角速度与 32 帧滞空匹配 (每帧 ${FLIP_SPEED.toFixed(4)} rad)`, FLIP_SPEED > 0.19 && FLIP_SPEED < 0.21,
+      FLIP_SPEED.toFixed(4))
+  }
+
   console.log('\n=== B. 空翻期间子弹方向由 aim 决定, 不随身体旋转 ===')
   {
     const p = new Player(100, 150)

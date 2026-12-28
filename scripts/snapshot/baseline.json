@@ -498,8 +498,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5167,
-      "opsHash": "7bb25049b70547fa15473736a1a3b137"
+      "ops": 5184,
+      "opsHash": "ac1767dbabcaff61bee76289e292d571"
     },
     {
       "frame": 90,
@@ -1151,8 +1151,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5162,
-      "opsHash": "ca70ce12c534681e96b7af70a696f503"
+      "ops": 5179,
+      "opsHash": "74cd7a1bd5944c7c74f7e3b7c694cfbe"
     },
     {
       "frame": 210,
@@ -1323,8 +1323,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5179,
-      "opsHash": "99999411729d489a00f23255c12538cf"
+      "ops": 5196,
+      "opsHash": "1ee7b349022ec90b2a0a6efeda20c2d0"
     },
     {
       "frame": 240,
@@ -1520,5 +1520,5 @@
     "e": -170.66666666666663,
     "f": 0
   },
-  "hash": "1b0c7247b9104f677bccf185dd06bdea"
+  "hash": "bf730e5e012ebdc549cb3f22e3ef3aaa"
 }

@@ -21,7 +21,7 @@
       <div v-if="type === 'start'" class="instructions">
         <div class="ins-title">操作说明</div>
         <div class="ins-row"><span class="key">← →</span> / <span class="key">A D</span> 移动</div>
-        <div class="ins-row"><span class="key">↑</span> 向上瞄准 / <span class="key">↓</span> 蹲下</div>
+        <div class="ins-row"><span class="key">↑</span> 向上瞄准 / <span class="key">↓</span> 蹲下(长按卧倒)</div>
         <div class="ins-row"><span class="key">Z</span> / <span class="key">空格</span> 跳跃</div>
         <div class="ins-row"><span class="key">X</span> 射击</div>
         <div class="ins-row"><span class="key">Enter</span> 暂停</div>

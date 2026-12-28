@@ -47,7 +47,7 @@ const KEY_GUIDE_STORAGE = 'stick-assault.keyguide.hidden'
 const KEY_HINTS = [
   { key: '← →', label: '移动' },
   { key: '↑', label: '瞄准' },
-  { key: '↓', label: '蹲下' },
+  { key: '↓', label: '蹲/卧倒' },
   { key: 'Z', label: '跳跃' },
   { key: 'X', label: '射击' },
   { key: 'Enter', label: '暂停' }

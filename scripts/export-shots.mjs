@@ -241,7 +241,7 @@ function encodePNG(ctx) {
 // ---------------------------------------------------------------- 主流程
 async function main() {
   const { drawPlayer, getGunGeometry } = await import('../src/game/engine/Sprites.js')
-  const { COLORS, PLAYER_W, PLAYER_H, PLAYER_H_CROUCH } = await import('../src/game/constants.js')
+  const { COLORS, PLAYER_W, PLAYER_H, PLAYER_H_CROUCH, PLAYER_H_PRONE } = await import('../src/game/constants.js')
 
   fs.mkdirSync(OUT_DIR, { recursive: true })
 
@@ -254,13 +254,15 @@ async function main() {
     ['run', 0, 7, 'run', 1],
     ['jump', 0, 0, 'jump', 1],
     ['crouch', 0, 0, 'crouch', 1],
+    ['prone', 0, 0, 'prone', 1],
     ['stand', -1.1, 0, 'aimup', 1],
     ['stand', 1.1, 0, 'aimdown', 1],
     ['stand', -0.75, 0, 'aimdiag', 1],
     ['die', 0, 0, 'die', 1]
   ]
   for (const [state, aim, frame, name, dir] of poses) {
-    const boxH = state === 'crouch' ? PLAYER_H_CROUCH : PLAYER_H
+    const boxH = state === 'crouch' ? PLAYER_H_CROUCH
+      : state === 'prone' ? PLAYER_H_PRONE : PLAYER_H
     const W = 34 * Z, H = 56 * Z
     const ctx = new MiniCtx(W, H, COLORS.sky)
     const gx = (W / Z) / 2 - PLAYER_W / 2
@@ -329,9 +331,41 @@ async function main() {
     shots.push(file)
   }
 
+  // --- C2. 空翻 360° 连续帧 (横向拼接成一张) ---
+  {
+    const fw = 34 * Z, fh = 56 * Z
+    const N = 12
+    const sheet = new MiniCtx(fw * N, fh, COLORS.sky)
+    for (let i = 0; i < N; i++) {
+      const ctx = new MiniCtx(fw, fh, 'rgba(0,0,0,0)')
+      const gx = (fw / Z) / 2 - PLAYER_W / 2
+      const gy = (fh / Z) - 6 - PLAYER_H
+      const angle = (i / N) * Math.PI * 2   // 一整圈
+      ctx.save()
+      ctx.setTransform(Z, 0, 0, Z, 0, 0)
+      drawPlayer(ctx, gx, gy, PLAYER_W, PLAYER_H, 1, 'jump', 0, 0, 'S', 0, { active: true, angle })
+      ctx.restore()
+      for (let y = 0; y < fh; y++) {
+        for (let x = 0; x < fw; x++) {
+          const si = (y * fw + x) * 4
+          const di = (y * sheet.width + i * fw + x) * 4
+          if (ctx.data[si + 3] === 0) continue
+          sheet.data[di] = ctx.data[si]
+          sheet.data[di + 1] = ctx.data[si + 1]
+          sheet.data[di + 2] = ctx.data[si + 2]
+          sheet.data[di + 3] = 255
+        }
+      }
+    }
+    const file = path.join(OUT_DIR, 'player-somersault-360.png')
+    fs.writeFileSync(file, encodePNG(sheet))
+    shots.push(file)
+  }
+
   // --- D. 枪口对齐 (枪管末端 + 枪口标记) ---
-  for (const [state, aim, name] of [['stand', 0, 'aim-h'], ['stand', -1.1, 'aim-up'], ['stand', 1.1, 'aim-down'], ['run', 0, 'run'], ['crouch', 0, 'crouch'], ['jump', 0, 'jump']]) {
-    const boxH = state === 'crouch' ? PLAYER_H_CROUCH : PLAYER_H
+  for (const [state, aim, name] of [['stand', 0, 'aim-h'], ['stand', -1.1, 'aim-up'], ['stand', 1.1, 'aim-down'], ['run', 0, 'run'], ['crouch', 0, 'crouch'], ['prone', 0, 'prone'], ['jump', 0, 'jump']]) {
+    const boxH = state === 'crouch' ? PLAYER_H_CROUCH
+      : state === 'prone' ? PLAYER_H_PRONE : PLAYER_H
     const W = 38 * Z, H = 56 * Z
     const ctx = new MiniCtx(W, H, COLORS.sky)
     const gx = (W / Z) / 2 - PLAYER_W / 2

@@ -81,7 +81,7 @@ async function main() {
   platform.selectPlatform('web')
 
   const { Game } = await import('../src/game/engine/Game.js')
-  const { EXTRA_LIFE_THRESHOLDS, CONTINUES_MAX, WEAPONS, DEFAULT_WEAPON } = await import('../src/game/constants.js')
+  const { EXTRA_LIFE_THRESHOLDS, CONTINUES_MAX, WEAPONS, DEFAULT_WEAPON, PLAYER_H, PLAYER_H_CROUCH, PLAYER_H_PRONE } = await import('../src/game/constants.js')
 
   installAudioMock()
 
@@ -473,6 +473,43 @@ async function main() {
     check('L6 Boss 初始朝向正面装甲在左、背心在右',
       b6.part('armor').x < b6.part('back').x,
       `armor=${b6.part('armor').x}, back=${b6.part('back').x}`)
+    g.stop()
+  }
+
+  console.log('\n=== L2. 下蹲/卧倒 两段式姿态 ===')
+  {
+    const g = mk()
+    g.startGame()
+    g.godMode = true
+    const p = g.player
+    // 落到地面
+    for (let i = 0; i < 120 && !p.onGround; i++) g.update()
+    check('玩家站在地面', p.onGround === true)
+
+    g.input.state.down = true
+    g.input._prev.down = false
+    g.update()
+    g.input.state.down = false
+    g.input._prev.down = false
+    check('轻按 ↓ 进入下蹲 (非卧倒)', p.state === 'crouch' && p.prone === false,
+      `state=${p.state} prone=${p.prone}`)
+    check('下蹲碰撞盒变矮', p.h === PLAYER_H_CROUCH, String(p.h))
+
+    // 持续按住 ↓ -> 卧倒
+    for (let i = 0; i < 30; i++) {
+      g.input.state.down = true
+      g.update()
+    }
+    g.input.state.down = false
+    g.input._prev.down = false
+    check('长按 ↓ 切换为卧倒', p.state === 'prone' && p.prone === true,
+      `state=${p.state} prone=${p.prone}`)
+    check('卧倒碰撞盒更矮', p.h === PLAYER_H_PRONE, String(p.h))
+
+    // 松开 -> 恢复站立
+    g.update()
+    check('松开 ↓ 恢复站立', p.state === 'stand' && p.h === PLAYER_H,
+      `state=${p.state} h=${p.h}`)
     g.stop()
   }
 

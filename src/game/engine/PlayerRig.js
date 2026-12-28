@@ -91,7 +91,8 @@ export const HEAD_RADIUS = 5.8        // 实心圆头半径 (头径约占身高 
 export const TORSO_LENGTH = 14        // 颈到髋 14-15px
 export const LEG_LENGTH = 22          // 腿长 22-23px
 export const RIG_VISUAL_HEIGHT = 44   // 站立视觉总高
-export const RIG_CROUCH_HEIGHT = 25   // 蹲姿视觉总高 (站立 55-60%)
+export const RIG_CROUCH_HEIGHT = 28   // 蹲姿视觉总高 (站立 60-65%)
+export const RIG_PRONE_HEIGHT = 13   // 卧倒视觉总高 (站立 30%)
 export const RIG_LINE_WIDTH = 6.6     // 实心粗管肢体 (约身高 44px 的 15%)
 export const FAR_ALPHA = 1            // 纯色剪影: 远近肢体同色, 不透明叠加
 
@@ -225,56 +226,99 @@ function runPose(frame) {
   return p
 }
 
-// 跳跃: 双腿**同时**收 (双膝向前上提, 小腿向后下折)
-// 膝盖要抬到**髋部以上**: 大腿绝对角需接近 0 (朝前) 甚至 -20 (向前上),
-// 此时膝位置 = 髋 + 11.5 * (cos θ, sin θ), θ=0 时膝与髋同高。
-// 小腿向后下折: shin = thigh + 100 左右。
+// 跳跃: **蜷身**姿势 —— 双膝收到胸前, 身体团成一团 (原版魂斗罗的蜷身空翻)
+//
+// 蜷身要点:
+//   1. 骨盆前翻 (pelvis ≈ -95°): 躯干整体前弓, 头颈低垂, 下巴贴胸
+//   2. 大腿抬起 (thigh ≈ -55°), 小腿折回 (shin ≈ 90°), 脚尖朝前上 -> 收成球
+//   3. 双臂收向膝部 (抱住小腿)
+// 结果: 身体包围盒约 28x26px (紧凑球), 绕身体中心转 360° 时读作"团身翻滚"。
 function jumpPose() {
   const p = basePose()
-  const LEAN = -84   // 躯干略前倾 6°
-  setAbsolute(p, 'spine', LEAN)
-  setAbsolute(p, 'chest', LEAN - 2)
-  setAbsolute(p, 'neck', LEAN - 8)
-  setAbsolute(p, 'head', LEAN - 14)
-  // 双膝向前上提 (thigh 接近 0 甚至负), 小腿向后下折
-  setAbsolute(p, 'thigh.R', -14)
-  setAbsolute(p, 'shin.R', 92)
-  setAbsolute(p, 'foot.R', 92 - 180 + 40)
-  setAbsolute(p, 'thigh.L', -2)
-  setAbsolute(p, 'shin.L', 96)
-  setAbsolute(p, 'foot.L', 96 - 180 + 40)
-  // 后臂上举一点 (抱膝感), 前臂交给 IK
-  setAbsolute(p, 'upperArm.L', 78)
-  setAbsolute(p, 'foreArm.L', 40)
-  setAbsolute(p, 'upperArm.R', 85)
-  setAbsolute(p, 'foreArm.R', 20)
+  const PELVIS = -95
+  setAbsolute(p, 'pelvis', PELVIS)
+  setAbsolute(p, 'spine', PELVIS)
+  setAbsolute(p, 'chest', PELVIS - 2)
+  setAbsolute(p, 'neck', PELVIS - 10)
+  setAbsolute(p, 'head', PELVIS - 18)  // 低垂
+  // 双腿收起: 大腿抬起, 小腿折回, 脚尖朝前
+  setAbsolute(p, 'thigh.R', -55)
+  setAbsolute(p, 'shin.R', 90)
+  setAbsolute(p, 'foot.R', 30)
+  setAbsolute(p, 'thigh.L', -43)
+  setAbsolute(p, 'shin.L', 98)
+  setAbsolute(p, 'foot.L', 38)
+  // 双臂收向膝部 (抱腿) —— 主臂随后由 IK 接管去握枪
+  setAbsolute(p, 'upperArm.L', 150)
+  setAbsolute(p, 'foreArm.L', 100)
+  setAbsolute(p, 'upperArm.R', 146)
+  setAbsolute(p, 'foreArm.R', 96)
   return p
 }
 
-// 蹲姿: 深蹲 —— 膝盖朝前, 臀向后下坐, 大腿接近水平, 小腿近垂直, 脚掌踩地
-// 脚掌要水平踩地: foot = thigh + shin - 180
-// 目标视觉高度约 25px (站立 44px 的 57%)
+// 蹲姿: **深蹲** —— 躯干基本直立 (微前倾), 髋部下沉, 双腿深折, 脚掌平贴地面
+//
+// 关键修正 (旧实现三处错误):
+//   1) 旧实现把躯干角度设在 spine 上而骨盆骨(pelvis)保持竖直 -> 躯干实际仍直立,
+//      但**头**被甩到身体前方 13px, 整个人糊成一团;
+//      现在保持躯干直立微前倾 (pelvis -88°), 头在髋正上方, 剪影读得出"蹲着"。
+//   2) 脚掌角度曾用 thigh+shin-180 (直腿推导式), 屈膝时会指向斜上方,
+//      视觉上变成"踮脚"; 现在直接给脚掌 0° (= 平贴地面朝前)。
+//   3) 旧实现大腿前伸后小腿竖直, 脚落在髋前方 12px -> 重心前栽;
+//      现在大腿略向后、大腿小腿深折 (膝弯曲 120°), 脚落在髋前 ~11px, 重心稳在脚下。
+// 目标视觉高度约 28px (站立 44px 的 64%)
 function crouchPose() {
   const p = basePose()
-  const LEAN = -30   // 躯干前倾 ~60° (深蹲时上身前压)
-  setAbsolute(p, 'spine', LEAN)
-  setAbsolute(p, 'chest', LEAN - 2)
-  setAbsolute(p, 'neck', LEAN - 6)
-  setAbsolute(p, 'head', LEAN - 12)
-  // 前腿: 大腿朝前上方 (膝在髋前方, thigh 绝对角 = -25), 小腿**竖直向下** (绝对角 90)
-  //   => 膝弯曲角 = 90 - (-25) = 115° (深蹲的大腿小腿折叠)
-  setAbsolute(p, 'thigh.R', -25)
-  setAbsolute(p, 'shin.R', 90)
-  setAbsolute(p, 'foot.R', 90 + 180)
-  // 后腿: 折叠更多, 膝盖同样朝前 (thigh -10), 小腿略斜 (绝对角 80)
-  setAbsolute(p, 'thigh.L', -10)
-  setAbsolute(p, 'shin.L', 80)
-  setAbsolute(p, 'foot.L', 80 + 180)
+  const PELVIS = -88   // 躯干保持直立, 仅微前倾 2°
+  setAbsolute(p, 'pelvis', PELVIS)
+  setAbsolute(p, 'spine', PELVIS)
+  setAbsolute(p, 'chest', PELVIS - 2)
+  setAbsolute(p, 'neck', PELVIS - 6)
+  setAbsolute(p, 'head', PELVIS - 12)
+  // 前腿: 大腿略向后 (thigh -30°), 小腿折回竖直 (shin 92°)
+  //   => 膝弯曲角 = 92 - (-30) = 122° (深蹲的深度折叠)
+  //   => 膝在髋前 10.6px 略低, 脚在髋前 15.6px 落地
+  setAbsolute(p, 'thigh.R', -30)
+  setAbsolute(p, 'shin.R', 92)
+  setAbsolute(p, 'foot.R', 0)          // 脚掌平贴地面朝前
+  // 后腿: 折得略浅一点, 制造前后层次
+  setAbsolute(p, 'thigh.L', -24)
+  setAbsolute(p, 'shin.L', 96)
+  setAbsolute(p, 'foot.L', -8)
   // 手臂: 水平前伸持枪 (IK 接管), 后臂自然下垂
   setAbsolute(p, 'upperArm.L', 96)
   setAbsolute(p, 'foreArm.L', 76)
   setAbsolute(p, 'upperArm.R', 82)
   setAbsolute(p, 'foreArm.R', 10)
+  return p
+}
+
+// 卧倒 (匍匐): 身体**贴地** —— 躯干几乎水平 (头朝前), 双腿屈膝后拖
+//
+// 与"深蹲"的区别: 躯干从直立压到水平, 髋部落到地面高度,
+//                  整体视觉高度约 13px (站立 44px 的 30%)。
+// 腿部要点: 膝**着地**(最低点), 小腿略上翘 -> 避免"一条直棍"式的长条剪影,
+//           屈膝后能读出"匍匐"的腿部形状。
+function pronePose() {
+  const p = basePose()
+  const PELVIS = 0      // 躯干水平 (骨盆不前翻, 脊柱几乎水平)
+  setAbsolute(p, 'pelvis', PELVIS)
+  setAbsolute(p, 'spine', PELVIS)
+  setAbsolute(p, 'chest', PELVIS - 2)
+  setAbsolute(p, 'neck', PELVIS - 14)  // 颈部前伸 -> 头朝前
+  setAbsolute(p, 'head', PELVIS - 20)
+  // 双腿: 大腿向后下 (膝着地), 小腿向后上翘 (脚尖离地)
+  setAbsolute(p, 'thigh.R', 140)
+  setAbsolute(p, 'shin.R', 200)
+  setAbsolute(p, 'foot.R', 190)
+  setAbsolute(p, 'thigh.L', 135)
+  setAbsolute(p, 'shin.L', 195)
+  setAbsolute(p, 'foot.L', 185)
+  // 前臂前伸贴地持枪 (IK 接管), 后臂贴地
+  setAbsolute(p, 'upperArm.L', 0)
+  setAbsolute(p, 'foreArm.L', 0)
+  setAbsolute(p, 'upperArm.R', -4)
+  setAbsolute(p, 'foreArm.R', -4)
   return p
 }
 
@@ -323,6 +367,7 @@ export function buildPlayerPose(state, frame, aim = 0) {
     case 'run': pose = runPose(frame); break
     case 'jump': pose = jumpPose(); break
     case 'crouch': pose = crouchPose(); break
+    case 'prone': pose = pronePose(); break
     case 'die': pose = diePose(); break
     default: pose = standPose(); break
   }
@@ -474,21 +519,22 @@ export function computeAimAnchor(x, y, w, h, dir, state, aim) {
   const footY = y + h
   const vh = h * 2
   const crouch = state === 'crouch'
+  const prone = state === 'prone'
   const jump = state === 'jump'
   const run = state === 'run'
   const face = dir < 0 ? -1 : 1
 
-  const visualH = crouch ? vh * 0.64 : vh
-  const headR = crouch ? vh * 0.09 : vh * 0.125
+  const visualH = crouch ? vh * 0.64 : prone ? vh * 0.45 : vh
+  const headR = crouch ? vh * 0.09 : prone ? vh * 0.07 : vh * 0.125
   const verticalAim = aim === -1.1 || aim === 1.1
 
   let headY, neckY, hipY, lean
-  if (crouch) {
-    const crouchTop = footY - visualH
-    headY = crouchTop + headR
+  if (crouch || prone) {
+    const lowTop = footY - visualH
+    headY = lowTop + headR
     neckY = headY + headR + 0.5
-    hipY = footY - visualH * 0.32
-    lean = vh * 0.10
+    hipY = footY - visualH * (prone ? 0.20 : 0.32)
+    lean = vh * (prone ? 0.16 : 0.10)
   } else {
     headY = footY - visualH + headR + vh * (jump ? 0.005 : 0.02)
     neckY = headY + headR + vh * 0.005
@@ -496,9 +542,9 @@ export function computeAimAnchor(x, y, w, h, dir, state, aim) {
     lean = run ? vh * 0.10 : jump ? vh * 0.08 : 0
   }
   const shoulderX = verticalAim ? cx + vh * 0.12 : cx + lean + vh * 0.02
-  const shoulderY = crouch ? neckY + vh * 0.04 : neckY + vh * 0.08
+  const shoulderY = crouch ? neckY + vh * 0.04 : prone ? neckY + vh * 0.02 : neckY + vh * 0.08
 
-  const boxCy = y + (crouch ? 6 : 9)
+  const boxCy = y + (crouch ? 6 : prone ? 4 : 9)
 
   // 枪管方向严格等于 aim 的绝对角度 (局部空间, 左右由 face 镜像), 保证绘制枪口与子弹方向一致
   const aimAngle = aim === -1.1 ? -Math.PI / 2
@@ -546,8 +592,9 @@ export function computePlayerRig(o) {
   //    垂直分量: 做法是把髋部锚点抬高, 让头顶落到更低的位置。
   //    更简单的做法: 蹲姿单独用一套角度 + 把髋部下沉量按比例缩小。
   let poseUse = pose
-  if (state === 'crouch') {
-    const k = RIG_CROUCH_HEIGHT / poseHeight(pose)
+  if (state === 'crouch' || state === 'prone') {
+    const targetH = state === 'crouch' ? RIG_CROUCH_HEIGHT : RIG_PRONE_HEIGHT
+    const k = targetH / poseHeight(pose)
     // 只缩 root 的位移, 骨骼角度保持 (保证膝盖方向不变)
     poseUse = {
       root: { x: pose.root.x * k, y: pose.root.y * k, rot: pose.root.rot },
@@ -566,8 +613,8 @@ export function computePlayerRig(o) {
   } else if (state === 'jump') {
     // 空中: 髋部保持在碰撞盒中心高度附近, 双腿收起
     rootY = footY - RIG_VISUAL_HEIGHT * 0.62
-  } else if (state === 'crouch') {
-    // 深蹲: 脚掌踩地 -> 髋部按实际脚底下沉量锚定
+  } else if (state === 'crouch' || state === 'prone') {
+    // 深蹲/卧倒: 脚掌(或身体)贴地 -> 髋部按实际脚底下沉量锚定
     rootY = footY - poseFootDrop(poseUse)
   } else {
     rootY = footY - poseFootDrop(poseUse)
@@ -769,7 +816,8 @@ export function drawHeadband(ctx, pts, o) {
     stand: { base: Math.PI * 1.02, amp: 0.26, freq: 0.16, lenScale: 1.0 },
     run: { base: Math.PI * 1.00, amp: 0.14, freq: 0.46, lenScale: 1.1 },
     jump: { base: Math.PI * 1.16, amp: 0.30, freq: 0.40, lenScale: 1.05 },
-    crouch: { base: Math.PI * 0.66, amp: 0.10, freq: 0.12, lenScale: 0.9 }
+    crouch: { base: Math.PI * 0.66, amp: 0.10, freq: 0.12, lenScale: 0.9 },
+    prone: { base: Math.PI * 0.86, amp: 0.06, freq: 0.10, lenScale: 0.8 }
   }
   const P = POSE[motion] || POSE.stand
 

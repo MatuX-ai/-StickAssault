@@ -99,7 +99,7 @@ const NOOP_AUDIO = new Proxy({}, { get: () => () => {} })
 async function main() {
   const { drawPlayer, getMuzzlePos } = await import('../src/game/engine/Sprites.js')
   const { Player } = await import('../src/game/entities/Player.js')
-  const { COLORS, PLAYER_W, PLAYER_H, PLAYER_H_CROUCH } = await import('../src/game/constants.js')
+  const { COLORS, PLAYER_W, PLAYER_H, PLAYER_H_CROUCH, PLAYER_H_PRONE } = await import('../src/game/constants.js')
 
   // getMuzzlePos 若尚未实现, 退回 2E 的枪口公式 (mx,my), 用于量化偏差
   const muzzleFn = getMuzzlePos || ((x, y, w, h, dir, state, aim) => {
@@ -119,7 +119,7 @@ async function main() {
   })
 
   const CASES = []
-  for (const state of ['stand', 'run', 'jump', 'crouch']) {
+  for (const state of ['stand', 'run', 'jump', 'crouch', 'prone']) {
     for (const aim of [0, -1.1, 1.1, -0.75, 0.75]) {
       for (const dir of [1, -1]) {
         CASES.push({ state, aim, dir })
@@ -134,7 +134,7 @@ async function main() {
     for (const c of CASES) {
       const x = 100
       const y = 180
-      const h = c.state === 'crouch' ? PLAYER_H_CROUCH : PLAYER_H
+      const h = c.state === 'crouch' ? PLAYER_H_CROUCH : c.state === 'prone' ? PLAYER_H_PRONE : PLAYER_H
       const { ctx, ops } = makeCtx()
       drawPlayer(ctx, x, y, PLAYER_W, h, c.dir, c.state, c.aim, 0, 'S', 0)
       const drawn = extractDrawnMuzzle(ops, COLORS.playerHair)
@@ -156,7 +156,7 @@ async function main() {
     const rows = []
     for (const c of CASES) {
       const x = 100, y = 180
-      const h = c.state === 'crouch' ? PLAYER_H_CROUCH : PLAYER_H
+      const h = c.state === 'crouch' ? PLAYER_H_CROUCH : c.state === 'prone' ? PLAYER_H_PRONE : PLAYER_H
       const p = new Player(x, y)
       p.h = h
       p.state = c.state

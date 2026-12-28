@@ -9,11 +9,15 @@ export const MAX_FALL = 9
 export const PLAYER_SPEED = 1.6
 export const JUMP_POWER = 8.2 // 60Hz 下平地滞空 32 帧 (约 0.53s), 跳距约 51px 仍可跨 3 格坑
 export const AIR_SPEED_MULT = 1.0 // 空中水平速度倍率 (不快于地面, 保持跳距够跨 3 格坑)
-// 空翻: 跳跃时身体绕中心的旋转角速度 (弧度/帧), 一圈约 22 帧 (纯视觉)
-export const FLIP_SPEED = 0.28
+// 空翻: 跳跃时身体绕中心旋转的角速度 (弧度/帧)
+// 目标是**一次跳跃正好转满 360°**: 滞空 32 帧, 首个离地帧开始转,
+// 因此每帧 2π/31 ≈ 0.2027 rad, 32 帧落地时恰好转过一整圈。
+export const FLIP_SPEED = Math.PI * 2 / 31
 export const PLAYER_W = 14
 export const PLAYER_H = 22
 export const PLAYER_H_CROUCH = 14
+export const PLAYER_H_PRONE = 10 // 卧倒 (匍匐) 碰撞盒高度
+export const PRONE_HOLD_FRAMES = 18 // 按住 ↓ 多少帧后由下蹲切换为卧倒 (约 0.3 秒)
 export const INVULN_FRAMES = 110 // 开局 / 复活无敌帧 (约 1.83 秒)
 export const DROP_THROUGH_FRAMES = 12 // ↓+跳 下穿薄平台时的穿透窗口
 // 游泳 (水下关卡)
