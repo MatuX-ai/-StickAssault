@@ -213,6 +213,24 @@ Boss 按弱点状态机逐部位破坏，可击打部位带脉动描边；每关
 
 小游戏端使用**同名启动参数**，通过 `wx.getLaunchOptionsSync().query` 获取（见 `minigame/README.md`）。
 
+## Web 端部署（Vercel / 静态托管）
+
+纯静态前端，无后端依赖，`npm run build` 产物在 `dist/`，可直接托管。
+
+| 配置项 | 值 |
+|--------|-----|
+| Framework Preset | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Node 版本 | 任意（项目未固定 `engines`） |
+
+- 路径全部相对化（`vite.config.js` 的 `base: './'`、manifest 与 Service Worker 均用 `./`），
+  部署在域名根目录或子路径（如 `https://example.com/game/`）都能正常加载与离线缓存。
+- Service Worker 采用「网络优先 + 缓存兜底」，缓存名见 `public/sw.js` 的 `CACHE_NAME`。
+  **发布新版本时递增该值**（当前 `stick-assault-v3`），否则旧缓存会继续供应旧 JS，
+  表现为「代码已更新但页面行为没变」。
+- PWA 资源：`public/manifest.json`、`public/sw.js`、`public/icon-192.png`。
+
 ## 视图变换（阶段 3A）
 
 游戏内部统一使用 **512×288 逻辑坐标**，与屏幕的换算集中在 `src/platform/ViewTransform.js`：
