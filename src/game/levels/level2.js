@@ -76,7 +76,7 @@ function buildTiles() {
     for (let c = a; c <= b; c++) set(c, 10, 11)
   }
 
-  // === 仙人掌装饰 (放在地面, 不影响碰撞, 但作为视觉障碍) ===
+  // === 仙人掌 (刺伤危险物, 触碰扣命) ===
   const cacti = [12, 34, 65, 85, 105, 128, 145]
   for (const c of cacti) set(c, 12, 9)
 
@@ -110,19 +110,34 @@ export const LEVEL2 = {
     { x: 104 * TILE, y: 11 * TILE, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 85, fireDelay: 50, hp: 5, speed: 0.9 } },
     { x: 112 * TILE, y: 12 * TILE, type: 'turret', opts: { fireInterval: 90, fireDelay: 0 } },
     { x: 122 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 100, fireDelay: 30 } },
-    // 安全区 cols 133-179: 精英机甲兵
-    { x: 140 * TILE, y: 11 * TILE, type: 'mech', opts: { dir: -1, range: 56, fireInterval: 75, fireDelay: 0, hp: 7, speed: 1.1 } },
+    // 安全区 cols 133-179: 精英机甲兵 (score 提升为精英档 800)
+    { x: 140 * TILE, y: 11 * TILE, type: 'mech', opts: { dir: -1, range: 56, fireInterval: 75, fireDelay: 0, hp: 7, speed: 1.1, score: 800 } },
     { x: 148 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 90, fireDelay: 20 } },
     { x: 158 * TILE, y: 11 * TILE, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 80, fireDelay: 40, hp: 6, speed: 1.0 } }
   ],
   // 道具 (放在金属平台上方)
   powerUps: [
-    { x: 17 * TILE, y: 9 * TILE, letter: 'B' },
+    { x: 17 * TILE, y: 9 * TILE, letter: 'M' },
     { x: 49 * TILE, y: 9 * TILE, letter: 'S' },
     { x: 89 * TILE, y: 9 * TILE, letter: 'L' },
     { x: 123 * TILE, y: 9 * TILE, letter: 'F' },
-    { x: 141 * TILE, y: 9 * TILE, letter: 'L' }
+    { x: 141 * TILE, y: 9 * TILE, letter: 'S' },
+    { x: 66 * TILE, y: 9 * TILE, letter: 'M' },
+    { x: 118 * TILE, y: 9 * TILE, letter: 'N' }
   ],
+  // 屏幕内增援: 玩家推进到 triggerX 后, 在屏幕外刷出 (不改变关卡长度)
+  reinforcements: [
+    { triggerX: 50 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 110, fireDelay: 10 } },
+    { triggerX: 110 * TILE, y: 12 * TILE, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 90, fireDelay: 20, hp: 5, speed: 0.9, score: 800 } },
+    { triggerX: 150 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 90, fireDelay: 0 } }
+  ],
+  // 检查点
+  checkpoints: [
+    { x: 64 * TILE, y: 11 * TILE },
+    { x: 122 * TILE, y: 11 * TILE }
+  ],
+  // 关底 Boss: 独炎眼加尔玛奇尔玛 (先 4 能量核再独眼)
+  bosses: [{ stageId: 2, x: 157 * TILE, y: 6 * TILE }],
   // 玩家出生点 (地面行13上方)
   playerStart: { x: 2 * TILE, y: 11 * TILE },
   // 终点

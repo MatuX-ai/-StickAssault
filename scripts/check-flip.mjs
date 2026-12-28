@@ -97,19 +97,20 @@ async function main() {
     check('落地后旋转角归零', p.flipAngle === 0, `flipAngle=${p.flipAngle}`)
   }
 
-  console.log('\n=== B. 空翻期间子弹沿旋转后的枪口方向射出 ===')
+  console.log('\n=== B. 空翻期间子弹方向由 aim 决定, 不随身体旋转 ===')
   {
     const p = new Player(100, 150)
     p.somersaulting = true
     p.flipStarted = true
     p.state = 'jump'
-    p.weapon = 'B' // 单发
+    p.pickWeapon('N') // 单发普通弹
     const samples = []
     for (const deg of [0, 45, 90, 180, 270]) {
       p.flipAngle = (deg * Math.PI) / 180
+      p.pickWeapon('N')
       let sp = null
       p.fire(level, NOOP_AUDIO, (x, y, vx, vy) => { if (!sp) sp = { x, y, vx, vy } })
-      const g = getGunGeometry(p.x, p.y, p.w, p.h, p.dir, 'jump', p.aim, p.frame, { active: true, angle: p.flipAngle })
+      const g = getGunGeometry(p.x, p.y, p.w, p.h, p.dir, 'jump', p.aim, p.frame, null)
       const gunAngle = Math.atan2(g.aimDy, g.aimDx)
       const bulletAngle = Math.atan2(sp.vy, sp.vx)
       let d = Math.abs(gunAngle - bulletAngle)
@@ -123,10 +124,10 @@ async function main() {
       console.log(`  ${String(s.deg).padStart(5)}° | ${gd.padStart(6)}° | ${bd.padStart(6)}° | ${s.d.toFixed(5)} | (${s.muzzle.x.toFixed(2)}, ${s.muzzle.y.toFixed(2)}) | (${(s.b.x + 2.5).toFixed(2)}, ${(s.b.y + 1.5).toFixed(2)})`)
     }
     const maxD = Math.max(...samples.map(s => s.d))
-    check(`子弹方向 = 旋转后枪口方向 (最大角度差 ${(maxD * 180 / Math.PI).toFixed(4)}°)`, maxD < 0.01)
+    check(`子弹方向 = 瞄准枪口方向 (最大角度差 ${(maxD * 180 / Math.PI).toFixed(4)}°)`, maxD < 0.01)
     // 子弹盒中心必须与枪口重合 (视觉上从枪口出现)
-    const maxPos = Math.max(...samples.map(s => Math.hypot(s.b.x + 4 - s.muzzle.x, s.b.y + 4 - s.muzzle.y)))
-    check(`子弹中心 = 旋转后枪口位置 (最大偏差 ${maxPos.toFixed(4)}px)`, maxPos < 0.01)
+    const maxPos = Math.max(...samples.map(s => Math.hypot(s.b.x + 2.5 - s.muzzle.x, s.b.y + 1.5 - s.muzzle.y)))
+    check(`子弹中心 = 瞄准枪口位置 (最大偏差 ${maxPos.toFixed(4)}px)`, maxPos < 0.01)
   }
 
   console.log('\n=== C. 落地后不残留空翻状态 ===')
@@ -141,11 +142,11 @@ async function main() {
     check('落地后 flipStarted=false', p.flipStarted === false)
     check('落地后 flipAngle=0', p.flipAngle === 0)
     // 落地后再射击: 应使用常规枪口 (非空翻)
-    p.weapon = 'B'
+    p.pickWeapon('N')
     let sp = null
     p.fire(level, NOOP_AUDIO, (x, y, vx, vy) => { sp = { x, y, vx, vy } })
     const g = getGunGeometry(p.x, p.y, p.w, p.h, p.dir, p.state, p.aim, p.frame, null)
-    const posErr = Math.hypot(sp.x + 4 - g.muzzleX, sp.y + 4 - g.muzzleY)
+    const posErr = Math.hypot(sp.x + 2.5 - g.muzzleX, sp.y + 1.5 - g.muzzleY)
     check(`落地后子弹回到常规枪口 (偏差 ${posErr.toFixed(4)}px)`, posErr < 0.01)
   }
 

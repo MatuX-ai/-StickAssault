@@ -1,6 +1,6 @@
 import { drawPowerUp } from '../engine/Sprites.js'
 
-// 道具: 武器升级 (M/S/L/F) 和 1UP
+// 道具: 武器升级 (S/L/F/B), 拾取后替换当前武器并记入已拥有列表
 export class PowerUp {
   constructor(x, y, letter) {
     this.x = x

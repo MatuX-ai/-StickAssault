@@ -1,4 +1,4 @@
-import { COLORS, GAME_WIDTH, GAME_HEIGHT, WEAPONS, PLAYER_W, PLAYER_H } from '../constants.js'
+import { COLORS, GAME_WIDTH, GAME_HEIGHT, WEAPONS, PLAYER_W, PLAYER_H, CONTINUES_MAX } from '../constants.js'
 import platform, { currentPlatformName } from '../../platform/index.js'
 import { drawPlayer } from './Sprites.js'
 
@@ -50,7 +50,6 @@ const KEY_HINTS = [
   { key: '↓', label: '蹲下' },
   { key: 'Z', label: '跳跃' },
   { key: 'X', label: '射击' },
-  { key: 'C', label: '换武器' },
   { key: 'Enter', label: '暂停' }
 ]
 
@@ -59,19 +58,23 @@ const RECT = {
   music: { x: 478, y: 4, w: 20, h: 16 },
   pause: { x: 300, y: 4, w: 20, h: 18 },
   start: { x: 176, y: 155, w: BTN_W, h: BTN_H },
-  resume: { x: 176, y: 136, w: BTN_W, h: BTN_H },
-  restart: { x: 176, y: 162, w: BTN_W, h: BTN_H },
+  resume: { x: 176, y: 128, w: BTN_W, h: BTN_H },
+  // 暂停面板: 返回菜单 (继续之上)
+  menuPause: { x: 176, y: 162, w: BTN_W, h: BTN_H },
+  // 失败/结算面板: 重试本关 / 返回菜单 / 重新开始 (纵向排列)
+  retryStage: { x: 176, y: 118, w: BTN_W, h: BTN_H },
+  menu: { x: 176, y: 152, w: BTN_W, h: BTN_H },
+  restart: { x: 176, y: 186, w: BTN_W, h: BTN_H },
   keyGuideClose: KEY_GUIDE.close,
   up: { x: 34, y: 202, w: 24, h: 24 },
   down: { x: 34, y: 250, w: 24, h: 24 },
   left: { x: 10, y: 226, w: 24, h: 24 },
   right: { x: 58, y: 226, w: 24, h: 24 },
   shoot: { x: 442, y: 228, w: 32, h: 32 },
-  jump: { x: 470, y: 192, w: 32, h: 32 },
-  swap: { x: 472, y: 248, w: 28, h: 28 }
+  jump: { x: 470, y: 192, w: 32, h: 32 }
 }
 
-const TOUCH_ACTIONS = ['up', 'down', 'left', 'right', 'shoot', 'jump', 'swap']
+const TOUCH_ACTIONS = ['up', 'down', 'left', 'right', 'shoot', 'jump']
 
 function inRect(px, py, r) {
   return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h
@@ -209,10 +212,19 @@ export class CanvasUI {
       return { kind: 'keyguide-close' }
     }
     if (game.state === 'menu' && inRect(px, py, RECT.start)) return { kind: 'start' }
-    if ((game.state === 'gameover' || game.state === 'victory') && inRect(px, py, RECT.restart)) {
-      return { kind: 'start' }
+    if (game.state === 'paused') {
+      if (inRect(px, py, RECT.resume)) return { kind: 'resume' }
+      if (inRect(px, py, RECT.menuPause)) return { kind: 'menu' }
     }
-    if (game.state === 'paused' && inRect(px, py, RECT.resume)) return { kind: 'resume' }
+    if (game.state === 'gameover' || game.state === 'victory') {
+      // 失败: 重试本关 / 返回菜单 / 重新开始
+      // 通关: 只显示 返回菜单 / 重新开始 (无"重试本关")
+      if (game.state === 'gameover' && inRect(px, py, RECT.retryStage)) {
+        return { kind: 'continue-stage' }
+      }
+      if (inRect(px, py, RECT.menu)) return { kind: 'menu' }
+      if (inRect(px, py, RECT.restart)) return { kind: 'restart' }
+    }
     if (this.touchMode && (game.state === 'playing' || game.state === 'paused')) {
       for (const action of TOUCH_ACTIONS) {
         if (inRect(px, py, RECT[action])) return { kind: 'touch', action }
@@ -227,12 +239,27 @@ export class CanvasUI {
     if (hit.kind === 'music') { game.toggleMusic(); return }
     if (hit.kind === 'pause') {
       if (game.state === 'playing') game.setState('paused')
-      else if (game.state === 'paused') { game.setState('playing'); game.audio.startMusic() }
+      else if (game.state === 'paused') { game.setState('playing'); game.audio.resumeMusic() }
       return
     }
     if (hit.kind === 'resume') {
       game.setState('playing')
-      game.audio.startMusic()
+      // 统一走 resumeMusic(): 内部判断"暂停续播 / 未播起播 / 已在播 no-op"
+      game.audio.resumeMusic()
+      return
+    }
+    if (hit.kind === 'menu') {
+      game.returnToMenu()
+      return
+    }
+    if (hit.kind === 'continue-stage') {
+      game.continueGame()
+      return
+    }
+    if (hit.kind === 'restart') {
+      game.audio.init()
+      game.audio.resume()
+      game.startGame()
       return
     }
     if (hit.kind === 'keyguide-close') {
@@ -287,7 +314,7 @@ export class CanvasUI {
     if (game.state !== 'playing' && game.state !== 'paused' && game.state !== 'levelclear') return
     ctx.save()
     // 左: SCORE / LIVES
-    hudPanel(ctx, 6, 4, 116, 34)
+    hudPanel(ctx, 6, 4, 116, 48)
     // 中左: STAGE
     hudPanel(ctx, 130, 4, 54, 18)
     // 中: WPN
@@ -303,24 +330,72 @@ export class CanvasUI {
     ctx.fillText('LIVES', 11, 28)
     ctx.fillStyle = UI.accentRed
     ctx.font = 'bold 11px sans-serif'
-    ctx.fillText('♥'.repeat(Math.max(0, game.player ? game.player.lives : 0)) || '-', 48, 28)
+    const lives = Math.max(0, game.player ? game.player.lives : 0)
+    ctx.fillText('♥'.repeat(lives) || '-', 48, 28)
     ctx.font = UI.fontLabel
     ctx.fillStyle = UI.muted
     ctx.fillText('STAGE', 134, 13)
     ctx.fillStyle = UI.primary
-    ctx.fillText(String(game.currentLevel), 168, 13)
+    ctx.fillText(`${game.currentLevel}/8`, 168, 13)
     ctx.fillStyle = UI.muted
-    ctx.fillText('WPN', 196, 13)
-    const w = game.player ? game.player.weapon : 'S'
+    ctx.fillText('WPN', 204, 13)
+    const w = game.player ? game.player.weapon : 'N'
     ctx.fillStyle = (WEAPONS[w] && WEAPONS[w].color) || UI.primary
-    ctx.fillText((WEAPONS[w] && WEAPONS[w].name) || w, 222, 13)
+    ctx.fillText((WEAPONS[w] && WEAPONS[w].name) || w, 232, 13)
+    ctx.fillStyle = UI.muted
+    ctx.fillText('CONT', 11, 43)
+    ctx.fillStyle = UI.primary
+    ctx.fillText(String(game.continuesLeft), 48, 43)
     ctx.restore()
+
+    // Boss 血条 (复用 HUD 面板样式, 仅在 Boss 激活时出现)
+    this.renderBossBar(ctx, game)
 
     // 顶部暂停按钮
     this.renderIconButton(ctx, RECT.pause, game.state === 'paused' ? 'play' : 'pause', false)
     // 音效/音乐按钮
     this.renderIconButton(ctx, RECT.sound, 'sound', !game.audio.enabled)
     this.renderIconButton(ctx, RECT.music, 'music', !game.audio.musicEnabled)
+  }
+
+  // 关底血条: 当前已激活的多部位 Boss 总血量 (沿用 HUD 面板与既有色板)
+  renderBossBar(ctx, game) {
+    const boss = game.activeBoss && game.activeBoss.alive && game.activeBoss.activated ? game.activeBoss : null
+    const guards = (!boss && game.guardsTriggered && !game.guardsCleared)
+      ? game.enemies.filter(e => e.alive && e.isGuard)
+      : null
+    if (!boss && (!guards || guards.length === 0)) return
+    const bx = 130, by = 26, bw = 190, bh = 18
+    hudPanel(ctx, bx, by, bw, bh)
+    ctx.save()
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'left'
+    ctx.font = UI.fontLabel
+    ctx.fillStyle = UI.muted
+    ctx.fillText(boss ? (boss.shortName || 'BOSS') : 'GUARD', bx + 5, by + 9)
+    const barX = bx + (boss ? 74 : 34), barY = by + 6, barH = 6
+    const barW = bw - (boss ? 80 : 62)
+    if (!boss) {
+      ctx.textAlign = 'right'
+      ctx.fillStyle = UI.primary
+      ctx.fillText(`x${guards.length}`, bx + bw - 6, by + 9)
+      ctx.textAlign = 'left'
+    }
+    ctx.fillStyle = UI.buttonFace
+    ctx.fillRect(barX, barY, barW, barH)
+    const cur = boss
+      ? boss.hp
+      : guards.reduce((sum, e) => sum + Math.max(0, e.hp), 0)
+    const max = boss
+      ? (boss.maxHp || boss.hp)
+      : (game.guardsTotalHp || cur)
+    const ratio = Math.max(0, Math.min(1, cur / max))
+    ctx.fillStyle = UI.accentRed
+    ctx.fillRect(barX, barY, barW * ratio, barH)
+    ctx.strokeStyle = 'rgba(252,252,252,0.35)'
+    ctx.lineWidth = 1
+    ctx.strokeRect(barX + 0.5, barY + 0.5, barW - 1, barH - 1)
+    ctx.restore()
   }
 
   renderIconButton(ctx, r, kind, muted) {
@@ -459,8 +534,8 @@ export class CanvasUI {
     // 菜单说明: 压缩为 2 行
     ctx.font = UI.fontHint
     ctx.fillStyle = UI.muted
-    ctx.fillText('3 关突入敌巢 — 丛林 / 沙漠 / 深海', GAME_WIDTH / 2, 98)
-    ctx.fillText('武器箱: S 散弹 · L 激光 · F 喷火 · B 闪光弹', GAME_WIDTH / 2, 110)
+    ctx.fillText('8 关突入敌巢 — 多部位 BOSS 与弱点', GAME_WIDTH / 2, 98)
+    ctx.fillText('武器箱: N 普通 · M 机枪 · L 激光 · F 火焰 · S 散弹', GAME_WIDTH / 2, 110)
 
     // 主按钮
     button(ctx, RECT.start, 'START MISSION', {
@@ -489,11 +564,13 @@ export class CanvasUI {
     const boxY = footY - PLAYER_H
     const cx = boxX + PLAYER_W / 2
     ctx.save()
-    // 柔和聚光: 实心红色剪影本身对比足够, 只留轻微衬底
+    // 柔和聚光: 跟随头带配色 (1P 红 / 2P 蓝)
+    const blue = game.playerVariant === 'blue'
+    const glowRGB = blue ? '40,96,200' : '252,40,72'
     const glow = ctx.createRadialGradient(cx, 198, 4, cx, 198, 44)
-    glow.addColorStop(0, 'rgba(252,40,72,0.16)')
-    glow.addColorStop(0.45, 'rgba(252,40,72,0.07)')
-    glow.addColorStop(1, 'rgba(252,40,72,0)')
+    glow.addColorStop(0, `rgba(${glowRGB},0.16)`)
+    glow.addColorStop(0.45, `rgba(${glowRGB},0.07)`)
+    glow.addColorStop(1, `rgba(${glowRGB},0)`)
     ctx.fillStyle = glow
     ctx.beginPath()
     ctx.arc(cx, 198, 44, 0, Math.PI * 2)
@@ -514,7 +591,7 @@ export class CanvasUI {
     ctx.lineTo(boxX + 30, footY + 0.5)
     ctx.stroke()
     // 面向左 (与左侧敌人剪影对峙)
-    drawPlayer(ctx, boxX, boxY, PLAYER_W, PLAYER_H, -1, 'stand', 0, game.frame, 'S')
+    drawPlayer(ctx, boxX, boxY, PLAYER_W, PLAYER_H, -1, 'stand', 0, game.frame, 'S', 0, null, game.playerVariant)
     ctx.restore()
   }
 
@@ -590,9 +667,9 @@ export class CanvasUI {
       ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT)
       ctx.restore()
 
-      // 居中深色面板
+      // 居中深色面板 (含"继续"与"返回菜单"两个按钮, 面板相应加高)
       const pw = 220
-      const ph = 124
+      const ph = 164
       const px = GAME_WIDTH / 2 - pw / 2
       const py = GAME_HEIGHT / 2 - ph / 2 - 10
       cutPanel(ctx, px, py, pw, ph, { accent: UI.primary })
@@ -612,13 +689,17 @@ export class CanvasUI {
         variant: 'ghost',
         pressed: this.pressed === 'resume'
       })
+      button(ctx, RECT.menuPause, '返回菜单 / MENU', {
+        variant: 'ghost',
+        pressed: this.pressed === 'menu'
+      })
 
       // 触屏 + 键盘提示同时显示 (画在面板内, 不压到游戏画面上)
       ctx.save()
       ctx.textAlign = 'center'
       ctx.font = UI.fontHint
       ctx.fillStyle = UI.muted
-      ctx.fillText('Enter / 点击继续', GAME_WIDTH / 2, py + ph - 12)
+      ctx.fillText('Enter 继续 · M 返回菜单', GAME_WIDTH / 2, py + ph - 12)
       ctx.restore()
       return
     }
@@ -658,8 +739,10 @@ export class CanvasUI {
       ctx.restore()
 
       // 居中深色面板 (胜利用青色强调线, 失败用红色强调线)
+      // 高度统一为 214: 失败态 3 按钮 (重试本关/返回菜单/重新开始),
+      // 通关态 2 按钮 (返回菜单/重新开始) —— 高度一致, 通关态隐藏"重试本关"
       const pw = 268
-      const ph = 166
+      const ph = 214
       const px = GAME_WIDTH / 2 - pw / 2
       const py = GAME_HEIGHT / 2 - ph / 2 - 4
       cutPanel(ctx, px, py, pw, ph, {
@@ -676,19 +759,40 @@ export class CanvasUI {
       ctx.font = UI.fontSub
       ctx.fillStyle = UI.primary
       ctx.fillText(victory ? '任务完成' : '任务失败', GAME_WIDTH / 2, py + 52)
-      // 分数
+      // 分数 + 最高分 (沿用既有标签行与色板, 不新增面板行)
       ctx.font = UI.fontLabel
       ctx.fillStyle = UI.muted
-      ctx.fillText('FINAL SCORE', GAME_WIDTH / 2, py + 72)
+      ctx.textAlign = 'left'
+      ctx.fillText('FINAL SCORE', px + 20, py + 72)
+      ctx.textAlign = 'right'
+      const finalLives = Math.max(0, game.player ? game.player.lives : 0)
+      ctx.fillText(`BEST ${String(game.highScore || 0).padStart(6, '0')}  LIVES ${finalLives}`, px + pw - 20, py + 72)
+      ctx.textAlign = 'center'
       ctx.font = UI.fontScore
       ctx.fillStyle = UI.primary
       ctx.fillText(String(game.score).padStart(6, '0'), GAME_WIDTH / 2, py + 92)
       ctx.restore()
 
-      // 按钮: 失败=重新开始, 胜利=再玩一次
-      button(ctx, RECT.restart, victory ? '再玩一次 / PLAY AGAIN' : '重新开始 / RETRY', {
+      // 按钮 (纵向排列, 复用既有 button 组件与配色)
+      // 失败态: 续关 (R, 从检查点重开) / 返回菜单 (M) / 重新开始 (Enter)
+      // 通关态: 返回菜单 (M) / 重新开始 (Enter)
+      if (!victory) {
+        const canContinue = game.continuesLeft > 0
+        button(ctx, RECT.retryStage,
+          canContinue
+            ? `续关 / CONTINUE (${game.continuesLeft}/${CONTINUES_MAX})`
+            : '重试本关 / RETRY STAGE', {
+            variant: canContinue ? 'solid' : 'ghost',
+            pressed: this.pressed === 'continue-stage'
+          })
+      }
+      button(ctx, RECT.menu, '返回菜单 / MENU', {
+        variant: 'ghost',
+        pressed: this.pressed === 'menu'
+      })
+      button(ctx, RECT.restart, victory ? '再玩一次 / PLAY AGAIN' : '重新开始 / RESTART', {
         variant: victory ? 'white' : 'ghost',
-        pressed: this.pressed === 'start'
+        pressed: this.pressed === 'restart'
       })
 
       // 触屏 + 键盘提示同时显示 (画在面板内, 不压到游戏画面上)
@@ -696,7 +800,11 @@ export class CanvasUI {
       ctx.textAlign = 'center'
       ctx.font = UI.fontHint
       ctx.fillStyle = UI.muted
-      ctx.fillText(victory ? 'Enter / 点击再玩一次' : 'Enter / 点击重新开始', GAME_WIDTH / 2, py + ph - 12)
+      ctx.fillText(
+        victory ? 'Enter 再玩一次 · M 返回菜单'
+          : `R ${game.continuesLeft > 0 ? '续关(检查点)' : '重试本关'} · M 返回菜单 · Enter 重新开始`,
+        GAME_WIDTH / 2, py + ph - 12
+      )
       ctx.restore()
     }
   }
@@ -809,8 +917,7 @@ export class CanvasUI {
     // 动作圆按钮
     const circles = [
       { action: 'shoot', r: RECT.shoot, color: UI.accentRed, label: '射' },
-      { action: 'jump', r: RECT.jump, color: UI.cyan, label: '跳' },
-      { action: 'swap', r: RECT.swap, color: UI.primary, label: '换' }
+      { action: 'jump', r: RECT.jump, color: UI.cyan, label: '跳' }
     ]
     for (const c of circles) {
       const on = pressed(c.action)

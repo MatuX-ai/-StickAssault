@@ -1,4 +1,7 @@
-import { GAME_WIDTH, GAME_HEIGHT, COLORS } from '../constants.js'
+import {
+  GAME_WIDTH, GAME_HEIGHT, COLORS, INVULN_FRAMES, WEAPONS, DEFAULT_WEAPON,
+  FALCON_LETTER, FALCON_MECH_DAMAGE, EXTRA_LIFE_THRESHOLDS, CONTINUES_MAX
+} from '../constants.js'
 import platform from '../../platform/index.js'
 import { Input } from './Input.js'
 import { AudioSystem } from './Audio.js'
@@ -6,6 +9,7 @@ import { Camera } from './Camera.js'
 import { Level } from './Level.js'
 import { Player } from '../entities/Player.js'
 import { Enemy } from '../entities/Enemy.js'
+import { Boss } from '../entities/Boss.js'
 import { Bullet } from '../entities/Bullet.js'
 import { PowerUp } from '../entities/PowerUp.js'
 import { Explosion } from '../entities/Explosion.js'
@@ -28,6 +32,8 @@ export class Game {
 
     this.state = 'menu' // menu | playing | paused | gameover | victory | levelclear
     this.score = 0
+    this.highScore = this.loadHighScore()
+    this.extraLifeIndex = 0 // 已触发的 1UP 阶梯序号 (对应 EXTRA_LIFE_THRESHOLDS)
     this.frame = 0
     this.running = false
     this.lastTime = 0
@@ -44,13 +50,54 @@ export class Game {
     this.camera = null
 
     this.shake = 0
-    this.flash = 0 // 闪光弹白光特效帧数
+    this.flash = 0 // Falcon 清屏白光特效帧数
     this.currentLevel = 1 // 当前关卡编号
-    this.totalLevels = 3 // 总关卡数
+    this.totalLevels = 8 // 总关卡数 (对齐 FC/NES 原版 8 关)
     this.levelClearTimer = 0 // 关卡过渡计时器
     this.bubbles = [] // 水下气泡粒子
     this.godMode = false // 调试用无敌模式
     this.playerVariant = 'red' // 玩家配色: 'red' (1P) | 'blue' (2P)
+    this.continuesLeft = CONTINUES_MAX // 剩余续关次数 (街机基线 3 次)
+    this.finished = 0 // 周目数 (原版 FINISHED 变量, 影响第 8 关 Boss HP)
+    this.checkpoint = { level: 1, x: 0, y: 0, index: -1 } // 最近通过的检查点
+    this.bosses = []
+    this.activeBoss = null
+  }
+
+  // 最高分持久化 (经 platform 抽象, web 落 localStorage, 小游戏端空实现)
+  loadHighScore() {
+    try {
+      const raw = platform.getStorage('stick-assault.highscore')
+      const n = parseInt(raw, 10)
+      return Number.isFinite(n) && n > 0 ? n : 0
+    } catch (e) {
+      return 0
+    }
+  }
+
+  saveHighScore() {
+    try {
+      platform.setStorage('stick-assault.highscore', this.highScore)
+    } catch (e) {
+      // 存储不可用时静默降级
+    }
+  }
+
+  // 统一加分入口: 同步最高分与原版 1UP 阶梯 (无命数封顶)
+  // 原版阈值: 20000 / 40000 / 80000 / 120000 / 150000 / 170000 / 200000
+  addScore(points) {
+    this.score += points
+    if (this.score > this.highScore) {
+      this.highScore = this.score
+      this.saveHighScore()
+    }
+    while (this.player && this.extraLifeIndex < EXTRA_LIFE_THRESHOLDS.length &&
+           this.score >= EXTRA_LIFE_THRESHOLDS[this.extraLifeIndex]) {
+      this.extraLifeIndex++
+      this.player.lives++
+      this.audio.powerUp()
+    }
+    this.emit()
   }
 
   start() {
@@ -73,7 +120,8 @@ export class Game {
     this.audio.stopMusic()
   }
 
-  // 生命周期暂停 (onHide): 停 raf + 释放按键 + 停 BGM, 但保留游戏进度
+  // 生命周期暂停 (onHide): 停 raf + 释放按键 + 暂停 BGM, 但保留游戏进度
+  // BGM 采用"暂停"而非"停止": 小游戏端恢复时可直接续播, 浏览器端为 no-op。
   pause() {
     if (!this.running) return
     this.running = false
@@ -82,25 +130,30 @@ export class Game {
       this.rafId = null
     }
     this.input.releaseAll()
-    this.audio.stopMusic()
+    this.audio.pauseMusic()
   }
 
-  // 生命周期恢复 (onShow): 复位计时器避免时间跳变, 重启 raf
+  // 生命周期恢复 (onShow): 复位计时器避免时间跳变, 重启 raf, 恢复 BGM
   resume() {
     if (this.running) return
     this.running = true
     this.lastTime = platform.now()
     this.accumulator = 0
     this.rafId = platform.raf(this.loop)
+    // 仅在游戏进行中恢复 BGM (菜单/结算态不恢复)
+    if (this.state === 'playing') this.audio.resumeMusic()
   }
 
   // 由 Vue 触发: 开始游戏 (从头开始, 第一关)
-  startGame() {
+  startGame(opts = {}) {
     this.audio.init()
     this.audio.resume()
     this.score = 0
+    this.extraLifeIndex = 0
     this.frame = 0
     this.currentLevel = 1
+    this.finished = opts.finished != null ? opts.finished : 0
+    this.continuesLeft = CONTINUES_MAX
     this.loadLevel(1, { fresh: true })
   }
 
@@ -109,7 +162,9 @@ export class Game {
     this.audio.init()
     this.audio.resume()
     this.score = 0
+    this.extraLifeIndex = 0
     this.frame = 0
+    this.continuesLeft = CONTINUES_MAX
     this.loadLevel(levelNum, { fresh: true })
   }
 
@@ -132,15 +187,44 @@ export class Game {
     this.currentLevel = levelNum
     this.frame = 0
     this.levelClearTimer = 0
-    this.level = levelNum === 1
-      ? Level.createLevel1()
-      : levelNum === 2
-        ? Level.createLevel2()
-        : Level.createLevel3()
+    this.level = Level.createLevel(levelNum)
+    // 保存"进入本关"快照: 必须在玩家状态被改写之前, 但要在本关 level 构建之后
+    this.saveLevelSnapshot()
     this.camera = new Camera(this.level.width)
     this.enemies = this.level.data.enemies.map(e =>
       new Enemy(e.x, e.y, e.type, e.opts)
     )
+    // 多部位 Boss (按原版公式在激活时计算 HP)
+    const gun = (opts.fresh || !this.player) ? WEAPONS[DEFAULT_WEAPON].gun : this.player.weaponGun
+    this.bosses = (this.level.data.bosses || []).map(b =>
+      new Boss(b.stageId, b.x, b.y, { finished: this.finished, gun })
+    )
+    // 第 8 关: 中 Boss 加瓦未败前, 最终 Boss 不激活/不开火 (先中 Boss 开墙)
+    const midBoss = this.bosses.find(b => b.stageId === '8a')
+    if (midBoss) {
+      for (const b of this.bosses) if (b.stageId === '8b') b.gate = midBoss
+    }
+    this.enemies.push(...this.bosses)
+    this.activeBoss = null
+    // 兼容旧的关底守卫配置 (若有)
+    const guardCfg = this.level.data.guards || null
+    this.guardCfg = guardCfg
+    this.guardTriggerX = guardCfg ? guardCfg.triggerX : Infinity
+    this.guardsTriggered = !guardCfg
+    this.guardsCleared = !guardCfg
+    this.guardsTotalHp = 0
+    this.guardsTotal = 0
+    if (guardCfg) {
+      for (const g of guardCfg.enemies) {
+        const e = new Enemy(g.x, g.y, g.type, g.opts)
+        e.isGuard = true
+        this.enemies.push(e)
+        this.guardsTotal++
+        this.guardsTotalHp += e.maxHp
+      }
+    }
+    // 屏幕内增援: 关卡配置 reinforcements, 玩家推进到 triggerX 后在屏幕外刷出
+    this.reinforcements = (this.level.data.reinforcements || []).map(r => ({ ...r, spawned: false }))
     this.powerUps = this.level.data.powerUps.map(p =>
       new PowerUp(p.x, p.y, p.letter)
     )
@@ -149,14 +233,22 @@ export class Game {
     this.bubbles = []
     const ps = this.level.data.playerStart
     const prevLives = (opts.fresh || !this.player) ? 3 : this.player.lives
-    const prevScore = (opts.fresh || !this.player) ? this.score : this.score
-    const prevWeapon = (opts.fresh || !this.player) ? 'S' : this.player.weapon
+    const prevWeapon = (opts.fresh || !this.player) ? DEFAULT_WEAPON : this.player.weapon
     this.player = new Player(ps.x, ps.y)
     this.player.lives = prevLives
     this.player.weapon = prevWeapon
     this.player.variant = this.playerVariant
-    this.player.invuln = 1800 // 开局无敌30秒 (60fps * 30)
-    this.score = prevScore
+    this.player.invuln = INVULN_FRAMES // 开局无敌约 1.83 秒
+    // 检查点: 续关可指定恢复点, 否则为本关起点
+    const cps = this.level.data.checkpoints || []
+    const cp = opts.checkpoint && opts.checkpoint.level === levelNum ? opts.checkpoint : null
+    let cpIndex = -1
+    if (cp) {
+      for (let i = 0; i < cps.length; i++) if (cps[i].x <= cp.x) cpIndex = i
+      this.checkpoint = { level: levelNum, x: cp.x, y: cp.y, index: cpIndex }
+    } else {
+      this.checkpoint = { level: levelNum, x: ps.x, y: ps.y, index: -1 }
+    }
     this.setState('playing')
     this.audio.startMusic()
     this.emit()
@@ -168,15 +260,95 @@ export class Game {
     this.emit()
   }
 
+  // === 关卡快照 (重试本关的恢复基准) ===
+  //
+  // 保存"进入本关时"的状态, 供 retryLevel() 回退。
+  // 目的: 重试本关不得保留本关内已获得的分数/武器/命数/奖命档位, 防止反复刷分。
+  // 最高分 (highScore) 是跨局累计记录, 不回退。
+  saveLevelSnapshot() {
+    const p = this.player
+    // 坐标取本关起点 (level.data.playerStart), 而非玩家当前残留位置 ——
+    // 重试本关应把玩家放回本关起点, 不能停在上一关的坐标上。
+    const start = (this.level && this.level.data && this.level.data.playerStart) || null
+    this.levelStartSnapshot = {
+      level: this.currentLevel,
+      score: this.score,
+      lives: p ? p.lives : 3,
+      weapon: p ? p.weapon : DEFAULT_WEAPON,
+      extraLifeIndex: this.extraLifeIndex,
+      continuesLeft: this.continuesLeft,
+      playerX: start ? start.x : (p ? p.x : 0),
+      playerY: start ? start.y : (p ? p.y : 0)
+    }
+    return this.levelStartSnapshot
+  }
+
+  // 重试本关: 回退到"进入本关时"的快照并重建本关 (续关耗尽后的兜底)
+  retryLevel() {
+    const snap = this.levelStartSnapshot
+    if (!snap) {
+      this.startGame()
+      return
+    }
+    const saved = { ...snap }
+    this.loadLevel(saved.level, { fresh: true })
+    this.score = saved.score
+    this.extraLifeIndex = saved.extraLifeIndex
+    this.continuesLeft = saved.continuesLeft
+    const p = this.player
+    p.lives = saved.lives
+    p.weapon = WEAPONS[saved.weapon] ? saved.weapon : DEFAULT_WEAPON
+    p.x = saved.playerX
+    p.y = saved.playerY
+    p.vx = 0
+    p.vy = 0
+    p.invuln = INVULN_FRAMES
+    // 还原快照基准, 防止反复重试刷分/刷续关
+    this.levelStartSnapshot = { ...saved }
+    this.setState('playing')
+    this.audio.startMusic()
+    this.emit()
+  }
+
+  // 续关: 消耗 1 次续关, 从最近检查点重开本关并回到 Normal 武器
+  continueGame() {
+    if (this.continuesLeft <= 0) {
+      this.retryLevel()
+      return
+    }
+    this.continuesLeft--
+    const cp = { ...this.checkpoint }
+    this.loadLevel(this.currentLevel, { fresh: true, checkpoint: cp })
+    this.player.lives = 3
+    this.player.weapon = DEFAULT_WEAPON
+    this.player.x = cp.x
+    this.player.y = cp.y
+    this.player.invuln = INVULN_FRAMES
+    this.setState('playing')
+    this.audio.startMusic()
+    this.emit()
+  }
+
+  // 返回菜单: 停止 BGM + 释放按键 + 切到 menu 态
+  // 暂停态与结算态下 raf 均在运行, 因此**不重启也不停止 raf**;
+  // 菜单态的 Game.update 会走 state!=='playing' 分支, 不推进游戏逻辑。
+  returnToMenu() {
+    this.audio.stopMusic()
+    this.input.releaseAll()
+    this.setState('menu')
+  }
+
   emit() {
     if (this.callbacks.onUpdate) {
       this.callbacks.onUpdate({
         state: this.state,
         score: this.score,
+        highScore: this.highScore,
         lives: this.player ? this.player.lives : 0,
         weapon: this.player ? this.player.weapon : 'N',
         level: this.currentLevel,
-        totalLevels: this.totalLevels
+        totalLevels: this.totalLevels,
+        continuesLeft: this.continuesLeft
       })
     }
   }
@@ -209,7 +381,8 @@ export class Game {
       } else if (this.state === 'playing') this.setState('paused')
       else if (this.state === 'paused') {
         this.setState('playing')
-        this.audio.startMusic()
+        // 统一走 resumeMusic(): 内部判断"暂停续播 / 未播起播 / 已在播 no-op"
+        this.audio.resumeMusic()
       }
     }
 
@@ -222,8 +395,24 @@ export class Game {
         }
         return
       }
-      if (this.input.state.startPressed && (this.state === 'gameover' || this.state === 'victory')) {
-        this.startGame()
+      // 暂停面板: M 返回菜单 (Enter 已在上面处理为继续)
+      if (this.state === 'paused' && this.input.state.menuPressed) {
+        this.returnToMenu()
+        return
+      }
+      // 失败/结算面板: R 续关 / M 返回菜单 / Enter 重新开始 (通关后 Enter 进入下一周目)
+      if (this.state === 'gameover' || this.state === 'victory') {
+        if (this.input.state.retryPressed && this.state === 'gameover') {
+          this.continueGame()
+          return
+        }
+        if (this.input.state.menuPressed) {
+          this.returnToMenu()
+          return
+        }
+        if (this.input.state.startPressed) {
+          this.startGame({ finished: this.state === 'victory' ? this.finished + 1 : 0 })
+        }
       }
       return
     }
@@ -231,16 +420,60 @@ export class Game {
     // 玩家更新
     if (this.godMode) this.player.invuln = 999
 
-    // 换弹 (C键/换弹按钮): 在五种武器间循环切换
-    if (this.input.state.swapPressed && this.player.alive) {
-      this.player.swapWeapon()
-      this.audio.swapWeapon()
-      this.emit()
-    }
-
     this.player.update(this.input.state, this.level, this.audio, (x, y, vx, vy, c, t, fp, extra) => {
+      // 原版规则: 新激光发射时取消旧激光 (只保留最新一道光束)
+      if (t === 'laser') {
+        for (const old of this.bullets) {
+          if (old.type === 'laser' && !old.dead) old.dead = true
+        }
+      }
+      // 原版同屏弹数上限 (N=4, M=6, L=1, F=4, S=10)
+      const w = WEAPONS[this.player.weapon]
+      if (w && w.maxBullets) {
+        const active = this.bullets.filter(b => !b.dead && b.fromPlayer && b.weaponKey === this.player.weapon).length
+        if (active >= w.maxBullets) return
+      }
       this.bullets.push(new Bullet(x, y, vx, vy, c, t, fp, extra))
     })
+
+    // 检查点推进 (死亡/续关从最近通过的检查点重开)
+    const cps = this.level.data.checkpoints || []
+    for (let i = 0; i < cps.length; i++) {
+      if (i > this.checkpoint.index && this.player.x >= cps[i].x) {
+        this.checkpoint = { level: this.currentLevel, x: cps[i].x, y: cps[i].y, index: i }
+        this.emit()
+      }
+    }
+
+    // 关底精英防线: 玩家推进到 triggerX 后激活守卫 (未到达前不锁场, 不显示血条)
+    if (!this.guardsTriggered && this.player.x >= this.guardTriggerX) {
+      this.guardsTriggered = true
+    }
+
+    // 终点硬门槛: 已激活 Boss 在其竞技场右界锁场 (第 8 关中 Boss 死亡即"开墙"), 守卫存活时锁在终点前
+    let lockX = Infinity
+    for (const boss of this.bosses) {
+      if (boss.alive && boss.activated) lockX = Math.min(lockX, boss.arenaX)
+    }
+    if (this.enemies.some(e => e.alive && e.isGuard)) {
+      lockX = Math.min(lockX, this.level.data.goalX - 40)
+    }
+    if (this.player.x > lockX) {
+      this.player.x = lockX
+      if (this.player.vx > 0) this.player.vx = 0
+    }
+
+    // 仙人掌刺伤: 碰到仙人掌扣命 (与敌人接触伤害一致, 受无敌帧保护)
+    if (this.player.alive) {
+      const cacti = this.level.getHazardTiles(this.player.x, this.player.y, this.player.w, this.player.h)
+      if (cacti.some(t => this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, t.x, t.y, t.w, t.h))) {
+        if (this.player.takeHit(this.audio)) {
+          this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
+          this.shake = 12
+          this.emit()
+        }
+      }
+    }
 
     // 水花音效 (出入水时播放)
     if (this.player.justEnteredWater || this.player.justExitedWater) {
@@ -266,14 +499,12 @@ export class Game {
       b.life--
     }
 
-    // 玩家死亡处理
+    // 玩家死亡处理: 从最近检查点复活 (原版检查点重开), 武器退回 Normal
     if (!this.player.alive && this.player.deathTimer > 90) {
       if (this.player.lives > 0) {
-        const ps = this.level.data.playerStart
-        // 复活在摄像机左侧安全点 (避免复活在坑里)
-        const respawnX = Math.max(ps.x, this.camera.x + 40)
-        const respawnY = ps.y
-        this.player.reset(respawnX, respawnY)
+        const cp = this.checkpoint
+        this.player.reset(cp.x, cp.y)
+        this.bullets = this.bullets.filter(b => b.fromPlayer && !b.dead)
         this.emit()
       } else {
         this.setState('gameover')
@@ -281,12 +512,21 @@ export class Game {
       }
     }
 
-    // 敌人更新
-    for (const e of this.enemies) {
-      e.update(this.level, this.player, this.audio, (x, y, vx, vy, c, t, fp) => {
-        this.bullets.push(new Bullet(x, y, vx, vy, c, t, fp))
-      })
+    // 敌人 / Boss 更新
+    const spawnEnemyBullet = (x, y, vx, vy, c, t, fp) => {
+      this.bullets.push(new Bullet(x, y, vx, vy, c, t, fp))
     }
+    const spawnParasite = (x, y, type, opts) => {
+      this.enemies.push(new Enemy(x, y, type, opts))
+    }
+    for (const e of this.enemies) {
+      if (e.type === 'boss') {
+        e.update(this.level, this.player, this.audio, spawnEnemyBullet, spawnParasite, this.input.state)
+      } else {
+        e.update(this.level, this.player, this.audio, spawnEnemyBullet)
+      }
+    }
+    this.activeBoss = this.bosses.find(b => b.alive && b.activated) || null
 
     // 处理自毁敌人 (水雷靠近引爆 / 鱼雷撞墙自爆)
     for (const e of this.enemies) {
@@ -313,37 +553,46 @@ export class Game {
     // 子弹更新
     for (const b of this.bullets) b.update(this.level)
 
-    // 闪光弹引爆: 清屏 (击杀所有存活敌人)
-    for (const b of this.bullets) {
-      if (b.dead || !b.fromPlayer || b.type !== 'flash') continue
-      b.dead = true
-      this.triggerFlash(b.x + b.w / 2, b.y + b.h / 2)
-    }
-
     // 碰撞: 玩家子弹 vs 敌人
+    // 伤害结算规则 (原版铁律):
+    //   1) 每个敌人每帧最多受 1 点伤害 (Enemy.lastHitFrame 节流)
+    //   2) 单发 laser / fireball 对同一敌人只结算一次 (bullet.hitOnce 跨帧有效)
+    //   3) 普通弹一发一目标, 命中即消失
     for (const b of this.bullets) {
       if (b.dead || !b.fromPlayer) continue
-      // 激光: 按轴截断长度 (撞墙/出界), 单帧瞬时判定
+      // 激光: 按方向截断长度 (撞墙/出界), 单帧瞬时判定
       if (b.type === 'laser') {
         b.length = this.truncateLaser(b)
         if (b.length <= 0) { b.dead = true; continue }
       }
       for (const e of this.enemies) {
         if (!e.alive) continue
-        const hit = b.type === 'laser'
-          ? this.laserHit(b, e.x, e.y, e.w, e.h)
+        // 激光/喷火: 同一发对同一敌人只结算一次 (跨帧)
+        if ((b.type === 'laser' || b.type === 'fireball') && b.hitOnce.has(e)) continue
+        const testRect = (r) => b.type === 'laser'
+          ? this.laserHit(b, r.x, r.y, r.w, r.h)
           : b.type === 'fireball'
-            ? this.fireHit(b, e.x, e.y, e.w, e.h)
-            : this.aabb(b.x, b.y, b.w, b.h, e.x, e.y, e.w, e.h)
-        if (hit) {
-          e.takeHit(b.damage, this.audio)
-          if (!e.alive) {
-            // 大型敌人爆炸更大
-            const big = e.type === 'turret' || e.type === 'mech' || e.type === 'octopus' || e.type === 'deepmech' || e.type === 'mine'
-            this.explosions.push(new Explosion(e.x + e.w / 2, e.y + e.h / 2, big))
-            this.score += e.score
-            this.emit()
+            ? this.fireHit(b, r.x, r.y, r.w, r.h)
+            : this.aabb(b.x, b.y, b.w, b.h, r.x, r.y, r.w, r.h)
+        if (e.type === 'boss') {
+          // Boss: 多部位弱点判定 + 每帧 1 伤 (Boss.takeHit 内部节流)
+          const applied = e.takeHit(b.damage, this.audio, this.frame, testRect)
+          if (applied) {
+            if (b.type === 'laser' || b.type === 'fireball') b.hitOnce.add(e)
+            if (!e.alive) this.handleEnemyKilled(e)
+            if (b.type === 'laser' || b.type === 'fireball') continue
+            b.dead = true
+            break
           }
+          // 未命中当前可击打弱点: 子弹继续飞行 (不穿透 Boss 的实心部位, 可直接穿过空隙)
+          continue
+        }
+        const hit = testRect(e)
+        if (hit) {
+          if (b.type === 'laser' || b.type === 'fireball') b.hitOnce.add(e)
+          const applied = e.takeHit(b.damage, this.audio, this.frame)
+          if (!applied) continue
+          if (!e.alive) this.handleEnemyKilled(e)
           // 激光/喷火: 单帧瞬时 (命中不消失, 同帧内可命中多个敌人)
           if (b.type === 'laser' || b.type === 'fireball') continue
           b.dead = true
@@ -368,7 +617,10 @@ export class Game {
     // 玩家 vs 敌人接触
     for (const e of this.enemies) {
       if (!e.alive) continue
-      if (this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, e.x, e.y, e.w, e.h)) {
+      const touching = e.type === 'boss'
+        ? e.getRects().some(r => this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, r.x, r.y, r.w, r.h))
+        : this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, e.x, e.y, e.w, e.h)
+      if (touching) {
         if (this.player.takeHit(this.audio)) {
           this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
           this.shake = 12
@@ -382,10 +634,10 @@ export class Game {
       p.update(this.level)
       if (!p.dead && this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, p.x, p.y, p.w, p.h)) {
         p.dead = true
-        this.player.pickWeapon(p.letter)
-        this.score += 500
+        if (p.letter === FALCON_LETTER) this.triggerFalcon()
+        else this.player.pickWeapon(p.letter)
+        this.addScore(500)
         this.audio.powerUp()
-        this.emit()
       }
     }
 
@@ -402,14 +654,19 @@ export class Game {
     // 摄像机
     this.camera.update(this.player)
 
+    // 屏幕内增援: 玩家推进到 triggerX 后, 在屏幕外刷出增援并进入激活流程
+    this.updateReinforcements()
+
     // 屏幕震动衰减
     if (this.shake > 0) this.shake--
-    // 闪光弹白光衰减
+    // Falcon 清屏白光衰减
     if (this.flash > 0) this.flash--
 
-    // 胜利判定 - 到达终点
-    if (this.player.x > this.level.data.goalX) {
-      this.score += 1000
+    // 胜利判定 - 到达终点 (Boss / 关底守卫存活时不可过关)
+    const terminalStillAlive = this.bosses.some(b => b.alive) ||
+      this.enemies.some(e => e.alive && (e.type === 'deepmech' || e.isGuard))
+    if (this.player.x > this.level.data.goalX && !terminalStillAlive) {
+      this.addScore(1000)
       if (this.currentLevel < this.totalLevels) {
         // 还有下一关: 进入关卡过渡状态
         this.setState('levelclear')
@@ -423,42 +680,98 @@ export class Game {
     }
   }
 
-  // 闪光弹引爆: 白光 + 震屏 + 击杀所有存活敌人
-  triggerFlash(fx, fy) {
+  // 屏幕内增援: 玩家推进到 triggerX 后, 在屏幕外 (右侧) 刷出增援
+  // 不改变关卡长度与全图预置结构, 仅在既有空白段落补一次遭遇
+  updateReinforcements() {
+    if (!this.reinforcements || this.reinforcements.length === 0) return
+    for (const r of this.reinforcements) {
+      if (r.spawned) continue
+      if (this.player.x < r.triggerX) continue
+      r.spawned = true
+      const spawnX = this.camera.x + GAME_WIDTH + 24
+      const enemy = new Enemy(spawnX, r.y, r.type, r.opts || {})
+      this.enemies.push(enemy)
+    }
+  }
+
+  // 敌人被击杀的统一结算
+  handleEnemyKilled(e) {
+    const big = e.type === 'turret' || e.type === 'mech' || e.type === 'octopus' || e.type === 'deepmech' || e.type === 'mine'
+    this.explosions.push(new Explosion(e.x + e.w / 2, e.y + e.h / 2, big))
+    this.addScore(e.score)
+    if (e.type === 'boss' || e.type === 'deepmech') this.onBossDefeated(e)
+    if (e.isGuard) this.checkGuardsCleared()
+  }
+
+  // 关底防线全灭检测: 全部守卫倒下后触发突破演出并放行终点
+  checkGuardsCleared() {
+    if (!this.guardsTriggered || this.guardsCleared) return
+    if (this.enemies.some(e => e.alive && e.isGuard)) return
+    this.guardsCleared = true
+    this.onGuardsDefeated()
+  }
+
+  // 关底防线突破演出: 复用 Boss 级震屏/白光, 不改动敌人清场与得分规则
+  onGuardsDefeated() {
+    this.shake = 18
+    this.flash = 10
+    this.audio.explosion()
+  }
+
+  // Boss 击败演出: 大震屏 + 白光 + 屏幕内残余敌人清场 (第 8 关中 Boss 倒下即开墙)
+  onBossDefeated(boss) {
+    this.shake = 20
+    this.flash = 10
+    this.audio.explosion()
+    const left = this.camera.x - 16
+    const right = this.camera.x + GAME_WIDTH + 16
+    for (const e of this.enemies) {
+      if (!e.alive || e.type === 'boss' || e.type === 'deepmech') continue
+      if (e.x + e.w < left || e.x > right) continue
+      e.kill(this.audio)
+      this.explosions.push(new Explosion(e.x + e.w / 2, e.y + e.h / 2, false))
+      this.addScore(e.score)
+    }
+  }
+
+  // 极稀有 Falcon 清屏: 击杀普通敌人; 对载具/机械与 Boss 仅 1 点低伤害
+  triggerFalcon() {
     this.flash = 16
     this.shake = 10
     this.audio.flash()
+    const fx = this.player.x + this.player.w / 2
+    const fy = this.player.y + this.player.h / 2
     this.explosions.push(new Explosion(fx, fy, true))
     for (const e of this.enemies) {
       if (!e.alive) continue
-      e.takeHit(99, this.audio)
-      if (!e.alive) {
-        const big = e.type === 'turret' || e.type === 'mech' || e.type === 'octopus' || e.type === 'deepmech' || e.type === 'mine'
-        this.explosions.push(new Explosion(e.x + e.w / 2, e.y + e.h / 2, big))
-        this.score += e.score
+      if (e.type === 'boss') {
+        e.takeHit(FALCON_MECH_DAMAGE, this.audio, this.frame, () => true)
+        if (!e.alive) this.handleEnemyKilled(e)
+        continue
       }
+      if (e.type === 'mech' || e.type === 'turret' || e.type === 'deepmech') {
+        e.takeHit(FALCON_MECH_DAMAGE, this.audio, this.frame)
+        if (!e.alive) this.handleEnemyKilled(e)
+        continue
+      }
+      e.kill(this.audio)
+      this.handleEnemyKilled(e)
     }
-    this.emit()
   }
 
   aabb(x1, y1, w1, h1, x2, y2, w2, h2) {
     return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2
   }
 
-  // 激光光束: 沿轴采样, 遇到实心瓦片或出界则截断, 返回有效长度
+  // 激光光束: 沿任意方向采样, 遇到实心瓦片或出界则截断, 返回有效长度
   truncateLaser(b) {
     const len = b.length
     const step = 8
-    const thick = 4
-    const cx = b.axis === 'h' ? b.x : b.x + b.w / 2
-    const cy = b.axis === 'v' ? b.y : b.y + b.h / 2
     let d = 0
     for (; d <= len; d += step) {
-      const px = b.axis === 'h' ? b.x + b.dirSign * d : cx
-      const py = b.axis === 'v' ? b.y + b.dirSign * d : cy
-      const ww = b.axis === 'h' ? thick : b.w
-      const hh = b.axis === 'h' ? b.h : thick
-      const tiles = this.level.getSolidTiles(px, py, ww, hh)
+      const px = b.x + b.dirX * d
+      const py = b.y + b.dirY * d
+      const tiles = this.level.getSolidTiles(px - 2, py - 2, 4, 4)
       if (tiles.length > 0) return d
       // 出界截断
       if (px < -8 || px > this.level.width + 8 || py < -8 || py > this.level.height + 8) return d
@@ -466,37 +779,44 @@ export class Game {
     return len
   }
 
-  // 激光命中检测: 敌人盒与光束线段相交
+  // 激光命中检测: 敌人盒与任意角度光束线段相交 (Liang-Barsky)
   laserHit(b, ex, ey, ew, eh) {
-    if (b.axis === 'h') {
-      const x0 = Math.min(b.x, b.x + b.dirSign * b.length)
-      const x1 = Math.max(b.x, b.x + b.dirSign * b.length)
-      const y0 = b.y - 2
-      const y1 = b.y + b.h + 2
-      return ex < x1 && ex + ew > x0 && ey < y1 && ey + eh > y0
-    } else {
-      const y0 = Math.min(b.y, b.y + b.dirSign * b.length)
-      const y1 = Math.max(b.y, b.y + b.dirSign * b.length)
-      const x0 = b.x - 2
-      const x1 = b.x + b.w + 2
-      return ex < x1 && ex + ew > x0 && ey < y1 && ey + eh > y0
+    const pad = 2
+    const x0 = ex - pad, y0 = ey - pad
+    const x1 = ex + ew + pad, y1 = ey + eh + pad
+    const dx = b.dirX, dy = b.dirY
+    const p = [-dx, dx, -dy, dy]
+    const q = [b.x - x0, x1 - b.x, b.y - y0, y1 - b.y]
+    let t0 = 0, t1 = b.length
+    for (let i = 0; i < 4; i++) {
+      if (p[i] === 0) {
+        if (q[i] < 0) return false
+      } else {
+        const r = q[i] / p[i]
+        if (p[i] < 0) {
+          if (r > t1) return false
+          if (r > t0) t0 = r
+        } else {
+          if (r < t0) return false
+          if (r < t1) t1 = r
+        }
+      }
     }
+    return t0 <= t1
   }
 
-  // 喷火命中检测: 敌人盒中心是否在半圆扇形内
+  // 喷火命中检测: 敌人盒中心是否在 angle ± halfAngle 扇形内 (与绘制一致)
   fireHit(b, ex, ey, ew, eh) {
     const ecx = ex + ew / 2
     const ecy = ey + eh / 2
     const dx = ecx - b.x
     const dy = ecy - b.y
-    const dist = Math.hypot(dx, dy)
-    if (dist > b.radius) return false
-    // 扇形角度判定 (允许 ±0.35 弧度容差, 让边缘敌人也能被擦到)
+    if (Math.hypot(dx, dy) > b.radius) return false
     const ang = Math.atan2(dy, dx)
     let diff = ang - b.angle
     while (diff > Math.PI) diff -= Math.PI * 2
     while (diff < -Math.PI) diff += Math.PI * 2
-    return Math.abs(diff) <= b.angle / 2 + 0.35
+    return Math.abs(diff) <= b.halfAngle
   }
 
   render() {
@@ -567,7 +887,7 @@ export class Game {
       ctx.restore()
     }
 
-    // 闪光弹白光覆盖 (清屏特效 + 简笔星芒)
+    // Falcon 清屏白光覆盖 (清屏特效 + 简笔星芒)
     if (this.flash > 0) {
       ctx.save()
       ctx.fillStyle = `rgba(255, 255, 230, ${this.flash / 20})`

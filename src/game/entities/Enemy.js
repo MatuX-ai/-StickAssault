@@ -1,7 +1,11 @@
+import { COLORS } from '../constants.js'
 import {
   drawSoldier, drawTurret, drawMech,
   drawFrogman, drawMine, drawJellyfish, drawTorpedo, drawOctopus, drawDeepMech
 } from '../engine/Sprites.js'
+
+// 敌人开火射程上限 (px): 玩家超出此距离时敌人不开火, 避免屏外偷袭
+const ENEMY_FIRE_RANGE = 360
 
 // 敌人类型集合
 // 关卡1-2: soldier | turret | mech
@@ -29,20 +33,28 @@ export class Enemy {
     this.alive = true
     this.frame = 0
     this.fireTimer = opts.fireDelay !== undefined ? opts.fireDelay : 60
-    this.fireInterval = opts.fireInterval || 110
+    // 关卡配置间隔整体收紧 25%, 提升火力压迫感 (75-140 → 56-105 帧)
+    this.fireInterval = Math.round((opts.fireInterval || 110) * 0.75)
     this.patrolRange = opts.range || 48
     this.activated = false
     this.aimAngle = 0
     this.onGround = false
     this.color = opts.color
+    this.telegraph = 0 // 开火前摇剩余帧数 (炮台/机甲/深海机甲)
+    this.staggerTimer = 0 // Boss 受闪光弹冲击后的短硬直
 
     // HP 配置
-    const hpMap = { turret: 3, mech: 5, frogman: 1, mine: 1, jellyfish: 2, torpedo: 2, octopus: 4, deepmech: 8 }
+    const hpMap = { turret: 3, mech: 5, frogman: 1, mine: 1, jellyfish: 2, torpedo: 2, octopus: 4, deepmech: 14 }
     this.hp = opts.hp !== undefined ? opts.hp : (hpMap[type] || 1)
+    this.maxHp = this.hp
 
-    // 分数配置
+    // 分数配置 (opts.score 可覆盖, 用于精英档)
     const scoreMap = { turret: 300, mech: 500, frogman: 100, mine: 150, jellyfish: 200, torpedo: 250, octopus: 400, deepmech: 1000 }
-    this.score = scoreMap[type] || 100
+    this.score = opts.score !== undefined ? opts.score : (scoreMap[type] || 100)
+
+    // 伤害结算节流: 每帧最多受 1 点伤害 (原版铁律), 同帧多弹只结算一次
+    this.lastHitFrame = -1
+    this.hitFlash = 0 // 受击闪白剩余帧数 (仅视觉)
 
     // 速度配置
     this.speed = opts.speed || (type === 'deepmech' ? 0.6 : type === 'torpedo' ? 4.0 : 0.6)
@@ -62,6 +74,7 @@ export class Enemy {
   update(level, player, audio, spawnBullet) {
     if (!this.alive) return
     this.frame++
+    if (this.hitFlash > 0) this.hitFlash--
 
     // 激活检测
     const dist = Math.abs(player.x - this.x)
@@ -73,7 +86,27 @@ export class Enemy {
     if (!this.activated && (this.type === 'torpedo') && dist < 400) {
       this.activated = true
     }
-    if (!this.activated) return
+    if (!this.activated) {
+      // 未激活的重力敌人也先贴地：避免出生点落在浮空平台下方或半空时一直悬空
+      if (this.usesGravity) {
+        this.vy = Math.min(this.vy + 0.5, 8)
+        this.moveY(level)
+      }
+      return
+    }
+
+    // Boss 短硬直: 停止移动与开火, 但仍受击
+    if (this.staggerTimer > 0) {
+      this.staggerTimer--
+      this.telegraph = 0
+      return
+    }
+
+    // 开火前摇: 炮台/机甲/深海机甲在开火前 12 帧显示枪口闪烁
+    const telegraphTypes = this.type === 'turret' || this.type === 'mech' || this.type === 'deepmech'
+    this.telegraph = telegraphTypes
+      ? ((this.fireTimer > 0 && this.fireTimer <= 12) || (this.burstCount > 0 && this.burstTimer > 0 && this.burstTimer <= 12) ? 1 : 0)
+      : 0
 
     switch (this.type) {
       case 'turret': this.updateTurret(player, audio, spawnBullet); break
@@ -102,10 +135,12 @@ export class Enemy {
     if (this.vx === 0) this.dir = -this.dir
 
     this.fireTimer--
-    if (this.fireTimer <= 0 && Math.abs(player.y - this.y) < 80) {
+    // 屏外禁射: 仅当玩家在开火射程内才开火 (避免屏外偷袭)
+    if (this.fireTimer <= 0 && Math.abs(player.y - this.y) < 80 &&
+        Math.abs(player.x - this.x) <= ENEMY_FIRE_RANGE) {
       const bx = this.dir > 0 ? this.x + this.w : this.x - 6
       const by = this.y + 9
-      spawnBullet(bx, by, this.dir * 3.5, 0, '#fc8c28', 'torpedo', false)
+      spawnBullet(bx, by, this.dir * 4.5, 0, '#fc8c28', 'torpedo', false)
       this.fireTimer = this.fireInterval
       audio.machineGun()
     }
@@ -173,8 +208,9 @@ export class Enemy {
     this.aimAngle = Math.atan2(player.y - cy, player.x - cx)
 
     this.fireTimer--
-    if (this.fireTimer <= 0) {
-      const speed = 3.5
+    // 屏外禁射: 仅当玩家在开火射程内才开火 (避免屏外偷袭)
+    if (this.fireTimer <= 0 && Math.abs(player.x - this.x) <= ENEMY_FIRE_RANGE) {
+      const speed = 4.5
       const baseAngle = this.aimAngle
       const spreads = [-0.3, 0, 0.3] // 3发散射
       for (const sp of spreads) {
@@ -230,7 +266,7 @@ export class Enemy {
       }
     } else {
       this.fireTimer--
-      if (this.fireTimer <= 0 && distToPlayer < 350) {
+      if (this.fireTimer <= 0 && distToPlayer < 350 && distToPlayer <= ENEMY_FIRE_RANGE) {
         this.burstCount = 3 // 开始一轮3连发
         this.burstTimer = 0
         this.fireTimer = this.fireInterval
@@ -241,7 +277,7 @@ export class Enemy {
   fireTorpedo(audio, spawnBullet) {
     const bx = this.dir > 0 ? this.x + this.w + 4 : this.x - 10
     const by = this.y + 13
-    const speed = 3.5
+    const speed = 4.5
     spawnBullet(bx, by, this.dir * speed, 0, '#fc8c28', 'torpedo', false)
     audio.fireball()
   }
@@ -260,10 +296,12 @@ export class Enemy {
     if (this.vx === 0) this.dir = -this.dir
 
     this.fireTimer--
-    if (this.fireTimer <= 0 && Math.abs(player.y - this.y) < 60) {
+    // 屏外禁射: 仅当玩家在开火射程内才开火 (避免屏外偷袭)
+    if (this.fireTimer <= 0 && Math.abs(player.y - this.y) < 60 &&
+        Math.abs(player.x - this.x) <= ENEMY_FIRE_RANGE) {
       const bx = this.dir > 0 ? this.x + this.w : this.x - 4
       const by = this.y + 9
-      spawnBullet(bx, by, this.dir * 3.5, 0, '#fcd028', 'normal', false)
+      spawnBullet(bx, by, this.dir * 4.5, 0, '#fcd028', 'normal', false)
       this.fireTimer = this.fireInterval
       audio.machineGun()
     }
@@ -291,10 +329,11 @@ export class Enemy {
     if (this.aimAngle < -1.2) this.aimAngle = -1.2
 
     this.fireTimer--
-    if (this.fireTimer <= 0 && distToPlayer < 280 && Math.abs(player.y - this.y) < 120) {
+    if (this.fireTimer <= 0 && distToPlayer < 280 && distToPlayer <= ENEMY_FIRE_RANGE &&
+        Math.abs(player.y - this.y) < 120) {
       const bx = this.dir > 0 ? this.x + this.w + 4 : this.x - 8
       const by = this.y + 13
-      spawnBullet(bx, by, this.dir * 3, 0, '#fc4c28', 'fireball', false)
+      spawnBullet(bx, by, this.dir * 4, 0, '#fc4c28', 'fireball', false)
       this.fireTimer = this.fireInterval
       audio.fireball()
     }
@@ -308,8 +347,9 @@ export class Enemy {
     if (this.aimAngle < -1.3) this.aimAngle = -1.3
 
     this.fireTimer--
-    if (this.fireTimer <= 0) {
-      const speed = 4
+    // 屏外禁射: 仅当玩家在开火射程内才开火 (避免屏外偷袭)
+    if (this.fireTimer <= 0 && Math.abs(player.x - this.x) <= ENEMY_FIRE_RANGE) {
+      const speed = 5
       const bvx = Math.cos(this.aimAngle) * speed
       const bvy = Math.sin(this.aimAngle) * speed
       spawnBullet(cx + bvx * 2, cy + bvy * 2, bvx, bvy, '#fc6428', 'normal', false)
@@ -347,8 +387,15 @@ export class Enemy {
     }
   }
 
-  takeHit(dmg, audio) {
+  // 受击结算: 每帧最多 1 点伤害 (原版 Boss 铁律)
+  // frame 为逻辑帧号 (Enemy.update 每帧 +1), 同一帧内多次命中只结算一次
+  takeHit(dmg, audio, frame = -1) {
+    if (frame >= 0) {
+      if (this.lastHitFrame === frame) return false
+      this.lastHitFrame = frame
+    }
     this.hp -= dmg
+    this.hitFlash = 2 // 受击闪白 2 帧 (仅视觉)
     audio.hit()
     if (this.hp <= 0) {
       this.alive = false
@@ -362,6 +409,38 @@ export class Enemy {
         audio.enemyDie()
       }
     }
+    return true
+  }
+
+  // 直接清除 (闪光弹/关底清场): 不走伤害节流, 也不计入每帧伤害
+  kill(audio) {
+    if (!this.alive) return
+    this.alive = false
+    if (this.type === 'mech' || this.type === 'deepmech') {
+      audio.explosion()
+      audio.enemyDie()
+    } else if (this.type === 'mine') {
+      this.exploded = true
+      audio.explosion()
+    } else {
+      audio.enemyDie()
+    }
+  }
+
+  // 受击闪白: 在精灵之上叠一层浅色轮廓 + 淡填充 (仅视觉, 不改碰撞/伤害)
+  drawHitFlash(ctx, sx, sy) {
+    if (this.hitFlash <= 0) return
+    ctx.save()
+    // 淡填充 (让受击体块整体提亮)
+    ctx.globalAlpha = 0.32
+    ctx.fillStyle = COLORS.text
+    ctx.fillRect(sx, sy, this.w, this.h)
+    // 高对比轮廓
+    ctx.globalAlpha = 0.9
+    ctx.strokeStyle = COLORS.text
+    ctx.lineWidth = 2
+    ctx.strokeRect(sx - 1, sy - 1, this.w + 2, this.h + 2)
+    ctx.restore()
   }
 
   draw(ctx, camera) {
@@ -377,6 +456,26 @@ export class Enemy {
       case 'octopus': drawOctopus(ctx, sx, sy, this.w, this.h, this.frame, this.aimAngle); break
       case 'deepmech': drawDeepMech(ctx, sx, sy, this.w, this.h, this.dir, this.frame, this.aimAngle); break
       default: drawSoldier(ctx, sx, sy, this.w, this.h, this.dir, this.frame, this.color); break
+    }
+    // 受击闪白 (2 帧): 命中可读性
+    this.drawHitFlash(ctx, sx, sy)
+    // 开火前摇: 枪口处绘制闪烁预警点, 沿用既有调色板
+    if (this.telegraph > 0 && this.fireTimer > 0) {
+      let mx, my
+      if (this.type === 'turret') {
+        mx = sx + this.w / 2 + Math.cos(this.aimAngle) * (this.w / 2 + 2)
+        my = sy + 6 + Math.sin(this.aimAngle) * (this.w / 2 + 2)
+      } else {
+        mx = this.dir > 0 ? sx + this.w + 4 : sx - 8
+        my = sy + 13
+      }
+      ctx.save()
+      ctx.strokeStyle = COLORS.explosion
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.arc(mx, my, this.frame % 4 < 2 ? 2.5 : 4, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.restore()
     }
   }
 }

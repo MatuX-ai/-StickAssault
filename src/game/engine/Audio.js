@@ -5,19 +5,29 @@
 //   sfxBus  ---> master ---> destination   武器/爆炸/拾取等一次性音效
 //   musicBus --> master ---> destination   背景音乐 (可单独压低音量)
 // 两者都接 master, 但各自独立增益, 便于分别调节。
+//
+// 音频参数统一来自 ./AudioDefs.js (与 scripts/render-audio.mjs 离线预渲染共用),
+// 保证浏览器端实时合成与小游戏端资源播放音色一致。
+//
+// BGM 驱动方式 (平台无关):
+//   - 浏览器端: 递归 setTimeout (backend.setTimer), 保持既有音序与时基
+//   - 小游戏端: backend.setTimer 由平台层实现, 可退化为"帧驱动"模式
+//   两种模式下 BGM 音序完全一致, 且平台层不支持定时器时会自动降级为静默。
 import platform from '../../platform/index.js'
+import { SFX_DEFS, MUSIC_DEF, MIX } from './AudioDefs.js'
 
 export class AudioSystem {
   constructor() {
     this.backend = platform.createAudio()
     this.ctx = null
     this.master = null
-    this.sfxBus = null      // 音效总线
-    this.musicBus = null    // 音乐总线
+    this.sfxBus = null
+    this.musicBus = null
     this.enabled = true
     this.musicEnabled = true
     this.musicTimer = null
     this.musicStep = 0
+    this.musicPaused = false
     platform.registerAudioBackend(this)
   }
 
@@ -31,10 +41,10 @@ export class AudioSystem {
         // 建立独立总线 (若平台未提供 master, 直接用 destination)
         const dest = this.master
         this.sfxBus = this.ctx.createGain()
-        this.sfxBus.gain.value = 1.0
+        this.sfxBus.gain.value = MIX.sfxBus
         this.sfxBus.connect(dest)
         this.musicBus = this.ctx.createGain()
-        this.musicBus.gain.value = 0.55   // BGM 压低, 保证音效清晰可辨
+        this.musicBus.gain.value = MIX.musicBus // BGM 压低, 保证音效清晰可辨
         this.musicBus.connect(dest)
       }
     } catch (e) {
@@ -123,100 +133,82 @@ export class AudioSystem {
     src.stop(t + dur + 0.02)
   }
 
+  // === 音效定义驱动 ===
+  // 每个音效名对应 AudioDefs.SFX_DEFS 中的一条"发声计划", 由 playVoice 统一解释。
+  // 两种运行模式:
+  //   - 浏览器端 (ctx 存在): Web Audio 实时合成
+  //   - 小游戏端 (ctx 为 null): 交由平台后端播放离线预渲染的 WAV 资源
+  playVoice(name) {
+    if (!this.ctx) {
+      // 资源模式: 平台后端直接播放预渲染音频 (小程序无 Web Audio)
+      if (typeof this.backend.playSfx === 'function') this.backend.playSfx(name)
+      return
+    }
+    const plan = SFX_DEFS[name]
+    if (!plan) return
+    for (const step of plan) {
+      switch (step.op) {
+        case 'sweep':
+          this.sweep(step.from, step.to, step.dur, step.type, step.vol)
+          break
+        case 'tone':
+          this.tone(step.freq, step.dur, step.type, step.vol, step.when || 0)
+          break
+        case 'sparkle':
+          this.sparkle(step.freq, step.dur, step.vol, step.when || 0)
+          break
+        case 'noise':
+          this.noise(step.dur, step.vol, step.filter)
+          break
+        case 'notes':
+          step.notes.forEach((f, i) => {
+            this.tone(f, step.dur, step.type, step.vol, i * step.step)
+          })
+          break
+        default:
+          break
+      }
+    }
+  }
+
   // === 武器音效 ===
   // 每种武器使用**明显不同**的音色/音高走向, 便于在 BGM 上听出区分:
-  //   普通弹 N : 短促中频方波下滑 "啵"
-  //   机关枪 M : 极短高频方波脆响 "嗒"
   //   散弹   S : 双层升调方波 "啪"
   //   激光   L : 高频锯齿波急速下滑 "嘶——"
   //   喷火   F : 低频三角波持续轰鸣 "呼"
   //   闪光弹 B : 极高频正弦脆响 + 混响尾巴 "叮！"
-
-  shoot() {
-    this.sweep(880, 440, 0.08, 'square', 0.24)
-    this.sparkle(1760, 0.03, 0.07)
-  }
-
-  machineGun() {
-    this.tone(720, 0.035, 'square', 0.16)
-    this.sparkle(2400, 0.02, 0.05)
-  }
-
-  // 散弹: 两个错开的升调短音, 听感"啪"
-  spread() {
-    this.sweep(620, 1150, 0.09, 'square', 0.22)
-    this.tone(880, 0.05, 'square', 0.12, 0.02)
-    this.sparkle(1500, 0.04, 0.08)
-  }
-
-  // 激光: 锯齿波从极高频急速下滑, 尖锐"嘶"
-  laser() {
-    this.sweep(1900, 260, 0.13, 'sawtooth', 0.22)
-    this.tone(2400, 0.05, 'square', 0.09)
-    this.sparkle(3600, 0.04, 0.07)
-  }
-
-  // 喷火: 低频三角波轰鸣 + 噪声气流声
-  fireball() {
-    this.sweep(220, 420, 0.16, 'triangle', 0.24)
-    this.noise(0.14, 0.18, 900)
-  }
-
-  // 闪光弹: 极高频正弦"叮" + 下行扫频尾音
-  flash() {
-    this.tone(2600, 0.22, 'sine', 0.28)
-    this.tone(3300, 0.16, 'sine', 0.15, 0.03)
-    this.sweep(3200, 400, 0.22, 'square', 0.1)
-  }
-
-  jump() { this.sweep(300, 760, 0.18, 'square', 0.22) }
-
-  // 水花/潜水音效 (出入水时播放)
-  splash() {
-    this.noise(0.18, 0.3, 1200)
-    this.sweep(800, 200, 0.15, 'sine', 0.18)
-  }
-
-  hit() { this.noise(0.12, 0.3, 800) }
-
-  explosion() {
-    this.noise(0.35, 0.45, 600)
-    this.tone(120, 0.35, 'sawtooth', 0.2)
-  }
-
-  powerUp() {
-    const notes = [523, 659, 784, 1047]
-    notes.forEach((n, i) => this.tone(n, 0.1, 'square', 0.22, i * 0.08))
-  }
-
-  // 换弹音效 (咔哒两声)
-  swapWeapon() {
-    this.tone(700, 0.05, 'square', 0.18)
-    this.tone(440, 0.07, 'square', 0.18, 0.06)
-  }
-
-  playerDie() {
-    const notes = [523, 440, 349, 262, 196]
-    notes.forEach((n, i) => this.tone(n, 0.18, 'square', 0.25, i * 0.14))
-  }
-
-  enemyDie() { this.noise(0.18, 0.28, 900) }
+  //   machineGun() 供敌人士兵/青蛙兵使用, shoot() 供敌人炮台与章鱼使用
+  shoot() { this.playVoice('shoot') }
+  machineGun() { this.playVoice('machineGun') }
+  spread() { this.playVoice('spread') }
+  laser() { this.playVoice('laser') }
+  fireball() { this.playVoice('fireball') }
+  flash() { this.playVoice('flash') }
+  jump() { this.playVoice('jump') }
+  splash() { this.playVoice('splash') }
+  hit() { this.playVoice('hit') }
+  explosion() { this.playVoice('explosion') }
+  powerUp() { this.playVoice('powerUp') }
+  swapWeapon() { this.playVoice('swapWeapon') }
+  playerDie() { this.playVoice('playerDie') }
+  enemyDie() { this.playVoice('enemyDie') }
 
   // 简单背景音乐 (循环旋律, 经典进行曲风格)
   // 走独立的 musicBus, 音量压低, 不与武器音效抢频段
+  //
+  // 两种运行模式:
+  //   - 浏览器端 (ctx 存在): 递归 setTimeout 音序 (browser 端时基精确)
+  //   - 小游戏端 (ctx 为 null): 播放整段循环的 WAV 资源, loop=true, 不依赖定时器
   startMusic() {
-    if (!this.ctx || !this.musicEnabled) return
+    if (!this.musicEnabled) return
+    if (!this.ctx) {
+      // 资源模式: 平台后端播放循环 BGM 资源
+      this.stopMusic()
+      if (typeof this.backend.playMusic === 'function') this.backend.playMusic()
+      return
+    }
     this.stopMusic()
-    // 旋律 (C大调进行曲风格)
-    const melody = [
-      330, 330, 330, 392, 440, 392, 330, 294,
-      262, 262, 294, 330, 330, 294, 294, 330,
-      392, 392, 440, 494, 440, 392, 330, 294,
-      330, 392, 330, 262, 262, 330, 294, 262
-    ]
-    const bass = [131, 131, 165, 165, 196, 196, 165, 165]
-    const stepDur = 0.16
-    const bus = this.musicOut
+    const { melody, bass, stepDur } = MUSIC_DEF
     this.musicStep = 0
 
     const playStep = () => {
@@ -224,14 +216,18 @@ export class AudioSystem {
       const i = this.musicStep % melody.length
       const note = melody[i]
       // 旋律用三角波 (比方波柔和, 给武器音效留出辨识空间)
-      this.tone(note, stepDur * 1.1, 'triangle', 0.16, 0, bus)
+      this.tone(note, stepDur * MUSIC_DEF.melodyDurFactor, MUSIC_DEF.melodyType,
+        MUSIC_DEF.melodyVol, 0, this.musicOut)
       // 低音每两拍 (正弦, 更低沉)
-      if (this.musicStep % 4 === 0) {
-        const b = bass[(this.musicStep / 4) % bass.length]
-        this.tone(b, stepDur * 2, 'sine', 0.2, 0, bus)
+      if (this.musicStep % MUSIC_DEF.bassEvery === 0) {
+        const b = bass[(this.musicStep / MUSIC_DEF.bassEvery) % bass.length]
+        this.tone(b, stepDur * MUSIC_DEF.bassDurFactor, MUSIC_DEF.bassType,
+          MUSIC_DEF.bassVol, 0, this.musicOut)
       }
       // 鼓点 (噪声, 走音乐总线)
-      if (this.musicStep % 2 === 0) this.noise(0.04, 0.1, 400, bus)
+      if (this.musicStep % MUSIC_DEF.drumEvery === 0) {
+        this.noise(MUSIC_DEF.drumDur, MUSIC_DEF.drumVol, MUSIC_DEF.drumFilter, this.musicOut)
+      }
       this.musicStep++
       this.musicTimer = this.backend.setTimer(playStep, stepDur * 1000)
     }
@@ -243,18 +239,66 @@ export class AudioSystem {
       this.backend.clearTimer(this.musicTimer)
       this.musicTimer = null
     }
+    if (!this.ctx && typeof this.backend.stopMusic === 'function') this.backend.stopMusic()
+    // 浏览器端 stopMusic 为"完全停止", 复位暂停标记
+    if (this.ctx) this.musicPaused = false
+  }
+
+  // 后台暂停:
+  //   - 浏览器端 (ctx 存在): 停掉定时器音序链并记住"应播"状态, 恢复时重新起播
+  //   - 小游戏端 (ctx 为 null): 交由平台后端暂停音频上下文 (保留循环状态)
+  //
+  // 注意顺序: 必须先 stopMusic() (它会把 musicPaused 复位为"完全停止"语义),
+  //           再置 musicPaused=true, 否则暂停标记会被 stopMusic 覆盖。
+  pauseMusic() {
+    if (!this.ctx) {
+      if (typeof this.backend.pauseMusic === 'function') this.backend.pauseMusic()
+      return
+    }
+    this.stopMusic()
+    this.musicPaused = true
+  }
+
+  // 前台恢复 (统一入口: 暂停面板继续 / Enter 继续 / onShow 恢复)
+  //
+  // 三态安全:
+  //   1. 已暂停待续播 (musicPaused=true) → 复位标记并重新起播
+  //   2. 未播放但应起播 (无定时器且音乐开关开启) → 起播
+  //   3. 已在播 (musicTimer 非空) → no-op, 不叠 BGM
+  //
+  // musicEnabled=false 时一律不启动 (音乐开关关闭后恢复不误起)。
+  resumeMusic() {
+    if (!this.ctx) {
+      if (typeof this.backend.resumeMusic === 'function') this.backend.resumeMusic()
+      return
+    }
+    if (!this.musicEnabled) return
+    if (this.musicPaused) {
+      this.musicPaused = false
+      this.startMusic()
+      return
+    }
+    if (!this.musicTimer) {
+      this.startMusic()
+    }
   }
 
   toggleMusic() {
     this.musicEnabled = !this.musicEnabled
     if (this.musicEnabled) this.startMusic()
     else this.stopMusic()
+    if (typeof this.backend.setMusicEnabled === 'function') {
+      this.backend.setMusicEnabled(this.musicEnabled)
+    }
     return this.musicEnabled
   }
 
   toggleSound() {
     this.enabled = !this.enabled
     if (!this.enabled) this.stopMusic()
+    if (typeof this.backend.setSoundEnabled === 'function') {
+      this.backend.setSoundEnabled(this.enabled)
+    }
     return this.enabled
   }
 }

@@ -11,7 +11,7 @@ export function bootstrap(options = {}) {
   const {
     canvas = null,          // 传入已有画布 (浏览器 DOM canvas); 小游戏传 null
     debugGlobal = null,     // 挂载调试句柄的对象 (浏览器传 window, 小游戏传 globalThis)
-    debugKey = '__contra',
+    debugKey = '__stickAssault',
     enableDebug = false
   } = options
 
@@ -22,15 +22,24 @@ export function bootstrap(options = {}) {
   // 顺序不可颠倒: startAtLevel -> loadLevel -> audio.startMusic 需要 AudioContext 已存在。
   game.start()
 
-  // 调试参数: ?level=1..3 跳关, ?god=1 无敌, ?touch=1 强制虚拟按键
+  // 调试参数: ?level=1..8 跳关, ?god=1 无敌, ?touch=1 强制虚拟按键
   //           ?p2=1 切换 2P 配色 (蓝色头带, 默认 1P 红色)
   const query = platform.getQuery()
   const lv = parseInt(query.get('level'))
-  if (lv >= 1 && lv <= 3) game.startAtLevel(lv)
+  if (lv >= 1 && lv <= game.totalLevels) game.startAtLevel(lv)
   if (query.get('god') === '1') game.godMode = true
   if (query.get('p2') === '1') game.setPlayerVariant('blue')
   if (enableDebug && debugGlobal) {
     debugGlobal[debugKey] = game
+    // 保留旧调试名作为只读别名 (兼容历史脚本)
+    try {
+      Object.defineProperty(debugGlobal, '__contra', {
+        get: () => game,
+        configurable: true
+      })
+    } catch (e) {
+      debugGlobal.__contra = game
+    }
   }
 
   // 生命周期: 切后台暂停 (停 raf + 释放按键 + 停 BGM), 回前台恢复并复位计时器

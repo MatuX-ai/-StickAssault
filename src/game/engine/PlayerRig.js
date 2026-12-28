@@ -499,31 +499,14 @@ export function computeAimAnchor(x, y, w, h, dir, state, aim) {
   const shoulderY = crouch ? neckY + vh * 0.04 : neckY + vh * 0.08
 
   const boxCy = y + (crouch ? 6 : 9)
-  let targetX, targetY
-  if (aim === -1.1) {
-    targetX = cx
-    targetY = y - 2
-  } else if (aim === 1.1) {
-    targetX = cx
-    targetY = y + h
-  } else if (aim === -0.75) {
-    targetX = dir > 0 ? x + w : x - 6
-    targetY = y + 2
-  } else if (aim === 0.75) {
-    targetX = dir > 0 ? x + w : x - 6
-    targetY = y + h - 4
-  } else {
-    targetX = dir > 0 ? x + w : x - 6
-    targetY = boxCy
-  }
 
-  const handTargetX = verticalAim ? cx + vh * 0.16 : cx + (targetX - cx) * 2 * face
-  const handTargetY = footY + (targetY - footY) * 2
-  let ax = handTargetX - shoulderX
-  let ay = handTargetY - shoulderY
-  const dist = Math.hypot(ax, ay) || 1
-  ax /= dist
-  ay /= dist
+  // 枪管方向严格等于 aim 的绝对角度 (局部空间, 左右由 face 镜像), 保证绘制枪口与子弹方向一致
+  const aimAngle = aim === -1.1 ? -Math.PI / 2
+    : aim === 1.1 ? Math.PI / 2
+      : aim === -0.75 ? -Math.PI / 4
+        : aim === 0.75 ? Math.PI / 4 : 0
+  const ax = Math.cos(aimAngle)
+  const ay = Math.sin(aimAngle)
   const armLen = vh * 0.24
   const barrelLen = vh * 0.14
   const handX = shoulderX + ax * armLen

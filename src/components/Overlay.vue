@@ -24,10 +24,9 @@
         <div class="ins-row"><span class="key">↑</span> 向上瞄准 / <span class="key">↓</span> 蹲下</div>
         <div class="ins-row"><span class="key">Z</span> / <span class="key">空格</span> 跳跃</div>
         <div class="ins-row"><span class="key">X</span> 射击</div>
-        <div class="ins-row"><span class="key">C</span> 换武器</div>
         <div class="ins-row"><span class="key">Enter</span> 暂停</div>
         <div class="ins-row mobile-ins">手机: 建议横屏 / 竖屏自动旋转</div>
-        <div class="ins-row tip">武器: S散弹 L激光 F喷火 B闪光弹(清屏)</div>
+        <div class="ins-row tip">武器: N普通 M机枪 L激光 F火焰 S散弹; 拾取替换, 死亡回 N</div>
       </div>
     </div>
   </div>

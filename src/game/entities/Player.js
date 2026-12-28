@@ -1,6 +1,7 @@
 import {
   PLAYER_SPEED, JUMP_POWER, PLAYER_W, PLAYER_H, PLAYER_H_CROUCH,
-  GRAVITY, MAX_FALL, WEAPONS, BULLET_SPEED, WEAPON_ORDER,
+  GRAVITY, MAX_FALL, WEAPONS, DEFAULT_WEAPON, FALCON_LETTER,
+  INVULN_FRAMES, DROP_THROUGH_FRAMES,
   SWIM_SPEED, SWIM_BUOYANCY, SWIM_FRICTION, SWIM_UP_POWER, AIR_SPEED_MULT,
   FLIP_SPEED
 } from '../constants.js'
@@ -24,7 +25,7 @@ export class Player {
     this.lives = 3
     this.invuln = 0 // 无敌帧
     this.fireTimer = 0
-    this.weapon = 'S' // 开局默认S弹
+    this.weapon = DEFAULT_WEAPON // 开局/死亡默认 Normal
     // 角色配色变体: 'red' = 1P (默认, 红头带), 'blue' = 2P (蓝头带)
     // 只影响头带颜色, 不影响任何逻辑。
     this.variant = 'red'
@@ -32,6 +33,7 @@ export class Player {
     this.respawnTimer = 0
     this.spawnX = x
     this.spawnY = y
+    this.dropThroughTimer = 0 // ↓+跳 下穿薄平台窗口
     // 游泳状态
     this.swimming = false
     this.justEnteredWater = false
@@ -49,9 +51,10 @@ export class Player {
     this.w = PLAYER_W; this.h = PLAYER_H
     this.dir = 1; this.onGround = false; this.crouch = false
     this.aim = 0; this.state = 'stand'; this.frame = 0
-    this.alive = true; this.invuln = 1800
-    this.fireTimer = 0; this.weapon = 'S'
+    this.alive = true; this.invuln = INVULN_FRAMES
+    this.fireTimer = 0; this.weapon = DEFAULT_WEAPON
     this.deathTimer = 0; this.respawnTimer = 0
+    this.dropThroughTimer = 0
     this.swimming = false
     this.justEnteredWater = false
     this.justExitedWater = false
@@ -154,9 +157,8 @@ export class Player {
 
     // 射击
     if (input.shoot && this.fireTimer <= 0) {
-      this.fire(level, audio, spawnBullet)
       const w = WEAPONS[this.weapon]
-      this.fireTimer = w.interval
+      if (this.fire(level, audio, spawnBullet)) this.fireTimer = w.interval
     }
 
     // 物理移动 + 碰撞
@@ -168,12 +170,12 @@ export class Player {
     else this.state = 'stand'
   }
 
-  // === 平台跳跃物理 (原有逻辑) ===
+  // === 平台跳跃物理 ===
   updatePlatformer(input, level, audio, spawnBullet) {
     const movingLeft = input.left && !input.right
     const movingRight = input.right && !input.left
     const aimUp = input.up && !input.down
-    const aimDown = input.down && !input.up && !this.onGround
+    const aimDown = input.down && !input.up
 
     const wantCrouch = input.down && this.onGround && !movingLeft && !movingRight && !aimUp
 
@@ -205,17 +207,27 @@ export class Player {
     if (this.crouch) {
       this.vx = 0
     } else {
-      // 空中水平速度提升, 跳跃更远 (保持起跳方向惯性)
+      // 空中不比地面更快; 跳跃高度/滞空保持不变
       const speed = this.onGround ? PLAYER_SPEED : PLAYER_SPEED * AIR_SPEED_MULT
       if (movingLeft) { this.vx = -speed; this.dir = -1 }
       else if (movingRight) { this.vx = speed; this.dir = 1 }
       else { this.vx = 0 }
     }
 
-    if (input.jumpPressed && this.onGround) {
+    // ↓+跳 下穿脚下薄平台 (实心地面不可穿; 按↓在实地上不触发跳跃)
+    const dropUnder = input.down && input.jumpPressed && this.onGround &&
+      level.hasDropThroughUnder(this.x, this.y, this.w, this.h)
+    if (dropUnder) {
+      this.dropThroughTimer = DROP_THROUGH_FRAMES
+      this.onGround = false
+      this.vy = 1.5
+      this.somersaulting = false
+      this.flipStarted = false
+      this.flipAngle = 0
+    } else if (input.jumpPressed && this.onGround && !input.down) {
       this.vy = -JUMP_POWER
       this.onGround = false
-      // 空翻: 起跳瞬间开始蜷身旋转
+      // 空翻: 仅视觉动画, 枪口方向由 aim 决定
       this.somersaulting = true
       this.flipStarted = false
       this.flipAngle = 0
@@ -223,20 +235,18 @@ export class Player {
       audio.jump()
     }
 
+    // 地面/空中八向瞄准: 上/斜上/下/斜下/水平
     if (aimUp) {
-      this.aim = -1.1
-    } else if (aimDown) {
-      this.aim = 1.1
-    } else if ((movingLeft || movingRight) && input.up) {
-      this.aim = -1.1
+      this.aim = (movingLeft || movingRight) ? -0.75 : -1.1
+    } else if (aimDown && !this.onGround) {
+      this.aim = (movingLeft || movingRight) ? 0.75 : 1.1
     } else {
       this.aim = 0
     }
 
     if (input.shoot && this.fireTimer <= 0) {
-      this.fire(level, audio, spawnBullet)
       const w = WEAPONS[this.weapon]
-      this.fireTimer = w.interval
+      if (this.fire(level, audio, spawnBullet)) this.fireTimer = w.interval
     }
 
     this.vy += GRAVITY
@@ -267,109 +277,87 @@ export class Player {
     else if (this.crouch) this.state = 'crouch'
     else if (this.vx !== 0) this.state = 'run'
     else this.state = 'stand'
+
+    if (this.dropThroughTimer > 0) this.dropThroughTimer--
   }
 
+  // aim 值 → 绝对弧度 (仅表示朝向, 左右由 dir 决定)
+  getAimAngle() {
+    if (this.aim === -1.1) return -Math.PI / 2
+    if (this.aim === 1.1) return Math.PI / 2
+    if (this.aim === -0.75) return -Math.PI / 4
+    if (this.aim === 0.75) return Math.PI / 4
+    return 0
+  }
+
+  // 原版 GUN 变量编号 (供 Boss HP 公式使用)
+  get weaponGun() {
+    return (WEAPONS[this.weapon] && WEAPONS[this.weapon].gun) || 0
+  }
+
+  // 返回 true 表示成功发射并应进入武器射击间隔
   fire(level, audio, spawnBullet) {
     const w = WEAPONS[this.weapon]
-    let bx, by, bvx, bvy
-    const cx = this.x + this.w / 2
-    const cy = this.y + (this.crouch ? 6 : 9)
-
     const dir = this.dir
-    let angle
+    const angle = this.getAimAngle()
 
-    // 空翻状态: 身体在旋转, 枪口也随之转动 —— 子弹沿旋转后的枪口方向射出
-    const flip = this.somersaulting
-      ? { active: true, angle: this.flipAngle }
-      : null
-
-    // 枪口几何与 drawPlayer 绘制共用 (单一真源), 保证子弹从枪口飞出
-    const gun = getGunGeometry(this.x, this.y, this.w, this.h, dir, this.state, this.aim, this.frame, flip)
+    // 枪口几何与 drawPlayer 绘制共用 (单一真源); 空翻不再影响枪口方向
+    const gun = getGunGeometry(this.x, this.y, this.w, this.h, dir, this.state, this.aim, this.frame)
     const muzzleX = gun.muzzleX
     const muzzleY = gun.muzzleY
 
-    if (flip) {
-      // 空翻: 枪管方向 = 旋转后的方向 (aimDx/aimDy 已是世界坐标)
-      angle = Math.atan2(gun.aimDy, gun.aimDx)
-    } else if (this.aim === -1.1) {
-      angle = -Math.PI / 2
-    } else if (this.aim === 1.1) {
-      angle = Math.PI / 2
-    } else if (this.aim === -0.75) {
-      // 游泳时斜上瞄准
-      angle = -Math.PI / 4
-    } else if (this.aim === 0.75) {
-      // 游泳时斜下瞄准
-      angle = Math.PI / 4
-    } else {
-      angle = 0
-    }
+    // 单位方向向量 (含左右朝向)
+    const ux = Math.cos(angle) * dir
+    const uy = Math.sin(angle)
+    const mag = Math.hypot(ux, uy) || 1
+    const dirX = ux / mag
+    const dirY = uy / mag
 
-    // 子弹生成点 = 枪口 (子弹中心与枪口重合, 视觉上从枪口出现)
-    const bulletW = this.weapon === 'B' ? 8 : 5
-    const bulletH = this.weapon === 'B' ? 8 : 3
-    bx = muzzleX - bulletW / 2
-    by = muzzleY - bulletH / 2
-
-    // 激光: 瞬时长条光束 (L 弹), 从枪口沿瞄准方向延伸
+    // 激光: 沿瞄准方向任意角度瞬时延伸, Game 按方向截断 (同屏只保留最新一道)
     if (this.weapon === 'L') {
-      const len = w.length
-      let axis, ox, oy, sign
-      if (this.aim === -1.1) { axis = 'v'; ox = cx; oy = this.y; sign = -1 }
-      else if (this.aim === 1.1) { axis = 'v'; ox = cx; oy = this.y + this.h; sign = 1 }
-      else { axis = 'h'; ox = dir > 0 ? this.x + this.w - 2 : this.x + 2; oy = cy; sign = dir }
-      spawnBullet(ox, oy, 0, 0, w.color, 'laser', true, { axis, length: len, dirSign: sign })
+      spawnBullet(muzzleX, muzzleY, 0, 0, w.color, 'laser', true,
+        { dirX, dirY, length: w.length, weaponKey: this.weapon })
       audio.laser()
-      return
+      return true
     }
 
-    // 喷火: 半圆火焰 (180°扇形), 以枪口为圆心
+    // 喷火: 扇形火焰 (angle=中心朝向, halfAngle=半张角), 判定与绘制共用
     if (this.weapon === 'F') {
-      const r = w.flameRadius
-      const a = w.flameAngle
-      let ox, oy, baseAngle
-      if (this.aim === -1.1) { ox = cx; oy = this.y; baseAngle = -Math.PI / 2 }
-      else if (this.aim === 1.1) { ox = cx; oy = this.y + this.h; baseAngle = Math.PI / 2 }
-      else { ox = dir > 0 ? this.x + this.w : this.x; oy = cy; baseAngle = 0 }
-      spawnBullet(ox, oy, 0, 0, w.color, 'fireball', true, { radius: r, angle: baseAngle })
+      spawnBullet(muzzleX, muzzleY, 0, 0, w.color, 'fireball', true, {
+        radius: w.flameRadius,
+        angle: Math.atan2(dirY, dirX),
+        halfAngle: w.flameAngle / 2,
+        weaponKey: this.weapon
+      })
       audio.fireball()
-      return
+      return true
     }
 
-    // 基准方向: 常规用 angle + 朝向修正; 空翻直接用旋转后的枪口方向
-    let baseVx, baseVy
-    if (flip) {
-      // 空翻: 枪口方向已含左右镜像, 直接使用
-      baseVx = Math.cos(angle) * w.speed
-      baseVy = Math.sin(angle) * w.speed
-    } else {
-      baseVx = Math.cos(angle) * w.speed * (angle === 0 ? dir : 1)
-      baseVy = Math.sin(angle) * w.speed
-    }
+    // 普通弹 / 机枪 / 散弹: 以瞄准方向为基准对称展开
+    const baseVx = dirX * w.speed
+    const baseVy = dirY * w.speed
+    const bulletW = 5
+    const bulletH = 3
+    const bx = muzzleX - bulletW / 2
+    const by = muzzleY - bulletH / 2
+    const speed = Math.hypot(baseVx, baseVy) || w.speed
+    const baseAngle = Math.atan2(baseVy, baseVx)
 
     for (let i = 0; i < w.count; i++) {
-      let spreadAngle = 0
-      if (w.count > 1) {
-        spreadAngle = (i - (w.count - 1) / 2) * w.spread
-      }
-      const speed = Math.hypot(baseVx, baseVy) || w.speed
-      const finalAngle = Math.atan2(baseVy, baseVx) + spreadAngle
-      const fvx = Math.cos(finalAngle) * speed
-      const fvy = Math.sin(finalAngle) * speed
-      const btype = this.weapon === 'B' ? 'flash' : 'normal'
-      spawnBullet(bx, by, fvx, fvy, w.color, btype, true)
+      const spreadAngle = w.count > 1 ? (i - (w.count - 1) / 2) * w.spread : 0
+      const finalAngle = baseAngle + spreadAngle
+      spawnBullet(bx, by, Math.cos(finalAngle) * speed, Math.sin(finalAngle) * speed,
+        w.color, 'normal', true, { weaponKey: this.weapon })
     }
-
-    switch (this.weapon) {
-      case 'S': audio.spread(); break
-      case 'B': audio.flash(); break
-      default: audio.shoot(); break
-    }
+    if (this.weapon === 'S') audio.spread()
+    else audio.shoot()
+    return true
   }
 
   moveX(level) {
     this.x += this.vx
-    const tiles = level.getSolidTiles(this.x, this.y, this.w, this.h)
+    const ignoreDropThrough = this.dropThroughTimer > 0
+    const tiles = level.getSolidTiles(this.x, this.y, this.w, this.h, ignoreDropThrough)
     for (const t of tiles) {
       if (this.vx > 0) {
         this.x = t.x - this.w
@@ -382,7 +370,8 @@ export class Player {
   moveY(level) {
     this.y += this.vy
     this.onGround = false
-    const tiles = level.getSolidTiles(this.x, this.y, this.w, this.h)
+    const ignoreDropThrough = this.dropThroughTimer > 0
+    const tiles = level.getSolidTiles(this.x, this.y, this.w, this.h, ignoreDropThrough)
     for (const t of tiles) {
       if (this.vy > 0) {
         this.y = t.y - this.h
@@ -413,23 +402,19 @@ export class Player {
     audio.explosion()
   }
 
+  // 拾取武器: 直接替换当前武器 (原版规则); Falcon 道具由 Game 单独处理
   pickWeapon(letter) {
-    this.weapon = letter
-  }
-
-  // 换弹: 在五种武器间按 N→M→S→L→F 顺序循环切换
-  swapWeapon() {
-    const idx = WEAPON_ORDER.indexOf(this.weapon)
-    this.weapon = WEAPON_ORDER[(idx + 1) % WEAPON_ORDER.length]
+    if (letter === FALCON_LETTER) return
+    if (WEAPONS[letter]) this.weapon = letter
   }
 
   draw(ctx, camera) {
     const sx = this.x - camera.x
     const sy = this.y - camera.y
-    // 无敌期间: 前2秒闪烁, 最后2秒闪烁警告, 中间段显示护盾圈
+    // 无敌期间 (约 1.83 秒): 前 40 帧闪烁 / 中间 40 帧护盾 / 末 30 帧闪烁警告
     if (this.invuln > 0) {
       const blink = Math.floor(this.invuln / 4) % 2 === 0
-      if (this.invuln > 1680 || this.invuln < 120) {
+      if (this.invuln > 70 || this.invuln < 30) {
         if (blink) return
       } else {
         // 中段: 画金色护盾圈
@@ -443,7 +428,7 @@ export class Player {
       }
     }
     // deathTimer 仅作视觉传参，供火柴人倒地动画使用；不改变任何死亡逻辑
-    // 空翻状态一并传入, 让绘制与发射使用同一套旋转几何
+    // 空翻作为视觉动画传入, 枪口/子弹方向由 aim 决定
     const flip = this.somersaulting ? { active: true, angle: this.flipAngle } : null
     drawPlayer(ctx, sx, sy, this.w, this.h, this.dir, this.state, this.aim, this.frame, this.weapon, this.deathTimer, flip, this.variant)
   }

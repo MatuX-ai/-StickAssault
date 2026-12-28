@@ -2,6 +2,11 @@ import { TILE } from '../constants.js'
 import { LEVEL1 } from '../levels/level1.js'
 import { LEVEL2 } from '../levels/level2.js'
 import { LEVEL3 } from '../levels/level3.js'
+import { LEVEL4 } from '../levels/level4.js'
+import { LEVEL5 } from '../levels/level5.js'
+import { LEVEL6 } from '../levels/level6.js'
+import { LEVEL7 } from '../levels/level7.js'
+import { LEVEL8 } from '../levels/level8.js'
 import { drawTile, drawBackground, drawDesertBackground, drawUnderwaterBackground, drawWaterOverlay } from '../engine/Sprites.js'
 
 // 关卡 - 管理瓦片地图, 碰撞查询和绘制
@@ -28,6 +33,17 @@ export class Level {
     return new Level(LEVEL3)
   }
 
+  static createLevel4() { return new Level(LEVEL4) }
+  static createLevel5() { return new Level(LEVEL5) }
+  static createLevel6() { return new Level(LEVEL6) }
+  static createLevel7() { return new Level(LEVEL7) }
+  static createLevel8() { return new Level(LEVEL8) }
+
+  static createLevel(n) {
+    const fn = Level['createLevel' + n]
+    return fn ? fn() : Level.createLevel1()
+  }
+
   // 获取瓦片类型 (世界坐标)
   getTileAt(wx, wy) {
     const c = Math.floor(wx / TILE)
@@ -41,13 +57,20 @@ export class Level {
   // 沙漠: 7沙土 8沙丘 9仙人掌 10油罐 11金属平台 (12流沙为致命, 非实体)
   // 水下: 13珊瑚礁 14锈蚀金属 15海藻平台 16石柱 (17深海沟为致命, 非实体)
   isSolid(tileType) {
+    // 9 仙人掌为刺伤危险物(非实体), 触碰扣命而非挡路
     return tileType === 1 || tileType === 2 || tileType === 3 || tileType === 4 || tileType === 6
-      || tileType === 7 || tileType === 8 || tileType === 9 || tileType === 10 || tileType === 11
+      || tileType === 7 || tileType === 8 || tileType === 10 || tileType === 11
       || tileType === 13 || tileType === 14 || tileType === 15 || tileType === 16
   }
 
-  // 查询与矩形相交的所有实体瓦片
-  getSolidTiles(x, y, w, h) {
+  // 可站立薄平台 (浮空平台): ↓+跳 可向下穿过, 实心地面不可穿
+  isDropThrough(tileType) {
+    return tileType === 4 || tileType === 6 || tileType === 11 || tileType === 15
+  }
+
+  // 查询与矩形相交的所有实体瓦片 (油罐按细长桶身收窄碰撞盒)
+  // ignoreDropThrough=true 时忽略薄平台, 供玩家 ↓+跳 下穿使用
+  getSolidTiles(x, y, w, h, ignoreDropThrough = false) {
     const result = []
     const c0 = Math.floor(x / TILE)
     const c1 = Math.floor((x + w - 0.01) / TILE)
@@ -57,8 +80,42 @@ export class Level {
       for (let c = c0; c <= c1; c++) {
         if (c < 0 || c >= this.cols || r < 0 || r >= this.rows) continue
         const t = this.tiles[r][c]
-        if (this.isSolid(t)) {
-          result.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE, type: t })
+        if (this.isSolid(t) && !(ignoreDropThrough && this.isDropThrough(t))) {
+          if (t === 10) {
+            result.push({ x: c * TILE + 3.5, y: r * TILE + 1, w: 9, h: TILE - 1, type: t })
+          } else {
+            result.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE, type: t })
+          }
+        }
+      }
+    }
+    return result
+  }
+
+  // 玩家脚下是否有可下穿的薄平台 (仅检查脚底下一行)
+  hasDropThroughUnder(x, y, w, h) {
+    const r = Math.floor((y + h + 1) / TILE)
+    const c0 = Math.floor(x / TILE)
+    const c1 = Math.floor((x + w - 0.01) / TILE)
+    for (let c = c0; c <= c1; c++) {
+      if (c < 0 || c >= this.cols || r < 0 || r >= this.rows) continue
+      if (this.isDropThrough(this.tiles[r][c])) return true
+    }
+    return false
+  }
+
+  // 查询与矩形相交的仙人掌刺伤区 (与绘制的绿色仙人掌对齐)
+  getHazardTiles(x, y, w, h) {
+    const result = []
+    const c0 = Math.floor(x / TILE)
+    const c1 = Math.floor((x + w - 0.01) / TILE)
+    const r0 = Math.floor(y / TILE)
+    const r1 = Math.floor((y + h - 0.01) / TILE)
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        if (c < 0 || c >= this.cols || r < 0 || r >= this.rows) continue
+        if (this.tiles[r][c] === 9) {
+          result.push({ x: c * TILE + 3, y: r * TILE + 2, w: 10, h: TILE - 2, type: 9 })
         }
       }
     }

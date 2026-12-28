@@ -48,15 +48,6 @@
     <!-- 动作按钮 -->
     <div class="actions">
       <button
-        class="action-btn swap"
-        @touchstart.prevent="press('swap', true)"
-        @touchend.prevent="press('swap', false)"
-        @touchcancel.prevent="press('swap', false)"
-        @mousedown.prevent="press('swap', true)"
-        @mouseup.prevent="press('swap', false)"
-        @mouseleave="press('swap', false)"
-      >换弹</button>
-      <button
         class="action-btn shoot"
         :class="{ active: actions.shoot }"
         @touchstart.prevent="press('shoot', true)"
@@ -89,7 +80,7 @@ const props = defineProps({
 })
 
 const actions = reactive({
-  left: false, right: false, up: false, down: false, jump: false, shoot: false, swap: false
+  left: false, right: false, up: false, down: false, jump: false, shoot: false
 })
 
 function press(action, val) {

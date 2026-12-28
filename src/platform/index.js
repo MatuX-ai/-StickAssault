@@ -52,6 +52,14 @@ export const registerAudioBackend = (...args) => requireCurrent().registerAudioB
 export const playSound = (...args) => requireCurrent().playSound(...args)
 export const startMusic = (...args) => requireCurrent().startMusic(...args)
 export const stopMusic = (...args) => requireCurrent().stopMusic(...args)
+export const pauseMusic = (...args) => {
+  const fn = current && current.pauseMusic
+  if (typeof fn === 'function') fn(...args)
+}
+export const resumeMusic = (...args) => {
+  const fn = current && current.resumeMusic
+  if (typeof fn === 'function') fn(...args)
+}
 export const toggleSound = (...args) => requireCurrent().toggleSound(...args)
 export const toggleMusic = (...args) => requireCurrent().toggleMusic(...args)
 export const loadImage = (...args) => requireCurrent().loadImage(...args)
@@ -75,7 +83,8 @@ export default {
   createCanvas, raf, cancelRaf, now,
   onInput, offInput, onShow, onHide,
   getScreenInfo, onResize, getStorage, setStorage,
-  createAudio, registerAudioBackend, playSound, startMusic, stopMusic, toggleSound, toggleMusic,
+  createAudio, registerAudioBackend, playSound, startMusic, stopMusic, pauseMusic, resumeMusic,
+  toggleSound, toggleMusic,
   loadImage, getQuery,
   getViewTransform, beginFrame
 }

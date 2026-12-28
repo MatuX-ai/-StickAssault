@@ -282,6 +282,12 @@ export function stopMusic() {
   if (audioBackend) audioBackend.stopMusic()
 }
 
+// 浏览器端 BGM 由 Web Audio 的定时器音序驱动, 无需暂停/恢复接口
+// (后台时页面会自行节流, 生命周期由 Game.pause/resume 处理)
+export function pauseMusic() {}
+
+export function resumeMusic() {}
+
 export function toggleSound() {
   return audioBackend ? audioBackend.toggleSound() : true
 }

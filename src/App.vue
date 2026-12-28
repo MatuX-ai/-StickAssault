@@ -39,7 +39,18 @@ onMounted(() => {
   if (query.get('god') === '1') game.godMode = true
   if (query.get('p2') === '1') game.setPlayerVariant('blue')
   // 调试入口: 仅开发模式或 ?debug=1 时暴露
-  if (import.meta.env.DEV || query.get('debug') === '1') window.__contra = game
+  // 主名 __stickAssault; 保留 __contra 作为只读别名 (兼容旧调试脚本)
+  if (import.meta.env.DEV || query.get('debug') === '1') {
+    window.__stickAssault = game
+    try {
+      Object.defineProperty(window, '__contra', {
+        get: () => game,
+        configurable: true
+      })
+    } catch (e) {
+      window.__contra = game
+    }
+  }
 
   // 尺寸变化只需重算视图变换, 下一帧 beginFrame 会应用
   resizeDisposer = platform.onResize(() => {})

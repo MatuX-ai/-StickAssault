@@ -1,7 +1,7 @@
 import { COLORS, GAME_WIDTH } from '../constants.js'
 import platform from '../../platform/index.js'
 import {
-  computePlayerRig, buildPlayerPose, drawRigFigure,
+  computePlayerRig, buildPlayerPose, drawRigFigure, drawHeadband,
   rigPoints, poseFootDrop, transformPoints, rotatePoints, pointsBounds,
   setAbsoluteAngle, RIG_LINE_WIDTH
 } from './PlayerRig.js'
@@ -40,7 +40,7 @@ export function getGunGeometry(x, y, w, h, dir, state, aim, frame = 0, flip = nu
   const run = state === 'run'
   const face = dir < 0 ? -1 : 1
 
-  // === 空翻分支: 身体蜷起并绕身体中心旋转, 枪口随身体一起转 ===
+  // === 空翻分支: 身体蜷起并绕身体中心旋转 (仅用于绘制身体几何; 弹道枪口由 aim 决定) ===
   if (flip && flip.active) {
     const R = vh * 0.30            // 蜷身球半径
     const bodyCy = y + h * 0.5     // 旋转中心 (身体中心)
@@ -129,7 +129,7 @@ export function getMuzzlePos(x, y, w, h, dir, state, aim, frame = 0, flip = null
   return { x: g.muzzleX, y: g.muzzleY }
 }
 
-// variant: 'red' (1P 默认) | 'blue' (2P) —— 实心剪影主体色
+// variant: 'red' (1P 默认) | 'blue' (2P) —— 头带颜色 (深色剪影身体不变)
 export function drawPlayer(ctx, x, y, w, h, dir, state, aim, frame, weapon, deathTimer = 0, flip = null, variant = 'red') {
   const cx = x + w / 2
   const footY = y + h
@@ -139,7 +139,8 @@ export function drawPlayer(ctx, x, y, w, h, dir, state, aim, frame, weapon, deat
   const run = state === 'run'
   const face = dir < 0 ? -1 : 1
   const lw = RIG_LINE_WIDTH
-  const bodyColor = variant === 'blue' ? COLORS.playerBlue : COLORS.player
+  const bodyColor = COLORS.mineBody
+  const bandColor = variant === 'blue' ? COLORS.playerBlue : COLORS.player
   const gunColor = COLORS.playerHair
 
   // === 死亡: 向后倒地 + 四肢散开 + 淡出 (deathTimer 仅视觉参数) ===
@@ -181,13 +182,19 @@ export function drawPlayer(ctx, x, y, w, h, dir, state, aim, frame, weapon, deat
     ctx.save()
     ctx.globalAlpha = alpha
     drawRigFigure(ctx, lying, { color: bodyColor, lineWidth: lw })
+    // 头带随身体一起倒下 (应用与骨架相同的旋转 + 平移)
+    const hip = pts.hip
+    ctx.translate(dx, dy)
+    ctx.translate(hip.x, hip.y)
+    ctx.rotate(angle)
+    ctx.translate(-hip.x, -hip.y)
+    drawHeadband(ctx, pts, { motion: 'stand', color: bandColor, frame })
     ctx.restore()
     return
   }
 
   // === 空翻绘制 (蜷身空翻) ===
-  // 身体蜷成一团绕身体中心旋转, 枪管随身体一起转;
-  // 枪口位置与 getGunGeometry 的空翻分支严格一致 (共用同一套几何)。
+  // 身体蜷成一团绕身体中心旋转, 枪管/枪口方向由 aim 决定 (与子弹方向一致)。
   if (flip && flip.active) {
     ctx.save()
     const gunFlip = getGunGeometry(x, y, w, h, dir, state, aim, frame, flip)
@@ -233,26 +240,38 @@ export function drawPlayer(ctx, x, y, w, h, dir, state, aim, frame, weapon, deat
     ctx.lineTo(foot.x, foot.y)
     ctx.stroke()
 
-    // 手臂: 副手握在枪管握点, 主手持枪 (肩在身后)
-    const grip = rot(gunFlip.handX + gunFlip.ax * vh * 0.06, gunFlip.handY + gunFlip.ay * vh * 0.06)
-    const hand = rot(gunFlip.handX, gunFlip.handY)
+    // 空翻只旋转身体, 枪口/枪管朝向由 aim 决定 (局部坐标, 与既有空翻绘制镜像约定一致)
+    const gunAim = getGunGeometry(x, y, w, h, dir, state, aim, frame)
+    const aimHand = { x: gunAim.handX, y: gunAim.handY }
+    const aimMuzzle = { x: gunAim.muzzleLocalX, y: gunAim.muzzleLocalY }
     const shoulder = rot(cx - R * 0.34, bodyCy - R * 0.08)
+    const grip = {
+      x: aimHand.x + (aimMuzzle.x - aimHand.x) * 0.42,
+      y: aimHand.y + (aimMuzzle.y - aimHand.y) * 0.42
+    }
     ctx.beginPath()
     ctx.moveTo(shoulder.x, shoulder.y)
     ctx.lineTo(grip.x, grip.y)
     ctx.stroke()
     ctx.beginPath()
     ctx.moveTo(shoulder.x, shoulder.y)
-    ctx.lineTo(hand.x, hand.y)
+    ctx.lineTo(aimHand.x, aimHand.y)
     ctx.stroke()
 
-    // 枪管 (与 getGunGeometry 的枪口位置严格一致)
-    const muzzle = rot(gunFlip.handX + gunFlip.ax * vh * 0.14, gunFlip.handY + gunFlip.ay * vh * 0.14)
+    // 头带随空翻旋转 (画在枪管之前, 保证枪管是最后一段笔画)
+    ctx.save()
+    ctx.translate(head.x, head.y)
+    ctx.rotate(a)
+    ctx.translate(-head.x, -head.y)
+    drawHeadband(ctx, { head, headRadius: RIG_HEAD_RADIUS }, { motion: 'jump', color: bandColor, frame })
+    ctx.restore()
+
+    // 枪管: 从主手指向瞄准方向, 末端等于子弹生成点
     ctx.strokeStyle = gunColor
     ctx.lineWidth = lw2 * 0.6
     ctx.beginPath()
-    ctx.moveTo(hand.x, hand.y)
-    ctx.lineTo(muzzle.x, muzzle.y)
+    ctx.moveTo(aimHand.x, aimHand.y)
+    ctx.lineTo(aimMuzzle.x, aimMuzzle.y)
     ctx.stroke()
 
     ctx.restore()
@@ -273,6 +292,8 @@ export function drawPlayer(ctx, x, y, w, h, dir, state, aim, frame, weapon, deat
 
   // 实心剪影骨架 (纯色圆头 + 粗圆管四肢, 无描边/五官)
   drawRigFigure(ctx, pts, { color: bodyColor, lineWidth: lw })
+  // 红/蓝头带 + 脑后飘带 (1P 红 / 2P 蓝)
+  drawHeadband(ctx, pts, { motion: state, color: bandColor, frame })
 
   // 枪管: 从主手末端画到枪口 (局部坐标, 与 ctx 镜像一致)
   ctx.strokeStyle = gunColor
@@ -761,16 +782,16 @@ export function drawBullet(ctx, x, y, w, h, color, type = 'normal') {
   strokeStyle(ctx, color, 1.5)
 
   if (type === 'laser') {
-    // 激光光束: 细长线 + 两侧淡光晕，轴向/长度/方向由 Bullet.draw 挂载的 __beamRef 提供
+    // 激光光束: 细长线 + 两侧淡光晕，方向/长度由 Bullet.draw 挂载的 __beamRef 提供
     const b = ctx.__beamRef
     if (b) {
       const flicker = 0.85 + 0.15 * Math.sin(platform.now() / 40)
-      const x0 = b.axis === 'h' ? (b.dirSign > 0 ? x : x - b.length) : cx
-      const y0 = b.axis === 'v' ? (b.dirSign > 0 ? y : y - b.length) : cy
-      const x1 = b.axis === 'h' ? x0 + b.length : x0
-      const y1 = b.axis === 'v' ? y0 + b.length : y0
-      const nx = b.axis === 'h' ? 0 : 1.5
-      const ny = b.axis === 'h' ? 1.5 : 0
+      const x0 = x
+      const y0 = y
+      const x1 = x + b.dirX * b.length
+      const y1 = y + b.dirY * b.length
+      const nx = -b.dirY * 1.5
+      const ny = b.dirX * 1.5
       ctx.globalAlpha = 0.25 * flicker
       strokeLine(ctx, x0 - nx, y0 - ny, x1 - nx, y1 - ny)
       strokeLine(ctx, x0 + nx, y0 + ny, x1 + nx, y1 + ny)
@@ -784,11 +805,11 @@ export function drawBullet(ctx, x, y, w, h, color, type = 'normal') {
       strokeLine(ctx, x, cy, x + w, cy)
     }
   } else if (type === 'fireball') {
-    // 喷火: 扇形短焰线条，半径/角度由 Bullet.draw 挂载的 __flameRef 提供
+    // 喷火: 扇形短焰线条，半径/中心朝向/半张角由 Bullet.draw 挂载的 __flameRef 提供
     const b = ctx.__flameRef
     if (b) {
-      const a0 = b.angle - b.angle / 2
-      const a1 = b.angle + b.angle / 2
+      const a0 = b.angle - b.halfAngle
+      const a1 = b.angle + b.halfAngle
       const span = a1 - a0
       const flicker = 0.9 + 0.1 * Math.sin(platform.now() / 30)
       // 扇形轮廓弧（外焰 + 内焰）
@@ -1008,8 +1029,7 @@ export function drawTile(ctx, sx, sy, type) {
       ctx.quadraticCurveTo(sx + 11, sy + 10, sx + 14, sy + 12)
       ctx.stroke()
       break
-    case 9: // 仙人掌（实体，可站顶）
-      fillBlock(ctx, sx, sy, 16, 16, COLORS.sand)
+    case 9: // 仙人掌（刺伤危险物，触碰扣命）
       strokeStyle(ctx, COLORS.cactus, 2)
       strokeLine(ctx, sx + 8, sy + 15, sx + 8, sy + 2)
       strokeLine(ctx, sx + 8, sy + 8, sx + 3.5, sy + 8)
@@ -1020,17 +1040,18 @@ export function drawTile(ctx, sx, sy, type) {
       strokeLine(ctx, sx + 8, sy + 5, sx + 9.5, sy + 5)
       strokeLine(ctx, sx + 8, sy + 13, sx + 6.5, sy + 13)
       break
-    case 10: // 油罐（实体，障碍）
-      fillBlock(ctx, sx, sy, 16, 16, COLORS.sand)
-      fillBlock(ctx, sx + 2.75, sy + 4.75, 10.5, 9.5, COLORS.oilTank)
+    case 10: // 油罐（竖长方形实体障碍）
+      fillBlock(ctx, sx + 3.5, sy + 1, 9, 15, COLORS.oilTank)
+      fillBlock(ctx, sx + 3.5, sy + 1, 9, 2, COLORS.oilTankDark)
       strokeStyle(ctx, COLORS.oilTankDark, 1.5)
-      ctx.strokeRect(sx + 2.75, sy + 4.75, 10.5, 9.5)
-      strokeLine(ctx, sx + 3, sy + 9.5, sx + 13, sy + 9.5)
-      strokeLine(ctx, sx + 8, sy + 4.5, sx + 8, sy + 2.5)
-      strokeLine(ctx, sx + 6.5, sy + 2.5, sx + 9.5, sy + 2.5)
+      ctx.strokeRect(sx + 3.5, sy + 1, 9, 15)
+      strokeLine(ctx, sx + 3.5, sy + 6, sx + 12.5, sy + 6)
+      strokeLine(ctx, sx + 3.5, sy + 12, sx + 12.5, sy + 12)
+      strokeLine(ctx, sx + 8, sy + 1, sx + 8, sy - 1)
+      strokeLine(ctx, sx + 6, sy - 1, sx + 10, sy - 1)
       strokeStyle(ctx, '#fcfc28', 1.5)
       ctx.beginPath()
-      ctx.arc(sx + 8, sy + 12.5, 1.4, 0, Math.PI * 2)
+      ctx.arc(sx + 8, sy + 9, 1.4, 0, Math.PI * 2)
       ctx.stroke()
       break
     case 11: // 金属平台（实体，可站）

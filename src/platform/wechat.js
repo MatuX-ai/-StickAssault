@@ -292,25 +292,172 @@ export function setStorage(key, value) {
   }
 }
 
-// --- 音频 (阶段 3A: 安全静默占位, 真实实现见阶段 3B) ----------------------
+// --- 音频 (阶段 3B: 资源播放) ----------------------------------------------
 //
-// 说明: AudioSystem (game/engine/Audio.js) 依赖 Web Audio 的
-//       ctx.createOscillator / createGain / createBufferSource / createBiquadFilter /
-//       createBuffer / currentTime / destination / sampleRate 等接口。
-//       小游戏没有 Web Audio, 本轮不实现真实音频, 因此 createAudio() 返回一个
-//       "什么都不做" 的后端: init/resume 静默成功, ctx/master 为 null,
-//       AudioSystem 内部因 ctx 为 null 而跳过所有发声调用 —— 不抛错, 无副作用。
+// 小游戏没有 Web Audio, 无法实时合成音效。本文件的做法是:
+//   - 音效与 BGM 由 scripts/render-audio.mjs 离线预渲染为 WAV, 放在
+//     minigame/assets/audio/ (随包发布);
+//   - 这里用 wx.createInnerAudioContext() 播放这些资源;
+//   - 音效走"实例池 + 轮转复用", 避免高频开火反复创建上下文耗尽;
+//   - BGM 用独立上下文 loop=true 循环播放, 不依赖 setTimeout 音序链;
+//   - 首次用户手势后恢复音频 (部分机型要求);
+//   - 设备不支持 / 播放出错时静默降级, 绝不抛错打断游戏。
+//
+// 约束: 全部 wx.* 调用收敛在本文件 (小游戏音频只允许出现在 wechat.js / douyin.js)。
+//
+// 注意: 资源清单 AUDIO_SFX_FILES 必须与 src/game/engine/AudioDefs.js 的 SFX_NAMES
+//       保持一致 (由 scripts/check-audio.mjs 校验), 否则小游戏端会缺音效。
+
+const AUDIO_SFX_POOL_SIZE = 8
+const AUDIO_SFX_FILES = [
+  'shoot.wav', 'machineGun.wav', 'spread.wav', 'laser.wav', 'fireball.wav',
+  'flash.wav', 'jump.wav', 'splash.wav', 'hit.wav', 'explosion.wav',
+  'powerUp.wav', 'swapWeapon.wav', 'playerDie.wav', 'enemyDie.wav'
+]
+const AUDIO_MUSIC_FILE = 'bgm_loop.wav'
+const AUDIO_BASE_PATH = 'assets/audio/'
+
+// 资源清单 (供测试校验与平台层自检)
+export function getAudioResourceManifest() {
+  return {
+    sfx: AUDIO_SFX_FILES.slice(),
+    music: AUDIO_MUSIC_FILE,
+    basePath: AUDIO_BASE_PATH,
+    poolSize: AUDIO_SFX_POOL_SIZE
+  }
+}
 
 export function createAudio() {
-  let initialized = false
+  const wx = getWx()
+  let inited = false
+  let supported = false
+  const pool = []
+  let cursor = 0
+  let musicCtx = null
+  let musicShouldPlay = false
+  let soundEnabled = true
+  let musicEnabled = true
+  let gestureSeen = false
+
+  function ensurePool() {
+    if (!wx || typeof wx.createInnerAudioContext !== 'function') return
+    for (let i = 0; i < AUDIO_SFX_POOL_SIZE; i++) {
+      try {
+        const c = wx.createInnerAudioContext()
+        if (!c) break
+        c.volume = 1
+        pool.push(c)
+      } catch (e) {
+        break // 设备不支持时直接降级为无声
+      }
+    }
+    supported = pool.length > 0
+  }
+
+  // 首次用户手势后标记 (小游戏音频策略)
+  function bindGesture() {
+    if (!wx || typeof wx.onTouchStart !== 'function') return
+    try {
+      wx.onTouchStart(() => {
+        gestureSeen = true
+        resume()
+      })
+    } catch (e) {
+      // 忽略: 手势绑定失败不影响主流程
+    }
+  }
+
+  function playSfx(name) {
+    if (!supported || !soundEnabled) return
+    const file = `${AUDIO_BASE_PATH}${name}.wav`
+    const ctx = pool[cursor % pool.length]
+    cursor++
+    try {
+      ctx.stop()
+      ctx.src = file
+      ctx.play()
+    } catch (e) {
+      // 静默失败: 单个音效播放失败不应影响游戏
+    }
+  }
+
+  function ensureMusic() {
+    if (!supported) return null
+    if (musicCtx) return musicCtx
+    try {
+      musicCtx = wx.createInnerAudioContext()
+      musicCtx.loop = true
+      musicCtx.volume = 1
+    } catch (e) {
+      musicCtx = null
+    }
+    return musicCtx
+  }
+
+  function playMusic() {
+    if (!musicEnabled) return
+    const ctx = ensureMusic()
+    if (!ctx) return
+    musicShouldPlay = true
+    try {
+      ctx.stop()
+      ctx.src = `${AUDIO_BASE_PATH}${AUDIO_MUSIC_FILE}`
+      ctx.play()
+    } catch (e) {
+      // 静默失败
+    }
+  }
+
+  function stopMusic() {
+    musicShouldPlay = false
+    if (!musicCtx) return
+    try {
+      musicCtx.stop()
+    } catch (e) { /* 静默 */ }
+  }
+
+  function pauseMusic() {
+    if (!musicCtx || !musicShouldPlay) return
+    try {
+      musicCtx.pause()
+    } catch (e) { /* 静默 */ }
+  }
+
+  function resumeMusic() {
+    if (!musicCtx || !musicShouldPlay) return
+    try {
+      musicCtx.play()
+    } catch (e) { /* 静默 */ }
+  }
+
   return {
-    init() { initialized = true },
+    init() {
+      if (inited) return
+      inited = true
+      ensurePool()
+      bindGesture()
+    },
+    // 小游戏没有 Web Audio 上下文: 保持 null, AudioSystem 会走资源播放分支
     get ctx() { return null },
     get master() { return null },
-    resume() {},
+    resume() {
+      // 手势后恢复: 若 BGM 处于应播状态则重新播放
+      if (gestureSeen && musicShouldPlay) resumeMusic()
+    },
     setTimer(fn, ms) { return setTimeout(fn, ms) },
     clearTimer(id) { clearTimeout(id) },
-    get initialized() { return initialized }
+    // --- 资源播放接口 (浏览器端没有这些方法, Audio.js 会做能力检测) ---
+    playSfx,
+    playMusic,
+    stopMusic,
+    pauseMusic,
+    resumeMusic,
+    setSoundEnabled(on) { soundEnabled = !!on },
+    setMusicEnabled(on) { musicEnabled = !!on },
+    // 供测试/调试观察内部状态
+    get poolSize() { return pool.length },
+    get supported() { return supported },
+    get musicPlaying() { return musicShouldPlay }
   }
 }
 
@@ -330,6 +477,14 @@ export function startMusic() {
 
 export function stopMusic() {
   if (audioBackend) audioBackend.stopMusic()
+}
+
+export function pauseMusic() {
+  if (audioBackend && typeof audioBackend.pauseMusic === 'function') audioBackend.pauseMusic()
+}
+
+export function resumeMusic() {
+  if (audioBackend && typeof audioBackend.resumeMusic === 'function') audioBackend.resumeMusic()
 }
 
 export function toggleSound() {

@@ -7,13 +7,15 @@ export const MAX_FALL = 9
 
 // 玩家
 export const PLAYER_SPEED = 1.6
-export const JUMP_POWER = 9.2
-export const AIR_SPEED_MULT = 1.4 // 空中水平速度倍率 (跳跃更远)
-// 空翻: 跳跃时身体绕中心的旋转角速度 (弧度/帧), 一圈约 22 帧
+export const JUMP_POWER = 8.2 // 60Hz 下平地滞空 32 帧 (约 0.53s), 跳距约 51px 仍可跨 3 格坑
+export const AIR_SPEED_MULT = 1.0 // 空中水平速度倍率 (不快于地面, 保持跳距够跨 3 格坑)
+// 空翻: 跳跃时身体绕中心的旋转角速度 (弧度/帧), 一圈约 22 帧 (纯视觉)
 export const FLIP_SPEED = 0.28
 export const PLAYER_W = 14
 export const PLAYER_H = 22
 export const PLAYER_H_CROUCH = 14
+export const INVULN_FRAMES = 110 // 开局 / 复活无敌帧 (约 1.83 秒)
+export const DROP_THROUGH_FRAMES = 12 // ↓+跳 下穿薄平台时的穿透窗口
 // 游泳 (水下关卡)
 export const SWIM_SPEED = 1.2
 export const SWIM_BUOYANCY = -0.15 // 轻微上浮力
@@ -102,12 +104,28 @@ export const COLORS = {
   bubble: 'rgba(180, 220, 255, 0.5)'
 }
 
-// 武器类型 (4种: 散弹/激光/喷火/闪光弹)
+// 武器类型 (对齐 FC/NES 原版: N 普通 / M 机枪 / L 激光 / F 火焰 / S 散弹)
+// maxBullets 为同屏弹数上限 (N=4, M=6, L=单束新替旧, F=4, S=10);
+// gun 为原版 GUN 变量编号, 供 Boss HP 公式使用。
 export const WEAPONS = {
-  S: { name: 'SPREAD', interval: 16, speed: 5.5, color: '#fc8c28', spread: 0.28, count: 3 },
-  L: { name: 'LASER', interval: 16, speed: 0, color: '#28e8fc', spread: 0, count: 1, beam: true, length: 128 },
-  F: { name: 'FIRE', interval: 4, speed: 0, color: '#fc4c28', spread: 0, count: 1, flame: true, flameRadius: 36, flameAngle: Math.PI },
-  B: { name: 'FLASH', interval: 40, speed: 8, color: '#fcfc88', spread: 0, count: 1 }
+  N: { name: 'NORMAL', interval: 12, speed: 6, color: '#fcfcfc', count: 1, maxBullets: 4, gun: 0 },
+  M: { name: 'MACHINE', interval: 8, speed: 6, color: '#fcfcfc', count: 1, maxBullets: 6, gun: 1 },
+  L: { name: 'LASER', interval: 16, speed: 0, color: '#28e8fc', count: 1, maxBullets: 1, beam: true, length: 128, gun: 2 },
+  F: { name: 'FIRE', interval: 12, speed: 0, color: '#fc4c28', count: 1, maxBullets: 4, flame: true, flameRadius: 36, flameAngle: Math.PI, gun: 3 },
+  S: { name: 'SPREAD', interval: 16, speed: 5.5, color: '#fc8c28', spread: 0.28, count: 3, maxBullets: 10, gun: 4 }
 }
-// 换弹循环顺序 (C键/换弹按钮 按此顺序切换)
-export const WEAPON_ORDER = ['S', 'L', 'F', 'B']
+// 拾取武器直接替换当前武器, 死亡回到 N; 无手动循环切枪。
+export const DEFAULT_WEAPON = 'N'
+export const FALCON_LETTER = 'X' // 极稀有 Falcon 清屏道具 (不是可装备武器)
+export const FALCON_MECH_DAMAGE = 1 // Falcon 对载具/机械/Boss 仅造成 1 点低伤害
+
+// 原版 1UP 得分阶梯 (共 7 级, 非每 20000 分固定奖命), 无命数封顶
+export const EXTRA_LIFE_THRESHOLDS = [20000, 40000, 80000, 120000, 150000, 170000, 200000]
+// 续关次数 (街机版明确最多 3 次; FC 具体次数待核实, 此处取 3 次实现)
+export const CONTINUES_MAX = 3
+
+// 原版 Boss HP 公式参数 (FINISHED=周目数, GUN=当前武器编号)
+export function bossHpStage8Main(finished, gun) { return 55 + 16 * finished + 16 * gun }
+export function bossHpStage8Mouth(finished, gun) { return 4 + 2 * finished + gun }
+export function bossHpStage8Pods(finished, gun) { return 24 + 2 * finished + 2 * gun }
+export function bossHpStage6(gun) { return 64 + 8 * gun }

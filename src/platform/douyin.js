@@ -108,14 +108,44 @@ export function offInput(disposer) {
   if (disposer) disposer()
 }
 
-// --- 生命周期 (未适配: 空实现) --------------------------------------------
+// --- 生命周期 (阶段 3B: 与 wechat.js 同构) -------------------------------
+//
+// ⚠️ 未真机验证: tt.onShow / tt.onHide 的实际名称与行为需按抖音文档确认。
+// 注册失败或 API 缺失时静默降级 (返回空 disposer), 不影响主流程。
+
+let showCallbacks = []
+let hideCallbacks = []
 
 export function onShow(cb) {
-  return () => {}
+  showCallbacks.push(cb)
+  const tt = getTt()
+  if (tt && typeof tt.onShow === 'function') {
+    try {
+      tt.onShow(() => {
+        for (const fn of showCallbacks) fn()
+      })
+    } catch (e) { /* 静默降级 */ }
+  }
+  return () => {
+    const i = showCallbacks.indexOf(cb)
+    if (i >= 0) showCallbacks.splice(i, 1)
+  }
 }
 
 export function onHide(cb) {
-  return () => {}
+  hideCallbacks.push(cb)
+  const tt = getTt()
+  if (tt && typeof tt.onHide === 'function') {
+    try {
+      tt.onHide(() => {
+        for (const fn of hideCallbacks) fn()
+      })
+    } catch (e) { /* 静默降级 */ }
+  }
+  return () => {
+    const i = hideCallbacks.indexOf(cb)
+    if (i >= 0) hideCallbacks.splice(i, 1)
+  }
 }
 
 export function getScreenInfo() {
@@ -134,16 +164,149 @@ export function getStorage(key) {
 
 export function setStorage(key, value) {}
 
-// --- 音频 (阶段 3A 占位, 真实实现见 3B/3C) --------------------------------
+// --- 音频 (阶段 3B: 资源播放, 与 wechat.js 同构) --------------------------
+//
+// ⚠️ 未真机验证: 抖音小游戏的音频 API 名称与微信并不完全一致, 这里按
+//    tt.createInnerAudioContext (与微信同名) 实现, 并做了多名称兜底探测:
+//      - 创建: tt.createInnerAudioContext
+//      - 生命周期: tt.onShow / tt.onHide
+//    若真机 API 名称不同, 需按抖音文档调整 (本文件是唯一允许出现 tt.* 的地方)。
+//
+// 音效/BGM 资源由 scripts/render-audio.mjs 离线预渲染, 放在 minigame/assets/audio/。
+// 与 wechat.js 相同: 音效走实例池轮转复用, BGM 独立上下文 loop 播放,
+// 不依赖 setTimeout 音序链, 设备不支持时静默降级不抛错。
+
+const AUDIO_SFX_POOL_SIZE = 8
+const AUDIO_SFX_FILES = [
+  'shoot.wav', 'machineGun.wav', 'spread.wav', 'laser.wav', 'fireball.wav',
+  'flash.wav', 'jump.wav', 'splash.wav', 'hit.wav', 'explosion.wav',
+  'powerUp.wav', 'swapWeapon.wav', 'playerDie.wav', 'enemyDie.wav'
+]
+const AUDIO_MUSIC_FILE = 'bgm_loop.wav'
+const AUDIO_BASE_PATH = 'assets/audio/'
+
+export function getAudioResourceManifest() {
+  return {
+    sfx: AUDIO_SFX_FILES.slice(),
+    music: AUDIO_MUSIC_FILE,
+    basePath: AUDIO_BASE_PATH,
+    poolSize: AUDIO_SFX_POOL_SIZE
+  }
+}
 
 export function createAudio() {
+  const tt = getTt()
+  let inited = false
+  let supported = false
+  const pool = []
+  let cursor = 0
+  let musicCtx = null
+  let musicShouldPlay = false
+  let soundEnabled = true
+  let musicEnabled = true
+  let gestureSeen = false
+
+  function ensurePool() {
+    if (!tt || typeof tt.createInnerAudioContext !== 'function') return
+    for (let i = 0; i < AUDIO_SFX_POOL_SIZE; i++) {
+      try {
+        const c = tt.createInnerAudioContext()
+        if (!c) break
+        c.volume = 1
+        pool.push(c)
+      } catch (e) {
+        break
+      }
+    }
+    supported = pool.length > 0
+  }
+
+  function bindGesture() {
+    if (!tt || typeof tt.onTouchStart !== 'function') return
+    try {
+      tt.onTouchStart(() => {
+        gestureSeen = true
+        resume()
+      })
+    } catch (e) { /* 忽略 */ }
+  }
+
+  function playSfx(name) {
+    if (!supported || !soundEnabled) return
+    const ctx = pool[cursor % pool.length]
+    cursor++
+    try {
+      ctx.stop()
+      ctx.src = `${AUDIO_BASE_PATH}${name}.wav`
+      ctx.play()
+    } catch (e) { /* 静默 */ }
+  }
+
+  function ensureMusic() {
+    if (!supported) return null
+    if (musicCtx) return musicCtx
+    try {
+      musicCtx = tt.createInnerAudioContext()
+      musicCtx.loop = true
+      musicCtx.volume = 1
+    } catch (e) {
+      musicCtx = null
+    }
+    return musicCtx
+  }
+
+  function playMusic() {
+    if (!musicEnabled) return
+    const ctx = ensureMusic()
+    if (!ctx) return
+    musicShouldPlay = true
+    try {
+      ctx.stop()
+      ctx.src = `${AUDIO_BASE_PATH}${AUDIO_MUSIC_FILE}`
+      ctx.play()
+    } catch (e) { /* 静默 */ }
+  }
+
+  function stopMusic() {
+    musicShouldPlay = false
+    if (!musicCtx) return
+    try { musicCtx.stop() } catch (e) { /* 静默 */ }
+  }
+
+  function pauseMusic() {
+    if (!musicCtx || !musicShouldPlay) return
+    try { musicCtx.pause() } catch (e) { /* 静默 */ }
+  }
+
+  function resumeMusic() {
+    if (!musicCtx || !musicShouldPlay) return
+    try { musicCtx.play() } catch (e) { /* 静默 */ }
+  }
+
   return {
-    init() {},
+    init() {
+      if (inited) return
+      inited = true
+      ensurePool()
+      bindGesture()
+    },
     get ctx() { return null },
     get master() { return null },
-    resume() {},
+    resume() {
+      if (gestureSeen && musicShouldPlay) resumeMusic()
+    },
     setTimer(fn, ms) { return setTimeout(fn, ms) },
-    clearTimer(id) { clearTimeout(id) }
+    clearTimer(id) { clearTimeout(id) },
+    playSfx,
+    playMusic,
+    stopMusic,
+    pauseMusic,
+    resumeMusic,
+    setSoundEnabled(on) { soundEnabled = !!on },
+    setMusicEnabled(on) { musicEnabled = !!on },
+    get poolSize() { return pool.length },
+    get supported() { return supported },
+    get musicPlaying() { return musicShouldPlay }
   }
 }
 
@@ -162,6 +325,14 @@ export function startMusic() {
 
 export function stopMusic() {
   if (audioBackend) audioBackend.stopMusic()
+}
+
+export function pauseMusic() {
+  if (audioBackend && typeof audioBackend.pauseMusic === 'function') audioBackend.pauseMusic()
+}
+
+export function resumeMusic() {
+  if (audioBackend && typeof audioBackend.resumeMusic === 'function') audioBackend.resumeMusic()
 }
 
 export function toggleSound() {

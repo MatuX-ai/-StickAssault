@@ -3,11 +3,13 @@ import platform from '../../platform/index.js'
 
 export class Input {
   constructor() {
-    // 按键状态: left, right, up, down, jump, shoot, start, swap
+    // 按键状态: left, right, up, down, jump, shoot, start, continue
     this.state = {
       left: false, right: false, up: false, down: false,
-      jump: false, shoot: false, start: false, swap: false,
-      jumpPressed: false, shootPressed: false, startPressed: false, swapPressed: false
+      jump: false, shoot: false, start: false,
+      retry: false, menu: false,
+      jumpPressed: false, shootPressed: false, startPressed: false,
+      retryPressed: false, menuPressed: false
     }
     this._prev = {}
     this._touchMap = {} // touchId -> action
@@ -36,10 +38,10 @@ export class Input {
   // 生命周期暂停时释放所有按键 (避免 onShow 后按键仍处于按下状态)
   releaseAll() {
     const s = this.state
-    for (const key of ['left', 'right', 'up', 'down', 'jump', 'shoot', 'start', 'swap']) {
+    for (const key of ['left', 'right', 'up', 'down', 'jump', 'shoot', 'start', 'retry', 'menu']) {
       s[key] = false
     }
-    for (const key of ['jumpPressed', 'shootPressed', 'startPressed', 'swapPressed']) {
+    for (const key of ['jumpPressed', 'shootPressed', 'startPressed', 'retryPressed', 'menuPressed']) {
       s[key] = false
     }
     this._prev = {}
@@ -56,7 +58,8 @@ export class Input {
       case 'arrowdown': case 's': s.down = val; break
       case ' ': case 'z': case 'k': s.jump = val; break
       case 'x': case 'j': s.shoot = val; break
-      case 'c': case 'l': s.swap = val; break
+      case 'r': s.retry = val; break
+      case 'm': s.menu = val; break
       case 'enter': s.start = val; break
       default: break
     }
@@ -75,10 +78,12 @@ export class Input {
     s.jumpPressed = s.jump && !p.jump
     s.shootPressed = s.shoot && !p.shoot
     s.startPressed = s.start && !p.start
-    s.swapPressed = s.swap && !p.swap
+    s.retryPressed = s.retry && !p.retry
+    s.menuPressed = s.menu && !p.menu
     p.jump = s.jump
     p.shoot = s.shoot
     p.start = s.start
-    p.swap = s.swap
+    p.retry = s.retry
+    p.menu = s.menu
   }
 }

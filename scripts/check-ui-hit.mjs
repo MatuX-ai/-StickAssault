@@ -83,19 +83,44 @@ async function main() {
   // 暂停
   game.setState('paused')
   check('暂停状态为 paused', game.state === 'paused')
-  // 暂停按钮中心 (RECT.resume = x176 y136 w160 h30 -> 中心 256,151)
-  clickLogical(256, 151)
+  // 暂停"继续"按钮中心 (RECT.resume = x176 y128 w160 h30 -> 中心 256,143)
+  clickLogical(256, 143)
   check('点击"继续"按钮后回到 playing', game.state === 'playing', game.state)
 
-  // 结算
-  game.setState('gameover')
-  // 结算按钮中心 (RECT.restart = x176 y162 w160 h30 -> 中心 256,177)
+  // 暂停面板"返回菜单" (RECT.menuPause = x176 y162 w160 h30 -> 中心 256,177)
+  game.setState('paused')
   clickLogical(256, 177)
-  check('点击"重新开始"按钮后回到 playing', game.state === 'playing', game.state)
+  check('暂停面板点击"返回菜单"后回到 menu', game.state === 'menu', game.state)
 
+  // 失败面板: 三按钮 (重试本关 / 返回菜单 / 重新开始)
+  game.startGame()
+  game.setState('gameover')
+  // RECT.retryStage = x176 y118 -> 中心 256,133
+  clickLogical(256, 133)
+  check('失败面板点击"重试本关"后回到 playing', game.state === 'playing', game.state)
+  game.setState('gameover')
+  // RECT.menu = x176 y152 -> 中心 256,167
+  clickLogical(256, 167)
+  check('失败面板点击"返回菜单"后回到 menu', game.state === 'menu', game.state)
+  game.startGame()
+  game.setState('gameover')
+  // RECT.restart = x176 y186 -> 中心 256,201
+  clickLogical(256, 201)
+  check('失败面板点击"重新开始"后回到 playing', game.state === 'playing', game.state)
+
+  // 通关面板: 只显示 返回菜单 / 重新开始 (无重试本关)
   game.setState('victory')
-  clickLogical(256, 177)
-  check('点击"再玩一次"按钮后回到 playing', game.state === 'playing', game.state)
+  // 重试本关按钮位置在通关态应**不命中**
+  clickLogical(256, 133)
+  check('通关面板点击"重试本关"位置无效 (仍为 victory)', game.state === 'victory', game.state)
+  // RECT.menu = x176 y152 -> 中心 256,167
+  clickLogical(256, 167)
+  check('通关面板点击"返回菜单"后回到 menu', game.state === 'menu', game.state)
+  game.startGame()
+  game.setState('victory')
+  // RECT.restart = x176 y186 -> 中心 256,201
+  clickLogical(256, 201)
+  check('通关面板点击"再玩一次"后回到 playing', game.state === 'playing', game.state)
 
   // ---------- B. 按钮区边界外不应命中 ----------
   console.log('\n=== B. 按钮区边界: 区外点击不应触发 ===')
@@ -111,7 +136,7 @@ async function main() {
       clientX: s.x, clientY: s.y, button: 0, pointerId: 1, pointerType: 'mouse', preventDefault() {}
     })
   }
-  // 按钮下方 10px 处
+  // 按钮下方 10px 处 (菜单态: start 按钮中心 256,170 + 下方)
   clickLogical2(256, 190)
   check('菜单按钮下方点击不触发开始', game2.state === 'menu', game2.state)
 

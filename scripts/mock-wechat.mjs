@@ -40,6 +40,7 @@ function createMockWx(options = {}) {
   const calls = []
   const listeners = new Map()
   const storage = new Map()
+  const audioContexts = []
 
   const on = (name) => (fn) => {
     calls.push(name)
@@ -129,8 +130,27 @@ function createMockWx(options = {}) {
     createImage() {
       calls.push('createImage')
       return { src: '' }
+    },
+    createInnerAudioContext() {
+      calls.push('createInnerAudioContext')
+      const ctx = {
+        src: '', loop: false, volume: 1,
+        _playing: false, _paused: false,
+        // 记录 src 变更历史 (实例池会复用上下文, src 会被覆盖)
+        srcHistory: [],
+        _src: '',
+        get src() { return this._src },
+        set src(v) { this._src = v; this.srcHistory.push(v) },
+        play() { calls.push('audio.play'); ctx._playing = true; ctx._paused = false },
+        stop() { calls.push('audio.stop'); ctx._playing = false; ctx._paused = false },
+        pause() { calls.push('audio.pause'); ctx._playing = false; ctx._paused = true },
+        seek() {}, destroy() {}
+      }
+      audioContexts.push(ctx)
+      return ctx
     }
   }
+  wx.__audioContexts = audioContexts
   return wx
 }
 
@@ -281,34 +301,182 @@ async function main() {
     check('onResize 回调被触发', resized === 1, String(resized))
   }
 
-  console.log('\n=== 5. 音频占位: 调用不抛错 ===')
+  console.log('\n=== 5. 音频 (阶段 3B): 资源播放 / 实例池 / 生命周期 ===')
   {
     const wx = createMockWx({})
     globalThis.wx = wx
     const platform = await import('../src/platform/wechat.js')
-    platform.createCanvas(512, 288)
 
+    // 资源清单
+    const manifest = platform.getAudioResourceManifest()
+    check('资源清单含 14 个音效', manifest.sfx.length === 14, String(manifest.sfx.length))
+    check('资源清单含 BGM', manifest.music === 'bgm_loop.wav', manifest.music)
+    check('资源路径为 assets/audio/', manifest.basePath === 'assets/audio/', manifest.basePath)
+
+    const backend = platform.createAudio()
+    backend.init()
+    check('createInnerAudioContext 被调用', wx.__calls.includes('createInnerAudioContext'))
+    check('实例池大小 = 8', backend.poolSize === 8, String(backend.poolSize))
+    check('设备支持音频', backend.supported === true)
+
+    // 播放音效: 走实例池轮转, 不新增上下文
+    const ctxCountBefore = wx.__audioContexts.length
+    for (const n of ['shoot', 'machineGun', 'spread', 'laser', 'fireball']) {
+      backend.playSfx(n)
+    }
+    check('播放音效未创建新上下文 (实例池复用)',
+      wx.__audioContexts.length === ctxCountBefore,
+      `${ctxCountBefore} -> ${wx.__audioContexts.length}`)
+    check('音效触发了 play', wx.__calls.includes('audio.play'))
+    const sfxSrcs = wx.__audioContexts.filter(c => c.src.startsWith('assets/audio/')).map(c => c.src)
+    check('音效 src 指向预渲染资源', sfxSrcs.length > 0 && sfxSrcs.every(s => s.endsWith('.wav')),
+      JSON.stringify(sfxSrcs.slice(0, 3)))
+
+    // 高频调用不增长上下文
+    const before = wx.__audioContexts.length
+    for (let i = 0; i < 200; i++) backend.playSfx('shoot')
+    check('连续 200 次播放后上下文数量不变',
+      wx.__audioContexts.length === before, `${before} -> ${wx.__audioContexts.length}`)
+
+    // BGM
+    backend.playMusic()
+    const musicCtx = wx.__audioContexts.find(c => c.loop === true)
+    check('BGM 使用 loop=true 的独立上下文', !!musicCtx)
+    check('BGM src 指向 bgm_loop.wav', musicCtx && musicCtx.src === 'assets/audio/bgm_loop.wav', musicCtx && musicCtx.src)
+    check('BGM 处于播放态', backend.musicPlaying === true)
+
+    backend.pauseMusic()
+    check('pauseMusic 后 BGM 处于暂停态', musicCtx && musicCtx._paused === true && musicCtx._playing === false)
+    check('pauseMusic 不清除"应播"状态', backend.musicPlaying === true)
+
+    backend.resumeMusic()
+    check('resumeMusic 后 BGM 恢复播放', musicCtx && musicCtx._playing === true)
+
+    backend.stopMusic()
+    check('stopMusic 后 BGM 停止', musicCtx && musicCtx._playing === false && musicCtx._paused === false)
+    check('stopMusic 清除"应播"状态', backend.musicPlaying === false)
+
+    // 开关
+    backend.setSoundEnabled(false)
+    const playsBefore = wx.__calls.filter(c => c === 'audio.play').length
+    backend.playSfx('shoot')
+    check('音效关闭时不播放', wx.__calls.filter(c => c === 'audio.play').length === playsBefore)
+    backend.setSoundEnabled(true)
+
+    // 全部接口不抛错
     let threw = null
     try {
-      const backend = platform.createAudio()
-      backend.init()
-      backend.resume()
-      check('createAudio 返回的 ctx 为 null (静默)', backend.ctx === null && backend.master === null)
       platform.registerAudioBackend({
-        shoot() {}, startMusic() {}, stopMusic() {},
+        shoot() {}, startMusic() {}, stopMusic() {}, pauseMusic() {}, resumeMusic() {},
         toggleSound() { return true }, toggleMusic() { return true }
       })
       platform.playSound('shoot')
       platform.startMusic()
       platform.stopMusic()
-      const s = platform.toggleSound()
-      const m = platform.toggleMusic()
-      check('toggleSound 返回 true', s === true, String(s))
-      check('toggleMusic 返回 true', m === true, String(m))
+      platform.pauseMusic()
+      platform.resumeMusic()
+      platform.toggleSound()
+      platform.toggleMusic()
     } catch (e) {
       threw = e
     }
-    check('音频占位调用全程未抛错', threw === null, threw ? threw.message : '')
+    check('音频接口调用全程未抛错', threw === null, threw ? threw.message : '')
+  }
+
+  console.log('\n=== 5b. 音频降级: 无 createInnerAudioContext 时静默 ===')
+  {
+    const wx = createMockWx({})
+    globalThis.wx = wx
+    delete wx.createInnerAudioContext
+    const platform = await import('../src/platform/wechat.js')
+    let threw = null
+    let backend = null
+    try {
+      backend = platform.createAudio()
+      backend.init()
+      backend.playSfx('shoot')
+      backend.playMusic()
+      backend.pauseMusic()
+      backend.resumeMusic()
+      backend.stopMusic()
+    } catch (e) {
+      threw = e
+    }
+    check('不支持音频时不抛错', threw === null, threw ? threw.message : '')
+    check('不支持时 supported=false', backend && backend.supported === false)
+    check('不支持时实例池为空', backend && backend.poolSize === 0, String(backend && backend.poolSize))
+  }
+
+  console.log('\n=== 5c. AudioSystem 资源模式 (ctx=null 时走资源播放) ===')
+  {
+    const wx = createMockWx({})
+    globalThis.wx = wx
+    const platformRegistry = (await import('../src/platform/index.js')).default
+    const wechat = await import('../src/platform/wechat.js')
+    platformRegistry.registerPlatform('wechat', wechat)
+    platformRegistry.selectPlatform('wechat')
+
+    const { AudioSystem } = await import('../src/game/engine/Audio.js')
+    const audio = new AudioSystem()
+    audio.init()
+    check('小游戏端 ctx 为 null (无 Web Audio)', audio.ctx === null)
+    check('小游戏端 master 为 null', audio.master === null)
+
+    // 所有音效调用不抛错, 且确实触发了资源播放
+    const names = ['shoot', 'machineGun', 'spread', 'laser', 'fireball', 'flash',
+      'jump', 'splash', 'hit', 'explosion', 'powerUp', 'swapWeapon', 'playerDie', 'enemyDie']
+    let threw = null
+    try {
+      for (const n of names) audio[n]()
+    } catch (e) {
+      threw = e
+    }
+    check('14 个音效调用均不抛错', threw === null, threw ? threw.message : '')
+    const played = wx.__audioContexts.filter(c => c.srcHistory.some(s => s.startsWith('assets/audio/')))
+    check('音效确实走了资源播放', played.length > 0, String(played.length))
+    const usedFiles = new Set()
+    for (const c of wx.__audioContexts) {
+      for (const s of c.srcHistory) if (s.startsWith('assets/audio/')) usedFiles.add(s)
+    }
+    check('覆盖全部 14 个音效资源', names.every(n => usedFiles.has(`assets/audio/${n}.wav`)),
+      JSON.stringify([...usedFiles].filter(s => !names.some(n => s === `assets/audio/${n}.wav`))))
+
+    // BGM: 走资源, 不使用 setTimeout 音序链
+    const timersBefore = wx.__calls.filter(c => c === 'audio.play').length
+    audio.startMusic()
+    const musicCtx = wx.__audioContexts.find(c => c.loop === true)
+    check('BGM 走循环资源上下文', !!musicCtx && musicCtx.src === 'assets/audio/bgm_loop.wav')
+    check('BGM 不创建额外定时器音序', audio.musicTimer === null, String(audio.musicTimer))
+
+    // 生命周期: 暂停 -> 恢复
+    audio.pauseMusic()
+    check('pauseMusic 后 BGM 暂停', musicCtx._paused === true)
+    audio.resumeMusic()
+    check('resumeMusic 后 BGM 恢复', musicCtx._playing === true)
+
+    // 开关
+    check('toggleSound 切换音效开关', audio.toggleSound() === false)
+    check('toggleMusic 切换音乐开关', audio.toggleMusic() === false)
+    check('音效关闭时 toggleSound 返回 true', audio.toggleSound() === true)
+    check('音乐关闭时 toggleMusic 返回 true', audio.toggleMusic() === true)
+
+    // 无音频设备时也不抛错
+    const wx2 = createMockWx({})
+    globalThis.wx = wx2
+    delete wx2.createInnerAudioContext
+    let threw2 = null
+    try {
+      const a2 = new AudioSystem()
+      a2.init()
+      for (const n of names) a2[n]()
+      a2.startMusic()
+      a2.stopMusic()
+      a2.toggleSound()
+      a2.toggleMusic()
+    } catch (e) {
+      threw2 = e
+    }
+    check('无音频设备时全部调用不抛错', threw2 === null, threw2 ? threw2.message : '')
   }
 
   console.log('\n=== 6. 帧循环 / 计时器 ===')

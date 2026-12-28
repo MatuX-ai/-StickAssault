@@ -17,16 +17,20 @@ export class Bullet {
     this.w = type === 'laser' ? 12 : type === 'fireball' ? 6 : type === 'flash' ? 8 : 5
     this.h = type === 'laser' ? 3 : type === 'fireball' ? 6 : type === 'flash' ? 8 : 3
     this.damage = 1
-    // 激光光束: 轴向/长度/方向 (由Player计算, Game按轴截断并绘制)
+    this.weaponKey = extra.weaponKey || null // 用于按武器统计同屏弹数上限
+    // 激光/喷火: 同一发对同一敌人只结算一次 (跨帧有效, 存活期内不重复扣血)
+    this.hitOnce = new Set()
+    // 激光光束: 任意方向的单位向量 + 长度 (由Player计算, Game按方向截断并绘制)
     if (type === 'laser') {
-      this.axis = extra.axis // 'h' 水平 | 'v' 垂直
+      this.dirX = extra.dirX
+      this.dirY = extra.dirY
       this.length = extra.length
-      this.dirSign = extra.dirSign // 1 正向 | -1 反向
     }
-    // 喷火: 半圆火焰 (Game按扇形判定, Sprites绘制)
+    // 喷火: 扇形火焰 (angle=中心朝向, halfAngle=半张角; Game判定与Sprites绘制共用)
     if (type === 'fireball') {
       this.radius = extra.radius
       this.angle = extra.angle
+      this.halfAngle = extra.halfAngle
     }
     // 闪光弹: 短寿命, 到达后引爆清屏 (不撞墙消失, 由Game处理引爆)
     this.maxLife = type === 'flash' ? 45 : 0

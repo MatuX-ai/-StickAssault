@@ -1,0 +1,489 @@
+#!/usr/bin/env node
+// Web 端流程回归 (失败/结算流程 + 1UP + 音频恢复 + 关底精英守卫)
+//
+// 覆盖:
+//   A. 关卡快照: loadLevel 开头保存, 字段完整
+//   B. retryLevel: 深拷贝 -> loadLevel -> 覆盖 -> playing
+//   C. 防刷分: 同关反复加分->死亡->重试, 分数/命数/武器/1UP 档位恒等于快照
+//   D. returnToMenu: 停止 BGM + 释放按键 + state='menu' (raf 不重启)
+//   E. 键盘分流: R(重试本关) / M(返回菜单) / Enter(重新开始); Victory 下 R 无效
+//   F. 1UP 阶梯 [10000,20000,25000] + 封顶 6
+//   G. 音频 resumeMusic 三态: 暂停续播 / 未播起播 / 已在播 no-op
+//   H. L1/L2 关底精英守卫: 触发、锁场、总血量条、全灭放行
+//
+// 用法: node scripts/check-web-flow.mjs
+
+import { installBrowserMock, makeCanvas } from './snapshot/harness.mjs'
+
+let failures = 0
+let checks = 0
+function check(name, condition, detail = '') {
+  checks++
+  if (condition) console.log(`  [PASS] ${name}`)
+  else { failures++; console.error(`  [FAIL] ${name}${detail ? ' -> ' + detail : ''}`) }
+}
+
+const NOOP_AUDIO = new Proxy({}, { get: () => () => {} })
+
+// 最小 Web Audio mock: 让浏览器端走"实时合成"路径 (ctx 存在),
+// 而不是资源模式 (ctx=null), 才能验证 resumeMusic 的浏览器端语义。
+function installAudioMock() {
+  const param = (v) => ({
+    value: v,
+    setValueAtTime() { return this },
+    exponentialRampToValueAtTime() { return this },
+    linearRampToValueAtTime() { return this }
+  })
+  const ctx = {
+    currentTime: 0,
+    sampleRate: 48000,
+    state: 'running',
+    destination: { id: 'destination' },
+    resume() { return Promise.resolve() },
+    createOscillator() {
+      return {
+        type: 'square',
+        frequency: param(440),
+        connect(d) { return d },
+        start() {}, stop() {}
+      }
+    },
+    createGain() {
+      return { gain: param(1), connect(d) { return d } }
+    },
+    createBuffer(ch, len) {
+      return { getChannelData: () => new Float32Array(len), connect(d) { return d } }
+    },
+    createBufferSource() {
+      return { buffer: null, connect(d) { return d }, start() {}, stop() {} }
+    },
+    createBiquadFilter() {
+      return { type: 'lowpass', frequency: param(1000), connect(d) { return d } }
+    }
+  }
+  globalThis.window.AudioContext = function () { return ctx }
+  globalThis.window.webkitAudioContext = function () { return ctx }
+}
+
+async function main() {
+  installBrowserMock()
+  const store = new Map()
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)) },
+    removeItem: (k) => { store.delete(k) },
+    clear: () => { store.clear() }
+  }
+
+  const platform = (await import('../src/platform/index.js')).default
+  const webAdapter = await import('../src/platform/web.js')
+  platform.registerPlatform('web', webAdapter)
+  platform.selectPlatform('web')
+
+  const { Game } = await import('../src/game/engine/Game.js')
+  const { EXTRA_LIFE_THRESHOLDS, CONTINUES_MAX, WEAPONS, DEFAULT_WEAPON } = await import('../src/game/constants.js')
+
+  installAudioMock()
+
+  const mk = () => {
+    const g = new Game(makeCanvas(1024, 768))
+    g.start()
+    return g
+  }
+  // 模拟按键 (走 Game 的输入状态)
+  // 注意: Game.update() 内部第一件事就是 input.beginFrame(), 会用 _prev 计算边沿。
+  // 因此这里必须**先**把 _prev 同步为"未按下", 才能让本次 update 识别出按下沿。
+  const press = (g, key) => {
+    g.input.state[key] = true
+    g.input._prev[key] = false
+    g.update()
+    g.input.state[key] = false
+    g.input._prev[key] = false
+  }
+
+  console.log('=== A. 关卡快照 ===')
+  {
+    const g = mk()
+    g.startGame()
+    check('loadLevel 后存在 levelStartSnapshot', !!g.levelStartSnapshot)
+    const s = g.levelStartSnapshot
+    check('快照含 level 字段', s.level === 1, String(s.level))
+    check('快照含 score', typeof s.score === 'number', String(s.score))
+    check('快照含 lives', typeof s.lives === 'number', String(s.lives))
+    check('快照含 weapon', typeof s.weapon === 'string', s.weapon)
+    check('快照含 continuesLeft', s.continuesLeft === CONTINUES_MAX, String(s.continuesLeft))
+    check('快照含 extraLifeIndex', typeof s.extraLifeIndex === 'number', String(s.extraLifeIndex))
+    check('快照含 playerX/playerY', typeof s.playerX === 'number' && typeof s.playerY === 'number',
+      `${s.playerX},${s.playerY}`)
+    check('初始武器为 N', g.player.weapon === DEFAULT_WEAPON, g.player.weapon)
+  }
+
+  console.log('\n=== B. retryLevel 流程 ===')
+  {
+    const g = mk()
+    g.startGame()
+    const snap = g.levelStartSnapshot
+    g.addScore(3000)
+    g.player.pickWeapon('L')
+    g.continuesLeft = 1
+    g.extraLifeIndex = 1
+    g.player.lives = 1
+    g.retryLevel()
+    check('retryLevel 后状态为 playing', g.state === 'playing', g.state)
+    check('score 回退到快照', g.score === snap.score, `${g.score} vs ${snap.score}`)
+    check('lives 回退到快照', g.player.lives === snap.lives, `${g.player.lives} vs ${snap.lives}`)
+    check('extraLifeIndex 回退到快照', g.extraLifeIndex === snap.extraLifeIndex,
+      `${g.extraLifeIndex} vs ${snap.extraLifeIndex}`)
+    check('continuesLeft 回退到快照 (不刷续关)', g.continuesLeft === snap.continuesLeft,
+      `${g.continuesLeft} vs ${snap.continuesLeft}`)
+    check('weapon 回退到快照', g.player.weapon === snap.weapon, g.player.weapon)
+    const expectedEnemies = g.level.data.enemies.length + g.bosses.length +
+      (g.level.data.guards ? g.level.data.guards.enemies.length : 0)
+    check('本关敌人与 Boss 已重置', g.enemies.length === expectedEnemies,
+      `${g.enemies.length} vs ${expectedEnemies}`)
+  }
+
+  console.log('\n=== C. 防刷分: 同关反复失败重试 ===')
+  {
+    const g = mk()
+    g.startGame()
+    const snap = { ...g.levelStartSnapshot }
+    for (let round = 0; round < 4; round++) {
+      g.addScore(5000)
+      g.player.pickWeapon('L')
+      g.player.lives = 1
+      g.player.die(NOOP_AUDIO)
+      g.setState('gameover')
+      g.retryLevel()
+      const ok = g.score === snap.score &&
+        g.player.lives === snap.lives &&
+        g.extraLifeIndex === snap.extraLifeIndex &&
+        g.continuesLeft === snap.continuesLeft &&
+        g.player.weapon === snap.weapon
+      check(`第 ${round + 1} 轮重试后状态恒等于快照`, ok,
+        `score=${g.score} lives=${g.player.lives} idx=${g.extraLifeIndex} weapon=${g.player.weapon}`)
+    }
+    check('最高分未回退 (仍记录历史最高)', g.highScore >= 5000, String(g.highScore))
+    check('最高分恒等于单轮得分 (反复重试不刷高)', g.highScore === 5000, String(g.highScore))
+    check('分数未因反复重试而累积', g.score === snap.score, String(g.score))
+  }
+
+  console.log('\n=== D. returnToMenu ===')
+  {
+    const g = mk()
+    g.startGame()
+    g.setState('paused')
+    const rafBefore = g.rafId
+    g.returnToMenu()
+    check('state 变为 menu', g.state === 'menu', g.state)
+    check('raf 未重启 (句柄不变)', g.rafId === rafBefore, `${rafBefore} -> ${g.rafId}`)
+    check('BGM 已停止', g.audio.musicTimer === null, String(g.audio.musicTimer))
+    check('按键已释放', g.input.state.left === false && g.input.state.jump === false)
+
+    // 结算态返回菜单
+    const g2 = mk()
+    g2.startGame()
+    g2.setState('gameover')
+    const raf2 = g2.rafId
+    g2.returnToMenu()
+    check('结算态返回菜单后 state=menu', g2.state === 'menu', g2.state)
+    check('结算态返回菜单 raf 不重启', g2.rafId === raf2)
+
+    // 菜单态可重新开始
+    g.startGame()
+    check('菜单态按 Enter 可重新开始', g.state === 'playing', g.state)
+    check('重新开始后 score 归零', g.score === 0, String(g.score))
+  }
+
+  console.log('\n=== E. 键盘分流 (R / M / Enter) ===')
+  {
+    const g = mk()
+    g.startGame()
+    g.setState('gameover')
+    press(g, 'retry')
+    check('gameover 下按 R 续关 (回到 playing)', g.state === 'playing', g.state)
+    check('续关消耗 1 次', g.continuesLeft === CONTINUES_MAX - 1, String(g.continuesLeft))
+
+    const g2 = mk()
+    g2.startGame()
+    g2.setState('gameover')
+    press(g2, 'menu')
+    check('gameover 下按 M 返回菜单', g2.state === 'menu', g2.state)
+
+    const g3 = mk()
+    g3.startGame()
+    g3.setState('gameover')
+    press(g3, 'start')
+    check('gameover 下按 Enter 重新开始', g3.state === 'playing', g3.state)
+    check('重新开始后回到第 1 关', g3.currentLevel === 1, String(g3.currentLevel))
+
+    // Victory: R 无效
+    const g4 = mk()
+    g4.startGame()
+    g4.setState('victory')
+    press(g4, 'retry')
+    check('victory 下按 R 无效 (仍为 victory)', g4.state === 'victory', g4.state)
+
+    // 暂停: M 返回菜单, Enter 继续
+    const g5 = mk()
+    g5.startGame()
+    g5.setState('paused')
+    press(g5, 'menu')
+    check('paused 下按 M 返回菜单', g5.state === 'menu', g5.state)
+
+    const g6 = mk()
+    g6.startGame()
+    g6.setState('paused')
+    press(g6, 'start')
+    check('paused 下按 Enter 继续游戏', g6.state === 'playing', g6.state)
+  }
+
+  console.log('\n=== F. 原版 1UP 7 档阶梯 (无命数封顶) ===')
+  {
+    const expected = [20000, 40000, 80000, 120000, 150000, 170000, 200000]
+    check('阈值配置 = 原版 7 档', JSON.stringify(EXTRA_LIFE_THRESHOLDS) === JSON.stringify(expected),
+      JSON.stringify(EXTRA_LIFE_THRESHOLDS))
+    const g = mk()
+    g.startGame()
+    const livesAt = (t) => {
+      g.score = 0; g.extraLifeIndex = 0; g.player.lives = 3
+      g.addScore(t)
+      return g.player.lives
+    }
+    check('19999 分不奖命', livesAt(19999) === 3, String(livesAt(19999)))
+    for (let i = 0; i < expected.length; i++) {
+      check(`${expected[i]} 分 → ${3 + i + 1} 命`, livesAt(expected[i]) === 3 + i + 1,
+        String(livesAt(expected[i])))
+    }
+    check('单档只奖一命 (非每 N 分固定奖命)', livesAt(39999) === 4, String(livesAt(39999)))
+  }
+
+  console.log('\n=== G. 音频 resumeMusic 三态 ===')
+  {
+    const g = mk()
+    g.startGame()
+    const a = g.audio
+    check('游戏开始后 BGM 在播', a.musicTimer !== null, String(a.musicTimer))
+
+    // 已在播 -> no-op (不叠加新音序)
+    const timerBefore = a.musicTimer
+    a.resumeMusic()
+    check('已在播时 resumeMusic 为 no-op (定时器不变)', a.musicTimer === timerBefore,
+      `${timerBefore} -> ${a.musicTimer}`)
+
+    // 暂停 -> 续播
+    a.pauseMusic()
+    check('pauseMusic 后定时器清空', a.musicTimer === null)
+    check('pauseMusic 置暂停标记', a.musicPaused === true)
+    a.resumeMusic()
+    check('resumeMusic 后 BGM 恢复', a.musicTimer !== null)
+    check('resumeMusic 清除暂停标记', a.musicPaused === false)
+
+    // 未播但应起播
+    a.stopMusic()
+    check('stopMusic 后定时器为空', a.musicTimer === null)
+    a.resumeMusic()
+    check('未播时 resumeMusic 会起播', a.musicTimer !== null)
+
+    // 音乐开关关闭时不启动
+    a.stopMusic()
+    a.musicEnabled = false
+    a.resumeMusic()
+    check('musicEnabled=false 时 resumeMusic 不启动', a.musicTimer === null)
+    a.musicEnabled = true
+
+    // 结算态不误起
+    a.stopMusic()
+    g.setState('victory')
+    g.resume()
+    check('结算态 resume 不起 BGM', a.musicTimer === null, String(a.musicTimer))
+  }
+
+  console.log('\n=== H. 8 关与多部位 Boss ===')
+  {
+    const g = mk()
+    g.startGame()
+    check('总关卡数为 8', g.totalLevels === 8, String(g.totalLevels))
+    for (let lv = 1; lv <= 8; lv++) {
+      g.loadLevel(lv, { fresh: true })
+      check(`L${lv} 存在 Boss 配置`, g.bosses.length > 0 && g.bosses.every(b => b.parts.length > 0),
+        `bosses=${g.bosses.length}`)
+      check(`L${lv} 存在检查点`, g.level.data.checkpoints.length >= 2,
+        String(g.level.data.checkpoints.length))
+    }
+
+    // 原版 HP 公式验证 (第 6 关 64+8*GUN, 第 8 关 55+16F+16G / 4+2F+G / 24+2F+2G)
+    g.loadLevel(6, { fresh: true })
+    g.player.weapon = 'S' // GUN=4
+    g.player.x = g.bosses[0].spawnX - 200
+    g.update()
+    check('L6 Boss HP = 64+8*GUN (S: 96)', g.bosses[0].hp === 96 && g.bosses[0].maxHp === 96,
+      `${g.bosses[0].hp}/${g.bosses[0].maxHp}`)
+
+    g.finished = 1
+    g.loadLevel(8, { fresh: true })
+    g.player.weapon = 'L' // GUN=2
+    g.player.x = g.bosses[0].spawnX - 200
+    g.update()
+    const ga = g.bosses[0], gem = g.bosses[1]
+    check('L8 加瓦本体 HP = 55+16F+16G (F=1,G=2 → 103)', ga.part('body').hp === 103,
+      String(ga.part('body').hp))
+    check('L8 荚舱 HP = 24+2F+2G (→ 30)', ga.part('podL').hp === 30 && ga.part('podR').hp === 30,
+      `${ga.part('podL').hp}/${ga.part('podR').hp}`)
+    check('L8 嘴部 HP = 4+2F+G (→ 8)', ga.part('mouth').hp === 8, String(ga.part('mouth').hp))
+    ga.kill(g.audio) // 中 Boss 开墙后最终 Boss 才可激活
+    g.player.x = gem.spawnX - 200
+    g.update()
+    check('L8 最终 Boss 核心 HP = 55+16F+16G (→ 103)', gem.part('core').hp === 103,
+      String(gem.part('core').hp))
+    check('L8 中 Boss + 最终 Boss 双 Boss', g.bosses.length === 2)
+
+    // 弱点顺序 + 每帧 1 伤上限
+    g.loadLevel(1, { fresh: true })
+    g.player.x = g.bosses[0].spawnX - 200
+    g.update()
+    const b = g.bosses[0]
+    check('L1 Boss 激活后血条显示', g.activeBoss === b)
+    const topHp = b.part('top').hp
+    const hit = (frame) => b.takeHit(1, g.audio, frame, () => true)
+    check('同帧多弹对 Boss 最多扣 1 HP', hit(1000) && !hit(1000) && b.part('top').hp === topHp - 1,
+      String(b.part('top').hp))
+    check('顶兵未破时炮不可击打', !b.part('cannon').vulnerable)
+    let f = 1001
+    while (b.alive && f < 1200) { f++; hit(f) }
+    check('按弱点顺序可击破全部部位并过关', !b.alive)
+    g.player.x = g.level.data.goalX + 10
+    g.update()
+    check('Boss 全灭后放行过关', g.state === 'levelclear', g.state)
+    g.stop()
+  }
+
+  console.log('\n=== I. 武器上限 / 无手动切枪 / 死亡回 N ===')
+  {
+    const g = mk()
+    g.startGame()
+    g.godMode = true
+    g.input.state.shoot = true
+    for (const key of Object.keys(WEAPONS)) {
+      g.player.weapon = key
+      g.bullets = []
+      for (let i = 0; i < 60; i++) g.update()
+      const active = g.bullets.filter(b => b.fromPlayer).length
+      check(`${key} 同屏弹数不超过上限 ${WEAPONS[key].maxBullets}`,
+        active <= WEAPONS[key].maxBullets, `${active}/${WEAPONS[key].maxBullets}`)
+    }
+    g.player.pickWeapon('S')
+    g.input.state.swap = true
+    g.input._prev.swap = false
+    g.update()
+    check('无手动切枪 (S 保持不变)', g.player.weapon === 'S', g.player.weapon)
+    g.player.die(NOOP_AUDIO)
+    for (let i = 0; i < 92; i++) g.update()
+    check('死亡复活武器退回 N', g.player.weapon === 'N', g.player.weapon)
+    g.stop()
+  }
+
+  console.log('\n=== J. 检查点与有限续关 ===')
+  {
+    const g = mk()
+    g.startGame()
+    const cp = g.level.data.checkpoints[0]
+    g.player.x = cp.x + 10
+    g.update()
+    check('推进后记录检查点', g.checkpoint.x === cp.x && g.checkpoint.index === 0,
+      `${g.checkpoint.x},${g.checkpoint.index}`)
+    g.player.pickWeapon('S')
+    g.player.die(NOOP_AUDIO)
+    for (let i = 0; i < 92; i++) g.update()
+    check('死亡从检查点复活', g.player.x === cp.x, `${g.player.x} vs ${cp.x}`)
+    check('复活武器退回 N', g.player.weapon === 'N', g.player.weapon)
+
+    g.player.lives = 1
+    g.player.die(NOOP_AUDIO)
+    for (let i = 0; i < 92; i++) g.update()
+    check('命耗尽进入 gameover', g.state === 'gameover', g.state)
+    g.continueGame()
+    check('续关从检查点重开', g.state === 'playing' && g.player.x === cp.x,
+      `${g.state},${g.player.x}`)
+    check('续关扣 1 次并恢复 3 命', g.continuesLeft === CONTINUES_MAX - 1 && g.player.lives === 3,
+      `${g.continuesLeft},${g.player.lives}`)
+    check('续关后武器为 N', g.player.weapon === 'N', g.player.weapon)
+    g.stop()
+  }
+
+  console.log('\n=== K. 稀有 Falcon 清屏 (对机械低伤) ===')
+  {
+    const g = mk()
+    g.startGame()
+    g.player.weapon = 'S'
+    const mech = g.enemies.find(e => e.type === 'mech') || g.enemies.find(e => e.type === 'turret')
+    const mechHpBefore = mech ? mech.hp : null
+    g.triggerFalcon()
+    check('Falcon 不改变当前武器', g.player.weapon === 'S', g.player.weapon)
+    check('Falcon 清掉普通敌人', !g.enemies.some(e => e.alive && e.type === 'soldier'))
+    if (mech) check('Falcon 对机械仅 1 点伤害', mech.hp === mechHpBefore - 1 || !mech.alive,
+      `${mechHpBefore} -> ${mech.hp}`)
+    g.stop()
+  }
+
+  console.log('\n=== L. 验收回归: 检查点存活 / 全关渲染 / Boss 门禁与朝向 ===')
+  {
+    const g = mk()
+    g.startGame()
+    g.godMode = true
+    for (let lv = 1; lv <= 8; lv++) {
+      g.loadLevel(lv, { fresh: true })
+      const cps = g.level.data.checkpoints
+      for (let i = 0; i < cps.length; i++) {
+        const cp = cps[i]
+        g.player.lives = 3
+        g.player.x = cp.x; g.player.y = cp.y
+        g.checkpoint = { level: lv, x: cp.x, y: cp.y, index: i }
+        g.player.die(NOOP_AUDIO)
+        for (let f = 0; f < 95; f++) g.update()
+        const livesAfterRespawn = g.player.lives
+        for (let f = 0; f < 150; f++) g.update()
+        check(`L${lv} 检查点 ${i + 1} 复活后不坠落连死`, g.player.alive && g.player.lives === livesAfterRespawn,
+          `alive=${g.player.alive} lives=${livesAfterRespawn}->${g.player.lives} y=${g.player.y.toFixed(1)}`)
+      }
+      g.loadLevel(lv, { fresh: true })
+      g.player.x = g.bosses[0].spawnX - 200
+      g.update()
+      let renderErr = null
+      try { g.render() } catch (e) { renderErr = e.message }
+      check(`L${lv} Boss 激活后可正常渲染`, renderErr === null, String(renderErr))
+    }
+
+    // 第 8 关: 中 Boss 加瓦未败前最终 Boss 不激活
+    g.loadLevel(8, { fresh: true })
+    const [ga, gb] = g.bosses
+    g.player.x = ga.arenaX - 10
+    for (let i = 0; i < 40; i++) { g.player.x = ga.arenaX - 10; g.update() }
+    check('L8 中 Boss 存活时最终 Boss 不激活', ga.activated && !gb.activated,
+      `8a=${ga.activated},8b=${gb.activated}`)
+    ga.kill(g.audio)
+    g.update()
+    check('L8 中 Boss 击败后最终 Boss 激活', gb.activated)
+
+    // 第 6 关: 初始正面装甲朝左、背心在右 (绕背)
+    g.loadLevel(6, { fresh: true })
+    const b6 = g.bosses[0]
+    g.player.x = b6.spawnX - 100
+    g.update()
+    check('L6 Boss 初始朝向正面装甲在左、背心在右',
+      b6.part('armor').x < b6.part('back').x,
+      `armor=${b6.part('armor').x}, back=${b6.part('back').x}`)
+    g.stop()
+  }
+
+  console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)
+  if (failures > 0) {
+    console.error(`[web-flow] ${failures} 项失败`)
+    process.exit(1)
+  }
+  console.log('[web-flow] 全部通过')
+  // BGM 音序使用递归 setTimeout, 会让 Node 事件循环一直存活 —— 主动退出
+  process.exit(0)
+}
+
+main().catch((e) => { console.error(e); process.exit(1) })

@@ -1,0 +1,31 @@
+import { TILE } from '../constants.js'
+import { buildLevel, populateEnemies } from './buildLevel.js'
+
+// 第八关 - 中 Boss 天王鬼龙神加瓦 (开墙) + 关底 天王创魔心格美拉莫斯王
+// HP 公式: 本体 55+16*FINISHED+16*GUN, 嘴部 4+2*FINISHED+GUN, 荚舱 24+2*FINISHED+2*GUN
+const COLS = 208
+export const LEVEL8 = buildLevel({
+  cols: COLS,
+  theme: 'desert',
+  pits: [[30, 3], [78, 3], [124, 3], [166, 3]],
+  highGrounds: [[48, 54, 12], [96, 102, 12], [142, 148, 12]],
+  platforms: [[22, 26], [60, 64], [90, 94], [132, 136], [176, 192]],
+  enemies: populateEnemies(COLS, 'desert', 5),
+  powerUps: [
+    { x: 24 * TILE, y: 9 * TILE, letter: 'M' },
+    { x: 62 * TILE, y: 9 * TILE, letter: 'S' },
+    { x: 92 * TILE, y: 9 * TILE, letter: 'L' },
+    { x: 134 * TILE, y: 9 * TILE, letter: 'F' },
+    { x: 178 * TILE, y: 9 * TILE, letter: 'S' }
+  ],
+  checkpoints: [
+    { x: 64 * TILE, y: 11 * TILE },
+    { x: 130 * TILE, y: 11 * TILE },
+    { x: 174 * TILE, y: 11 * TILE }
+  ],
+  bosses: [
+    { stageId: '8a', offset: 320 },
+    { stageId: '8b', offset: 0 }
+  ],
+  goalX: 204 * TILE
+})

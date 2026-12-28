@@ -166,17 +166,30 @@ export const LEVEL3 = {
     { x: 168 * TILE, y: 12 * TILE, type: 'mine', opts: {} },
 
     // === 段8 (cols 175-199, BOSS区, 平台区) ===
-    { x: 185 * TILE, y: 10 * TILE, type: 'deepmech', opts: { dir: -1, range: 80, fireInterval: 140, fireDelay: 60, hp: 8, speed: 0.7 } }
+    // Boss 由 bosses 配置生成 (阴兽魔神像格鲁梅迪斯)
+  ],
+  // 屏幕内增援: 玩家推进到 triggerX 后, 在屏幕外刷出 (不改变关卡长度)
+  reinforcements: [
+    { triggerX: 60 * TILE, y: 12 * TILE, type: 'frogman', opts: { dir: -1, range: 40, fireInterval: 100, fireDelay: 0 } },
+    { triggerX: 145 * TILE, y: 12 * TILE, type: 'frogman', opts: { dir: -1, range: 36, fireInterval: 90, fireDelay: 10 } }
   ],
   // 道具 (放在海藻平台上方)
   powerUps: [
-    { x: 17 * TILE, y: 9 * TILE, letter: 'B' },
+    { x: 17 * TILE, y: 9 * TILE, letter: 'M' },
     { x: 58 * TILE, y: 9 * TILE, letter: 'S' },
     { x: 101 * TILE, y: 9 * TILE, letter: 'L' },
     { x: 151 * TILE, y: 9 * TILE, letter: 'F' },
-    { x: 161 * TILE, y: 9 * TILE, letter: 'S' }
+    { x: 161 * TILE, y: 9 * TILE, letter: 'S' },
+    { x: 68 * TILE, y: 9 * TILE, letter: 'M' },
+    { x: 119 * TILE, y: 9 * TILE, letter: 'L' }
   ],
   // 玩家出生点 (地面行13上方)
+  checkpoints: [
+    { x: 72 * TILE, y: 11 * TILE },
+    { x: 132 * TILE, y: 11 * TILE }
+  ],
+  // 关底 Boss: 阴兽魔神像格鲁梅迪斯 (先触手再嘴)
+  bosses: [{ stageId: 3, x: 177 * TILE, y: 6 * TILE }],
   playerStart: { x: 2 * TILE, y: 11 * TILE },
   // 终点
   goalX: 196 * TILE,

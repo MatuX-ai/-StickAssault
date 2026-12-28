@@ -189,7 +189,7 @@ async function main() {
     check(`所有瞄准方向子弹均从枪口发出 (最大偏差 ${maxGap.toFixed(1)}px)`, maxGap <= 4)
   }
 
-  console.log('\n=== C. 空翻: 子弹随身体旋转, 且从旋转后的枪口射出 ===')
+  console.log('\n=== C. 空翻: 身体旋转仅作视觉, 枪口与子弹方向由 aim 决定 ===')
   {
     const { getGunGeometry } = await import('../src/game/engine/Sprites.js')
     const rows = []
@@ -199,25 +199,27 @@ async function main() {
         const angle = (deg * Math.PI) / 180
         const x = 200, y = 160
         const flip = { active: true, angle }
-        // 1) 枪口几何自洽: 绘制的枪管末端 vs 计算的枪口
+        // 1) 枪口几何自洽: 绘制的枪管末端 vs 瞄准枪口 (不受空翻旋转影响)
         const { ctx, ops } = makeCtx()
         drawPlayer(ctx, x, y, PLAYER_W, PLAYER_H, dir, 'jump', 0, 0, 'S', 0, flip)
         const drawn = extractDrawnMuzzle(ops, COLORS.playerHair)
-        const g = getGunGeometry(x, y, PLAYER_W, PLAYER_H, dir, 'jump', 0, 0, flip)
+        const g = getGunGeometry(x, y, PLAYER_W, PLAYER_H, dir, 'jump', 0, 0, null)
         if (drawn) {
           const cx = x + PLAYER_W / 2
           const worldDrawn = dir < 0 ? { x: 2 * cx - drawn.x, y: drawn.y } : drawn
           const err = Math.max(Math.abs(worldDrawn.x - g.muzzleX), Math.abs(worldDrawn.y - g.muzzleY))
           if (err > worstMuzzleErr) worstMuzzleErr = err
         }
-        // 2) 子弹方向 = 枪口方向 (旋转后)
+        // 2) 子弹方向 = 瞄准枪口方向 (与空翻角度无关)
         const p = new Player(x, y)
         p.somersaulting = true
         p.flipAngle = angle
         p.state = 'jump'
         p.dir = dir
         p.aim = 0
-        p.weapon = 'B' // 单发武器 (闪光弹), 排除散弹 spread 的影响
+        p.pickWeapon('B') // 单发武器 (闪光弹), 排除散弹 spread 的影响
+        p.flashCharges = 1
+        p.flashCooldown = 0
         let spawn = null
         p.fire(null, NOOP_AUDIO, (bx, by, bvx, bvy) => { if (!spawn) spawn = { x: bx, y: by, vx: bvx, vy: bvy } })
         const muzzleAngle = Math.atan2(g.aimDy, g.aimDx)
@@ -234,11 +236,11 @@ async function main() {
       const flag = r.angDiff > 0.01 ? '  <== 不一致' : ''
       console.log(`  ${r.dir > 0 ? '右' : '左'}    | ${String(r.deg).padStart(3)}° | ${String(deg).padStart(4)}° | ${String(bdeg).padStart(4)}° | ${r.angDiff.toFixed(5)}${flag}`)
     }
-    check('空翻时绘制枪口 = 计算枪口', worstMuzzleErr < 0.01, `最大误差 ${worstMuzzleErr.toFixed(4)}`)
+    check('空翻时绘制枪口 = 瞄准枪口', worstMuzzleErr < 0.01, `最大误差 ${worstMuzzleErr.toFixed(4)}`)
     const maxAng = Math.max(...rows.map(r => r.angDiff))
-    check(`空翻时子弹方向 = 旋转后的枪口方向 (最大角度差 ${(maxAng * 180 / Math.PI).toFixed(4)}°)`, maxAng < 0.01)
+    check(`空翻时子弹方向 = 瞄准枪口方向 (最大角度差 ${(maxAng * 180 / Math.PI).toFixed(4)}°)`, maxAng < 0.01)
 
-    // 3) 散弹 (S, 3发) 的中间发应与枪口同向 (两侧为 spread 偏移)
+    // 3) 散弹 (S, 3发) 的中间发应与瞄准枪口同向 (两侧为 spread 偏移)
     {
       const p = new Player(200, 160)
       p.somersaulting = true
@@ -249,13 +251,13 @@ async function main() {
       p.weapon = 'S'
       const spawns = []
       p.fire(null, NOOP_AUDIO, (bx, by, bvx, bvy) => spawns.push({ x: bx, y: by, vx: bvx, vy: bvy }))
-      const g = getGunGeometry(200, 160, PLAYER_W, PLAYER_H, 1, 'jump', 0, 0, { active: true, angle: p.flipAngle })
+      const g = getGunGeometry(200, 160, PLAYER_W, PLAYER_H, 1, 'jump', 0, 0, null)
       const muzzleAngle = Math.atan2(g.aimDy, g.aimDx)
       const angles = spawns.map(s => Math.atan2(s.vy, s.vx))
       const mid = angles[1]
       let d = Math.abs(mid - muzzleAngle)
       if (d > Math.PI) d = Math.abs(d - Math.PI * 2)
-      check(`空翻时散弹中间发与枪口同向 (差 ${(d * 180 / Math.PI).toFixed(4)}°)`, d < 0.01)
+      check(`空翻时散弹中间发与瞄准枪口同向 (差 ${(d * 180 / Math.PI).toFixed(4)}°)`, d < 0.01)
       check('空翻时散弹仍是 3 发', spawns.length === 3, String(spawns.length))
     }
   }
