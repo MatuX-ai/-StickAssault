@@ -161,6 +161,7 @@ export class Player {
     // 射击
     if (input.shoot && this.fireTimer <= 0) {
       const w = WEAPONS[this.weapon]
+      // fire() 返回 false 表示被"同屏弹数上限"拒绝: 不播音效、不进入射击间隔
       if (this.fire(level, audio, spawnBullet)) this.fireTimer = w.interval
     }
 
@@ -261,6 +262,8 @@ export class Player {
 
     if (input.shoot && this.fireTimer <= 0) {
       const w = WEAPONS[this.weapon]
+      // fire() 返回 false 表示被"同屏弹数上限"拒绝: 不播音效、不进入射击间隔,
+      // 下帧继续尝试, 避免出现"音效响了但没有子弹"。
       if (this.fire(level, audio, spawnBullet)) this.fireTimer = w.interval
     }
 
@@ -312,6 +315,7 @@ export class Player {
   }
 
   // 返回 true 表示成功发射并应进入武器射击间隔
+  // 返回 false 表示被"同屏弹数上限"拒绝 (未产生任何子弹): 此时不播音效
   fire(level, audio, spawnBullet) {
     const w = WEAPONS[this.weapon]
     const dir = this.dir
@@ -331,20 +335,22 @@ export class Player {
 
     // 激光: 沿瞄准方向任意角度瞬时延伸, Game 按方向截断 (同屏只保留最新一道)
     if (this.weapon === 'L') {
-      spawnBullet(muzzleX, muzzleY, 0, 0, w.color, 'laser', true,
+      const ok = spawnBullet(muzzleX, muzzleY, 0, 0, w.color, 'laser', true,
         { dirX, dirY, length: w.length, weaponKey: this.weapon })
+      if (ok === false) return false
       audio.laser()
       return true
     }
 
     // 喷火: 扇形火焰 (angle=中心朝向, halfAngle=半张角), 判定与绘制共用
     if (this.weapon === 'F') {
-      spawnBullet(muzzleX, muzzleY, 0, 0, w.color, 'fireball', true, {
+      const ok = spawnBullet(muzzleX, muzzleY, 0, 0, w.color, 'fireball', true, {
         radius: w.flameRadius,
         angle: Math.atan2(dirY, dirX),
         halfAngle: w.flameAngle / 2,
         weaponKey: this.weapon
       })
+      if (ok === false) return false
       audio.fireball()
       return true
     }
@@ -359,12 +365,16 @@ export class Player {
     const speed = Math.hypot(baseVx, baseVy) || w.speed
     const baseAngle = Math.atan2(baseVy, baseVx)
 
+    let spawned = 0
     for (let i = 0; i < w.count; i++) {
       const spreadAngle = w.count > 1 ? (i - (w.count - 1) / 2) * w.spread : 0
       const finalAngle = baseAngle + spreadAngle
-      spawnBullet(bx, by, Math.cos(finalAngle) * speed, Math.sin(finalAngle) * speed,
+      const ok = spawnBullet(bx, by, Math.cos(finalAngle) * speed, Math.sin(finalAngle) * speed,
         w.color, 'normal', true, { weaponKey: this.weapon })
+      if (ok !== false) spawned++
     }
+    // 全部被弹数上限拒绝时: 不播音效 (避免"响了一声却没子弹")
+    if (spawned === 0) return false
     if (this.weapon === 'S') audio.spread()
     else audio.shoot()
     return true

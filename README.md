@@ -182,6 +182,8 @@ npm run audio:check
 | 单发激光 / 喷火对同一目标只结算一次 | `Bullet.hitOnce` 集合跨帧记录已命中目标，光束存活期不再重复扣血 |
 | 新激光取消旧激光 | `Game` 发射回调中把既有 laser 标记 `dead`，只保留最新一道光束 |
 | 普通弹一发一目标 | 命中即 `b.dead = true`，不穿透 |
+| 同屏弹数上限只计屏幕内子弹 | 子弹飞出画面即释放名额；若按整关卡存活数计数，子弹要飞越 2560px 全关才死亡，会导致按住射击键数发后连发卡死 |
+| 弹数满时不播枪声 | 发射被上限拒绝时 `fire()` 返回 false，不播音效、不进入射击间隔，避免"响了一声却没子弹" |
 | 敌人不向屏外玩家开火 | `ENEMY_FIRE_RANGE = 360`，各敌人开火条件附加水平距离上限 |
 | Boss 每帧最多 1 伤 | `Boss.takeHit` 与 `Enemy.takeHit` 均按 `lastHitFrame` 节流；仅命中可击打弱点才占用该帧额度 |
 | Boss HP 公式 | 第 6 关 `64+8*GUN`；第 8 关本体 `55+16*FINISHED+16*GUN`，嘴部 `4+2*FINISHED+GUN`，荚舱 `24+2*FINISHED+2*GUN` |
@@ -383,6 +385,7 @@ computeAimAnchor()   ← 逻辑枪口 (锚定碰撞盒, 与旧实现一致)
 | `npm run test:uihit` | UI 命中 18 项：菜单/暂停/结算按钮命中 + 区外不误触 + 底部按键说明条"不再显示" + 竖屏虚拟按键 + 竖屏旋转反向映射 |
 | `npm run test:muzzle` | 枪口 / 子弹起点 / 空翻旋转一致性 |
 | `npm run test:combo` | 连击 Combo 17 项：连续击杀涨连击、得分倍率上限、3.5s 超时清零、死亡/暂停/重试/菜单清零、1UP 与最高分不受影响 |
+| `npm run test:autofire` | 连发回归 9 项：按住射击键持续发射、枪声次数与子弹数一致、同屏子弹不超武器上限 |
 | `npm run test:flip` | 34 项：跳跃空翻生命周期、一次跳跃转满 360°、旋转后枪口方向、全 8 关跨沟跳距与落地余量 |
 | `npm run shots` | 导出 `screenshots/player-*.png` 视觉核对图 |
 | `npm run shots:ui` | 启动截图接收服务（配合 `scripts/ui-shots.html` 导出菜单/结算/暂停/HUD 验收图） |

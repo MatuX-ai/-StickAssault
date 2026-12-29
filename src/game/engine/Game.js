@@ -17,6 +17,9 @@ import { Explosion } from '../entities/Explosion.js'
 import { drawBubble, drawHelicopter, initSprites } from './Sprites.js'
 import { CanvasUI } from './CanvasUI.js'
 
+// 子弹"同屏"判定时额外放宽的边界 (像素): 屏幕外的子弹刚飞出时仍算占位
+const BULLET_SCREEN_MARGIN = 32
+
 // 主游戏控制器
 export class Game {
   constructor(canvas, callbacks = {}) {
@@ -507,12 +510,21 @@ export class Game {
         }
       }
       // 原版同屏弹数上限 (N=4, M=6, L=1, F=4, S=10)
+      // 只统计**屏幕内**的子弹: 子弹飞出画面即释放名额。
+      // 若按"整关卡存活数"计数, 子弹要飞越 2560px 全关才死亡,
+      // 会导致按住射击键 4 发后长时间不再发射 (连发被卡死)。
       const w = WEAPONS[this.player.weapon]
       if (w && w.maxBullets) {
-        const active = this.bullets.filter(b => !b.dead && b.fromPlayer && b.weaponKey === this.player.weapon).length
-        if (active >= w.maxBullets) return
+        const camX = this.camera ? this.camera.x : 0
+        const left = camX - BULLET_SCREEN_MARGIN
+        const right = camX + GAME_WIDTH + BULLET_SCREEN_MARGIN
+        const active = this.bullets.filter(b =>
+          !b.dead && b.fromPlayer && b.weaponKey === this.player.weapon &&
+          b.x + b.w >= left && b.x <= right).length
+        if (active >= w.maxBullets) return false
       }
       this.bullets.push(new Bullet(x, y, vx, vy, c, t, fp, extra))
+      return true
     })
     if (!this.player.alive) this.resetCombo() // 玩家死亡清零
 
