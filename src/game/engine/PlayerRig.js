@@ -216,12 +216,13 @@ function runPose(frame) {
   p.root.x = 2.2 * Math.cos(phase * Math.PI * 2)
 
   // 肩部相位弹动 (不是整体平移): 肩随步频上下 + 前后小幅摆
+  // 双手持枪: 主/副臂都由 IK 锁在枪上, 不甩开 (仅随肩部与副手目标做小幅弹性)
   const shoulderBob = Math.sin(phase * Math.PI * 4) * 1.6
   setAbsolute(p, 'chest', LEAN - 2 + leanBob + shoulderBob * 0.35)
   setAbsolute(p, 'upperArm.R', 85 + shoulderBob * 0.9)
-  setAbsolute(p, 'upperArm.L', 100 - shoulderBob * 1.5)
-  // 副臂在 computePlayerRig 中随步态自由摆动 (主臂仍 IK 握枪)
-  setAbsolute(p, 'foreArm.L', 78 + shoulderBob * 1.4)
+  setAbsolute(p, 'foreArm.R', 20)
+  setAbsolute(p, 'upperArm.L', 96)
+  setAbsolute(p, 'foreArm.L', 76)
 
   return p
 }
@@ -301,12 +302,12 @@ function crouchPose() {
 //           屈膝后能读出"匍匐"的腿部形状。
 function pronePose() {
   const p = basePose()
-  const PELVIS = 0      // 躯干水平 (骨盆不前翻, 脊柱几乎水平)
+  const PELVIS = -12    // 躯干略抬起 (肩离地, 给双肘留出向下撑地的空间)
   setAbsolute(p, 'pelvis', PELVIS)
   setAbsolute(p, 'spine', PELVIS)
   setAbsolute(p, 'chest', PELVIS - 2)
-  setAbsolute(p, 'neck', PELVIS - 14)  // 颈部前伸 -> 头朝前
-  setAbsolute(p, 'head', PELVIS - 20)
+  setAbsolute(p, 'neck', PELVIS - 18)  // 抬头看前方
+  setAbsolute(p, 'head', PELVIS - 24)
   // 双腿: 大腿向后下 (膝着地), 小腿向后上翘 (脚尖离地)
   setAbsolute(p, 'thigh.R', 140)
   setAbsolute(p, 'shin.R', 200)
@@ -468,10 +469,8 @@ function solveArm(pose, target, side, desiredForeDeg, elbowDown = true) {
     // 肘折角 (上臂 -> 前臂 的夹角, 越小越弯)
     let bend = Math.abs(((psi - upperAbs + 540) % 360) - 180)
     if (bend > 180) bend = 360 - bend
-    // 肘在肩-手线上的侧向符号
-    const cross = (target.x - shoulder.x) * (elbow.y - shoulder.y) -
-      (target.y - shoulder.y) * (elbow.x - shoulder.x)
-    const sideOk = elbowDown ? cross > 0 : cross < 0
+    // 肘在肩的下方/上方 (直接按世界 y 判, 不用叉积: 手在肩后时叉积符号会翻转)
+    const sideOk = elbowDown ? elbow.y > shoulder.y : elbow.y < shoulder.y
     // 评分: 侧向不对重罚; 肘越弯越好; 前臂方向偏差权重低
     const score = bend * 3 + Math.abs(((psi - desiredForeDeg + 540) % 360) - 180) * 0.15 +
       (sideOk ? 0 : 600)
@@ -496,19 +495,10 @@ function solveArm(pose, target, side, desiredForeDeg, elbowDown = true) {
  * 主臂肘向下弯 (上臂向下前, 前臂沿瞄准方向持枪);
  * 副臂肘反向弯 (明显屈肘, 视觉上与主臂分开)。
  */
-export function solveGunArms(pose, grip, support, aimDeg, swingPhase = null) {
+export function solveGunArms(pose, grip, support, aimDeg) {
+  // 双手持枪: 主臂握把、副臂扶枪, 肘均向下 (实心剪影下不会在头旁顶出第二个"圆头"凸起)
   solveArm(pose, grip, 'R', aimDeg, true)
-  if (swingPhase !== null) {
-    // 奔跑时副臂随步态前后自由摆动 (主臂仍 IK 握枪), 还原参考动画的摆臂剪影
-    const swing = Math.sin(swingPhase * Math.PI * 2)
-    const upper = 90 + swing * 55
-    setAbsolute(pose, 'upperArm.L', upper)
-    setAbsolute(pose, 'foreArm.L', upper - 45)
-    pose.rotations['hand.L'] = 0
-  } else {
-    // 副臂同样肘向下: 实心剪影下不会在头旁顶出第二个"圆头"凸起
-    solveArm(pose, support, 'L', aimDeg, true)
-  }
+  solveArm(pose, support, 'L', aimDeg, true)
   return { gripReachable: true, supportReachable: true }
 }
 
@@ -534,7 +524,8 @@ export function computeAimAnchor(x, y, w, h, dir, state, aim) {
     headY = lowTop + headR
     neckY = headY + headR + 0.5
     hipY = footY - visualH * (prone ? 0.20 : 0.32)
-    lean = vh * (prone ? 0.16 : 0.10)
+    // 卧倒时枪与握把必须前伸到肩前方, 双臂才能向前下方撑地扶枪
+    lean = vh * (prone ? 1.10 : 0.10)
   } else {
     headY = footY - visualH + headR + vh * (jump ? 0.005 : 0.02)
     neckY = headY + headR + vh * 0.005
@@ -542,7 +533,7 @@ export function computeAimAnchor(x, y, w, h, dir, state, aim) {
     lean = run ? vh * 0.10 : jump ? vh * 0.08 : 0
   }
   const shoulderX = verticalAim ? cx + vh * 0.12 : cx + lean + vh * 0.02
-  const shoulderY = crouch ? neckY + vh * 0.04 : prone ? neckY + vh * 0.02 : neckY + vh * 0.08
+  const shoulderY = crouch ? neckY + vh * 0.04 : prone ? neckY - vh * 0.08 : neckY + vh * 0.08
 
   const boxCy = y + (crouch ? 6 : prone ? 4 : 9)
 
@@ -644,10 +635,21 @@ export function computePlayerRig(o) {
     x: shoulderL.x + (sdx / sdist) * supportDist,
     y: shoulderL.y + (sdy / sdist) * supportDist
   }
+  if (state === 'prone') {
+    // 卧倒支撑: 副手与主手一起落在枪把附近, 双臂平行向前下方撑住身体
+    supportTarget.x = gripTarget.x - anchor.ax * 2.5
+    supportTarget.y = gripTarget.y - anchor.ay * 2.5
+  } else if (state === 'run') {
+    // 双手持枪: 副手始终扶枪不甩开, 仅随步频做小幅**对侧**弹性
+    // (近侧腿 R 前摆时副手略后收, 避免同手同脚)
+    const phase = (frame * RUN_PHASE_SCALE) % 1
+    const counter = Math.sin(phase * Math.PI * 2)
+    supportTarget.x += anchor.ax * counter * 1.2
+    supportTarget.y += anchor.ay * counter * 1.2 + Math.sin(phase * Math.PI * 4) * 0.6
+  }
   // 主臂: 前臂沿瞄准方向 (水平持枪), 肘向下
-  // 副臂: 肘向上 (明显屈肘, 与主臂在视觉上分开)
-  const swingPhase = state === 'run' ? (frame * RUN_PHASE_SCALE) % 1 : null
-  solveGunArms(poseUse, gripTarget, supportTarget, anchor.aimDeg, swingPhase)
+  // 副臂: 同样肘向下扶枪
+  solveGunArms(poseUse, gripTarget, supportTarget, anchor.aimDeg)
 
   // 6. 关节 (局部坐标, 未镜像)
   const points = rigPoints(poseUse, cx, rootY)
@@ -802,8 +804,8 @@ export function drawRigFigure(ctx, pts, o) {
 
 /**
  * 火柴人头带 (纯色, 无红白条纹):
- *   1. 额头一圈细弧带 (内切于颅骨轮廓, 斜跨头顶)
- *   2. 脑后偏后打结
+ *   1. 一条直直横过额头、绑到后脑勺的水平直带 (不沿颅顶绕弧, 避免像帽子)
+ *   2. 后脑端打结
  *   3. 从结处向后上方拖两条细波浪飘带
  */
 export function drawHeadband(ctx, pts, o) {
@@ -823,30 +825,26 @@ export function drawHeadband(ctx, pts, o) {
 
   ctx.save()
 
-  // ---- 1. 额头一圈细布带 ----
-  // 从**额头** (头的 +x 侧, 略高于中心) 绕过**头顶**, 落到脑后结处 (-x 侧)。
-  // 半径取 0.88*头半径 —— 紧贴颅骨内缘, 读起来是"绕头一圈的布带",
-  // 而不是"头顶戴了顶帽子"。宽 1.6px。
-  const bandW = 1.6
-  const arcR = hr * 0.88
+  // ---- 1. 额头直带 ----
+  // 侧视投影是一条直带: 从额头 (+x) 水平直穿到后脑 (-x), 略高于头中心。
+  // 两端按圆方程内切于颅骨轮廓, 宽 1.8px; 不沿头顶画半圆 (那会读成帽子)。
+  const bandW = 1.8
+  const offY = -hr * 0.22
+  const chord = Math.sqrt(Math.max(0, hr * hr - offY * offY)) * 0.98
+  const bandY = pts.head.y + offY
+  const frontX = pts.head.x + chord
+  const backX = pts.head.x - chord
   ctx.strokeStyle = color
   ctx.lineWidth = bandW
   ctx.lineCap = 'butt'
   ctx.beginPath()
-  const a0 = -0.02 * Math.PI    // 额头 (+x 侧, 略高于中心)
-  const a1 = -0.98 * Math.PI   // 脑后结处 (-x 侧)
-  const arcSteps = 14
-  for (let i = 0; i <= arcSteps; i++) {
-    const a = a0 + (a1 - a0) * (i / arcSteps)
-    const px = pts.head.x + Math.cos(a) * arcR
-    const py = pts.head.y + Math.sin(a) * arcR
-    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py)
-  }
+  ctx.moveTo(frontX, bandY)
+  ctx.lineTo(backX, bandY)
   ctx.stroke()
 
-  // ---- 2. 脑后偏后的结 (很小) ----
-  const knotX = pts.head.x - hr * 0.86
-  const knotY = pts.head.y - hr * 0.30
+  // ---- 2. 后脑端的结 (很小) ----
+  const knotX = backX - 0.2
+  const knotY = bandY - 0.3
   ctx.fillStyle = color
   ctx.beginPath()
   ctx.arc(knotX, knotY, 0.9, 0, Math.PI * 2)

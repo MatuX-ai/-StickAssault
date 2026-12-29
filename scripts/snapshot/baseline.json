@@ -176,7 +176,7 @@
     "explosions": [],
     "bubbles": 0
   },
-  "opsCount": 5188,
+  "opsCount": 5175,
   "checkpoints": [
     {
       "frame": 30,
@@ -498,8 +498,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5184,
-      "opsHash": "ac1767dbabcaff61bee76289e292d571"
+      "ops": 5171,
+      "opsHash": "9b662897d760b7a927bee3e90a9fb88d"
     },
     {
       "frame": 90,
@@ -670,8 +670,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5188,
-      "opsHash": "ac252991163f479a0c74b5f4fb959c7d"
+      "ops": 5175,
+      "opsHash": "a004094f11a9fcc98243d1744bef8ab7"
     },
     {
       "frame": 120,
@@ -828,8 +828,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5154,
-      "opsHash": "7ab765608f80194c57e31de635fdaab7"
+      "ops": 5141,
+      "opsHash": "b160870add41f5b5ecf29cb9cc9dd152"
     },
     {
       "frame": 150,
@@ -986,8 +986,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5154,
-      "opsHash": "5058c33a44a19b8a919424f4415e0e2c"
+      "ops": 5141,
+      "opsHash": "7a103090aab3fc317e1f656147661bdd"
     },
     {
       "frame": 180,
@@ -1151,8 +1151,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5179,
-      "opsHash": "74cd7a1bd5944c7c74f7e3b7c694cfbe"
+      "ops": 5166,
+      "opsHash": "656a2b559d232ab888fc2c0ff9c1568b"
     },
     {
       "frame": 210,
@@ -1323,8 +1323,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5196,
-      "opsHash": "1ee7b349022ec90b2a0a6efeda20c2d0"
+      "ops": 5183,
+      "opsHash": "9b40b26c536201cb3c4daddc235691b0"
     },
     {
       "frame": 240,
@@ -1495,8 +1495,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5188,
-      "opsHash": "953320e6b82a9daebd5dd6bdede5e1bb"
+      "ops": 5175,
+      "opsHash": "3a74be2b585c14d05cec82b602477a5c"
     }
   ],
   "pointerCheck": {
@@ -1520,5 +1520,5 @@
     "e": -170.66666666666663,
     "f": 0
   },
-  "hash": "bf730e5e012ebdc549cb3f22e3ef3aaa"
+  "hash": "4e550ea111d9207bbfa0e045fdd49eb3"
 }

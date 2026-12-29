@@ -44,11 +44,11 @@ function jointBend(a, b) {
 async function main() {
   const { computePlayerRig, skeleton, RIG_LINE_WIDTH, pointsBounds } = await import('../src/game/engine/PlayerRig.js')
   const { getGunGeometry } = await import('../src/game/engine/Sprites.js')
-  const { PLAYER_W, PLAYER_H } = await import('../src/game/constants.js')
+  const { PLAYER_W, PLAYER_H, PLAYER_H_PRONE } = await import('../src/game/constants.js')
 
   const X = 250, Y = 186, W = PLAYER_W, H = PLAYER_H
   const rig = (state, frame, aim = 0, dir = 1) =>
-    computePlayerRig({ x: X, y: Y, w: W, h: H, dir, state, aim, frame })
+    computePlayerRig({ x: X, y: Y, w: W, h: state === 'prone' ? PLAYER_H_PRONE : H, dir, state, aim, frame })
   const abs = (pose, n) => absAngle(skeleton, pose, n)
 
   console.log('=== A. 关节解剖: 膝盖只能向前弯 (无反向关节) ===')
@@ -188,6 +188,22 @@ async function main() {
     const footDx = cp.footR.x - cp.hip.x
     check(`卧倒时腿向后 (脚在髋后 ${Math.abs(footDx).toFixed(1)}px)`, footDx < -10,
       `${footDx.toFixed(1)}`)
+    // 双臂支撑趴下: 肘在肩下、贴近地面, 手向前扶枪 (不再向上/向后别在背上)
+    for (const side of ['L', 'R']) {
+      const elbow = cp['elbow' + side], shoulder = cp['shoulder' + side], hand = cp['hand' + side]
+      check(`卧倒 ${side} 臂肘在肩下方 (${(elbow.y - shoulder.y).toFixed(1)}px)`,
+        elbow.y > shoulder.y + 2, `${shoulder.y.toFixed(1)}/${elbow.y.toFixed(1)}`)
+      check(`卧倒 ${side} 臂手在肩前方 (${(hand.x - shoulder.x).toFixed(1)}px)`,
+        hand.x > shoulder.x + 8, `${(hand.x - shoulder.x).toFixed(1)}`)
+      check(`卧倒 ${side} 臂肘贴近地面 (肘 ${elbow.y.toFixed(1)} vs 脚 ${cBot.toFixed(1)})`,
+        Math.abs(elbow.y - cBot) < 6, `${elbow.y.toFixed(1)}/${cBot.toFixed(1)}`)
+      // 用 IK 后的关节点算肘弯曲量 (pose 里存的是 IK 前预设角)
+      const dirDeg = (a, b) => Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
+      const upperDeg = dirDeg(shoulder, elbow)
+      const foreDeg = dirDeg(elbow, hand)
+      const bend = Math.abs(((upperDeg - foreDeg + 540) % 360) - 180)
+      check(`卧倒 ${side} 臂肘有支撑折角 (${bend.toFixed(0)}°)`, bend > 40, `${bend.toFixed(0)}`)
+    }
   }
 
   console.log('\n=== F. stand: 双脚分开 + 站姿稳定 ===')
@@ -221,6 +237,44 @@ async function main() {
           `main=${mainBend.toFixed(0)} sup=${supBend.toFixed(0)} err=${err.toFixed(2)}`)
       }
     }
+  }
+
+  console.log('\n=== G2. run: 双手持枪，副臂不甩开且对侧小幅弹性 ===')
+  {
+    let maxGripGap = 0
+    let minElbow = Infinity
+    let maxElbow = 0
+    const samples = []
+    for (let f = 0; f < 21; f++) {
+      const r = rig('run', f)
+      const a = r.anchor
+      const grip = {
+        x: a.muzzleLocalX - a.ax * a.barrelLen,
+        y: a.muzzleLocalY - a.ay * a.barrelLen
+      }
+      // 副手必须始终贴着枪尾, 不能像旧实现那样甩离握把 25+px
+      maxGripGap = Math.max(maxGripGap, Math.hypot(r.points.handL.x - grip.x, r.points.handL.y - grip.y))
+      const bend = 180 - jointBend(abs(r.pose, 'foreArm.L'), abs(r.pose, 'upperArm.L'))
+      minElbow = Math.min(minElbow, bend)
+      maxElbow = Math.max(maxElbow, bend)
+      samples.push({ thighR: abs(r.pose, 'thigh.R'), upperL: abs(r.pose, 'upperArm.L') })
+    }
+    check(`跑步全程副手贴枪 (最大离握把 ${maxGripGap.toFixed(1)}px, 目标 < 8px)`, maxGripGap < 8, `${maxGripGap.toFixed(1)}`)
+    check(`副臂肘部有弯折且非直棍 (${minElbow.toFixed(0)}°~${maxElbow.toFixed(0)}°)`,
+      minElbow > 20 && maxElbow < 100, `${minElbow.toFixed(0)}~${maxElbow.toFixed(0)}`)
+    check(`副臂仅小幅弹性不大幅甩臂 (摆幅 ${(maxElbow - minElbow).toFixed(0)}°, 目标 < 30°)`,
+      maxElbow - minElbow < 30, `${(maxElbow - minElbow).toFixed(0)}`)
+    // 对侧性: thigh 小=腿向前抬, upper 大=臂向后摆 -> 二者应负相关(对侧)
+    const mean = (arr, k) => arr.reduce((s, o) => s + o[k], 0) / arr.length
+    const mt = mean(samples, 'thighR'), mu = mean(samples, 'upperL')
+    let cov = 0, vt = 0, vu = 0
+    for (const s of samples) {
+      cov += (s.thighR - mt) * (s.upperL - mu)
+      vt += (s.thighR - mt) ** 2
+      vu += (s.upperL - mu) ** 2
+    }
+    const corr = cov / Math.sqrt(vt * vu)
+    check(`副臂与近侧腿对侧协调 (相关系数 ${corr.toFixed(2)}, 目标 < -0.5)`, corr < -0.5, `${corr.toFixed(2)}`)
   }
 
   console.log('\n=== H. 枪口在跑动全程恒定 (弹道不抖) ===')
@@ -261,6 +315,38 @@ async function main() {
       check(`${state}: 枪口伸向各自朝向`,
         (rR.muzzleX > rR.cx) && (rL.muzzleX < rL.cx),
         `R=${(rR.muzzleX - rR.cx).toFixed(2)} L=${(rL.muzzleX - rL.cx).toFixed(2)}`)
+    }
+  }
+
+  console.log('\n=== J. 头带: 横过额头直绑到后脑 (不是帽子弧) ===')
+  {
+    const { drawHeadband, HEAD_RADIUS } = await import('../src/game/engine/PlayerRig.js')
+    const ops = []
+    const ctx = {
+      save() {}, restore() {}, fill() {}, arc() {}, closePath() {},
+      beginPath() { ops.push({ op: 'beginPath' }) },
+      moveTo(x, y) { ops.push({ op: 'moveTo', x, y }) },
+      lineTo(x, y) { ops.push({ op: 'lineTo', x, y }) },
+      stroke() { ops.push({ op: 'stroke' }) }
+    }
+    const head = { x: 100, y: 50 }
+    drawHeadband(ctx, { head, headRadius: HEAD_RADIUS }, { motion: 'stand' })
+    const band = ops.slice(0, 4)
+    const isStraight = band.length === 4 &&
+      band[0].op === 'beginPath' && band[1].op === 'moveTo' &&
+      band[2].op === 'lineTo' && band[3].op === 'stroke'
+    check('头带主体为单条直线段 (非沿颅顶弧线)', isStraight,
+      ops.slice(0, 6).map(o => o.op).join(','))
+    if (isStraight) {
+      const a = band[1], b = band[2]
+      check(`头带水平直绑 (两端 y 差 ${Math.abs(a.y - b.y).toFixed(3)}px)`,
+        Math.abs(a.y - b.y) < 0.001, `${a.y}/${b.y}`)
+      check(`头带横跨额头到后脑 (x 跨度 ${Math.abs(a.x - b.x).toFixed(1)}px)`,
+        Math.abs(a.x - b.x) > HEAD_RADIUS * 1.6, `${a.x}/${b.x}`)
+      check(`头带位于额头高度 (y=${a.y.toFixed(1)}, 头心=${head.y})`,
+        a.y < head.y && a.y > head.y - HEAD_RADIUS, `${a.y}`)
+      check(`头带两端贴合颅骨轮廓 (右端 ${(a.x - head.x).toFixed(2)}px, 左端 ${(head.x - b.x).toFixed(2)}px)`,
+        Math.abs(a.x - head.x - (head.x - b.x)) < 0.01)
     }
   }
 
