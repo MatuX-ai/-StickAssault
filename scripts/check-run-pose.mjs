@@ -145,30 +145,43 @@ async function main() {
     const sTop = s.points.head.y - s.points.headRadius
     const sBot = Math.max(s.points.footL.y, s.points.footR.y)
     const ratio = cH / (sBot - sTop)
-    check(`蹲姿视觉高 ${cH.toFixed(1)}px = 站立的 ${(ratio * 100).toFixed(0)}% (目标 62-74%)`,
-      ratio >= 0.62 && ratio <= 0.74, `${(ratio * 100).toFixed(0)}%`)
+    check(`蹲姿视觉高 ${cH.toFixed(1)}px = 站立的 ${(ratio * 100).toFixed(0)}% (目标 70-82%)`,
+      ratio >= 0.70 && ratio <= 0.82, `${(ratio * 100).toFixed(0)}%`)
     check(`头明显低于站立 (低 ${(cp.head.y - s.points.head.y).toFixed(1)}px)`,
       cp.head.y - s.points.head.y > 8)
     // 弓箭步: 躯干前倾 (头在髋前方), 越前倾越有弓步张力
     const headDx = cp.head.x - cp.hip.x
-    check(`躯干前倾, 头在髋前方 ${headDx.toFixed(1)}px (目标 6-14px)`, headDx > 6 && headDx < 14,
+    check(`躯干前倾, 头在髋前方 ${headDx.toFixed(1)}px (目标 5-13px)`, headDx > 5 && headDx < 13,
       `${headDx.toFixed(1)}`)
     // 关键回归: 两脚必须**前后拉开** (旧实现是双腿并蹲, 间距仅 2.3px, 剪影糊成一团)
     const frontDx = cp.footR.x - cp.hip.x
     const backDx = cp.footL.x - cp.hip.x
     const sep = cp.footR.x - cp.footL.x
-    check(`前脚在髋前方 ${frontDx.toFixed(1)}px (目标 4-14px)`, frontDx > 4 && frontDx < 14,
+    check(`前脚在髋前方 ${frontDx.toFixed(1)}px (目标 2-12px)`, frontDx > 2 && frontDx < 12,
       `${frontDx.toFixed(1)}`)
-    check(`后脚在髋后方 ${backDx.toFixed(1)}px (目标 -18~-6px)`, backDx < -6 && backDx > -18,
+    check(`后脚在髋后方 ${backDx.toFixed(1)}px (目标 -20~-10px)`, backDx < -10 && backDx > -20,
       `${backDx.toFixed(1)}`)
-    check(`两脚前后拉开 ${sep.toFixed(1)}px (目标 18-30px, 旧实现仅 2.3px)`,
-      sep > 18 && sep < 30, `${sep.toFixed(1)}`)
-    // 前腿深屈 (承重), 后腿蹬直 (支撑) —— 膝盖只向前弯
+    check(`两脚前后拉开 ${sep.toFixed(1)}px (目标 18-28px, 旧实现仅 2.3px)`,
+      sep > 18 && sep < 28, `${sep.toFixed(1)}`)
+    // 弓步的核心: 两膝形成明显高度差 (后腿蹬直 -> 后膝抬得更高),
+    // 这条斜线正是"弓步"剪影的辨识特征
+    const kneeDY = cp.kneeR.y - cp.kneeL.y
+    check(`两膝高度差 ${Math.abs(kneeDY).toFixed(1)}px (后膝更高, 目标 3-12px)`,
+      Math.abs(kneeDY) > 3 && Math.abs(kneeDY) < 12, `${kneeDY.toFixed(1)}`)
+    // 前腿承重 => 前膝低于髋 (大腿前下压出, 膝顶到髋前方下方 = 过脚尖)
+    // 注意 y 轴向下, 故 "低于髋" = kneeR.y > hip.y
+    const frontKneeVsHip = cp.kneeR.y - cp.hip.y
+    check(`前膝低于髋 ${frontKneeVsHip.toFixed(1)}px (前腿承重, 目标 4-10px)`,
+      frontKneeVsHip > 4 && frontKneeVsHip < 10, `${frontKneeVsHip.toFixed(1)}`)
+    // 两腿之间必须有三角形负空间: 后踝明显落在髻的后方, 而不是并拢
+    const backAnkleDx = cp.ankleL.x - cp.hip.x
+    check(`后踝在髋后方 ${Math.abs(backAnkleDx).toFixed(1)}px (负空间存在, 目标 10-20px)`,
+      backAnkleDx < -10 && backAnkleDx > -20, `${backAnkleDx.toFixed(1)}`)
     const bendR = abs(c.pose, 'shin.R') - abs(c.pose, 'thigh.R')
     const bendL = abs(c.pose, 'shin.L') - abs(c.pose, 'thigh.L')
-    check(`前腿膝弯曲 ${bendR.toFixed(1)}° (目标 90-110°, 深屈承重)`, bendR >= 90 && bendR <= 110,
+    check(`前腿膝弯曲 ${bendR.toFixed(1)}° (目标 75-100°, 深屈承重)`, bendR >= 75 && bendR <= 100,
       `${bendR.toFixed(1)}`)
-    check(`后腿膝弯曲 ${bendL.toFixed(1)}° (目标 60-80°, 蹬直支撑)`, bendL >= 60 && bendL <= 80,
+    check(`后腿膝弯曲 ${bendL.toFixed(1)}° (目标 35-60°, 蹬直但留折角)`, bendL >= 35 && bendL <= 60,
       `${bendL.toFixed(1)}`)
     // 后腿必须比前腿更直 (弓箭步的核心特征)
     check(`后腿比前腿更直 (支撑腿蹬直)`, bendL < bendR, `${bendL.toFixed(1)} < ${bendR.toFixed(1)}`)

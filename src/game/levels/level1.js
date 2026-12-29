@@ -88,16 +88,16 @@ export const LEVEL1 = {
   get height() { return this.rows * TILE },
   // 敌人配置 (y 设为站在地面行13: y=208-20=188)
   enemies: [
-    { x: 20 * TILE, y: 188, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 130, fireDelay: 40 } },
-    { x: 38 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 60, fireInterval: 120, fireDelay: 20 } },
-    { x: 52 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 50, fireInterval: 110, fireDelay: 0 } },
-    { x: 62 * TILE, y: 12 * TILE, type: 'turret', opts: { fireInterval: 100, fireDelay: 30 } },
-    { x: 82 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 70, fireInterval: 100, fireDelay: 10 } },
-    { x: 98 * TILE, y: 188, type: 'soldier', opts: { dir: -1, range: 50, fireInterval: 120, fireDelay: 50 } },
-    { x: 108 * TILE, y: 12 * TILE, type: 'turret', opts: { fireInterval: 90, fireDelay: 0 } },
-    { x: 124 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 60, fireInterval: 100, fireDelay: 30 } },
-    { x: 140 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 50, fireInterval: 110, fireDelay: 0 } },
-    { x: 145 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 90, fireDelay: 20 } }
+    { x: 20 * TILE, y: 208, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 130, fireDelay: 40 } },
+    { x: 38 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 60, fireInterval: 120, fireDelay: 20 } },
+    { x: 52 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 50, fireInterval: 110, fireDelay: 0 } },
+    { x: 62 * TILE, y: 212, type: 'turret', opts: { fireInterval: 100, fireDelay: 30 } },
+    { x: 82 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 70, fireInterval: 100, fireDelay: 10 } },
+    { x: 98 * TILE, y: 208, type: 'soldier', opts: { dir: -1, range: 50, fireInterval: 120, fireDelay: 50 } },
+    { x: 108 * TILE, y: 212, type: 'turret', opts: { fireInterval: 90, fireDelay: 0 } },
+    { x: 124 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 60, fireInterval: 100, fireDelay: 30 } },
+    { x: 140 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 50, fireInterval: 110, fireDelay: 0 } },
+    { x: 145 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 90, fireDelay: 20 } }
   ],
   // 道具 (拾取替换当前武器; 无手动切枪)
   powerUps: [
@@ -110,8 +110,8 @@ export const LEVEL1 = {
   ],
   // 屏幕内增援: 玩家推进到 triggerX 后, 在屏幕外刷出 (不改变关卡长度)
   reinforcements: [
-    { triggerX: 60 * TILE, y: 188, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 110, fireDelay: 20 } },
-    { triggerX: 118 * TILE, y: 188, type: 'turret', opts: { fireInterval: 100, fireDelay: 20 } }
+    { triggerX: 60 * TILE, y: 208, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 110, fireDelay: 20 } },
+    { triggerX: 118 * TILE, y: 208, type: 'turret', opts: { fireInterval: 100, fireDelay: 20 } }
   ],
   // 检查点 (死亡/续关从最近通过的检查点重开)
   checkpoints: [

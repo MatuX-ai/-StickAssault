@@ -37,70 +37,70 @@
       {
         "t": "soldier",
         "x": 279.4,
-        "y": 188,
+        "y": 168,
         "alive": true,
         "hp": 1
       },
       {
         "t": "soldier",
         "x": 608,
-        "y": 188,
+        "y": 168,
         "alive": true,
         "hp": 1
       },
       {
         "t": "soldier",
         "x": 832,
-        "y": 188,
+        "y": 168,
         "alive": true,
         "hp": 1
       },
       {
         "t": "turret",
         "x": 992,
-        "y": 194,
+        "y": 192,
         "alive": true,
         "hp": 3
       },
       {
         "t": "soldier",
         "x": 1312,
-        "y": 188,
+        "y": 168,
         "alive": true,
         "hp": 1
       },
       {
         "t": "soldier",
         "x": 1568,
-        "y": 188,
+        "y": 168,
         "alive": true,
         "hp": 1
       },
       {
         "t": "turret",
         "x": 1728,
-        "y": 194,
+        "y": 192,
         "alive": true,
         "hp": 3
       },
       {
         "t": "soldier",
         "x": 1984,
-        "y": 188,
+        "y": 168,
         "alive": true,
         "hp": 1
       },
       {
         "t": "soldier",
         "x": 2240,
-        "y": 188,
+        "y": 168,
         "alive": true,
         "hp": 1
       },
       {
         "t": "soldier",
         "x": 2320,
-        "y": 188,
+        "y": 168,
         "alive": true,
         "hp": 1
       },
@@ -122,8 +122,8 @@
       },
       {
         "t": "normal",
-        "x": 644.4,
-        "y": 197,
+        "x": 646.4,
+        "y": 177,
         "dead": false,
         "from": false
       },
@@ -208,70 +208,70 @@
           {
             "t": "soldier",
             "x": 317,
-            "y": 188,
+            "y": 120,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 608,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 832,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 992,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1312,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 1568,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 1728,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1984,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2240,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2320,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
@@ -334,7 +334,7 @@
         "bubbles": 0
       },
       "ops": 5185,
-      "opsHash": "2f3052d1446a138794856e9eda8aeaaf"
+      "opsHash": "d5138588a90f8d919617f01cd9908978"
     },
     {
       "frame": 60,
@@ -366,70 +366,70 @@
           {
             "t": "soldier",
             "x": 299,
-            "y": 188,
+            "y": 142.5,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 608,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 832,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 992,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1312,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 1568,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 1728,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1984,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2240,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2320,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
@@ -492,7 +492,7 @@
         "bubbles": 0
       },
       "ops": 5035,
-      "opsHash": "05f7d5c5f6887568f8e64686f599d2ff"
+      "opsHash": "b3e2668e07d77a39eba6c0202ac195c1"
     },
     {
       "frame": 90,
@@ -524,70 +524,70 @@
           {
             "t": "soldier",
             "x": 281,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 608,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 832,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 992,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1312,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 1568,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 1728,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1984,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2240,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2320,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
@@ -610,7 +610,7 @@
           {
             "t": "normal",
             "x": 175,
-            "y": 197,
+            "y": 177,
             "dead": false,
             "from": false
           },
@@ -664,7 +664,7 @@
         "bubbles": 0
       },
       "ops": 5224,
-      "opsHash": "213249646ffb0c56a656b7116c26fcb7"
+      "opsHash": "c4bc6f02db7fcc79597fbb64c3bccb72"
     },
     {
       "frame": 120,
@@ -696,70 +696,70 @@
           {
             "t": "soldier",
             "x": 279.4,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 608,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 832,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 992,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1312,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 1568,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 1728,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1984,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2240,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2320,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
@@ -778,6 +778,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "normal",
+            "x": 40,
+            "y": 177,
+            "dead": false,
+            "from": false
           }
         ],
         "powerUps": [
@@ -821,8 +828,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5185,
-      "opsHash": "d6daf1174bf5c92f528c3ba8b3db4b58"
+      "ops": 5202,
+      "opsHash": "43e0a0772bf5dd519a7b89a8163279bf"
     },
     {
       "frame": 150,
@@ -854,70 +861,70 @@
           {
             "t": "soldier",
             "x": 279.4,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 608,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 832,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 992,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1312,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 1568,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 1728,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1984,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2240,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2320,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
@@ -980,7 +987,7 @@
         "bubbles": 0
       },
       "ops": 5185,
-      "opsHash": "df90a689f9710c28c61362f961a20780"
+      "opsHash": "20106d97ff99e2763f10da45ab5bff98"
     },
     {
       "frame": 180,
@@ -1012,70 +1019,70 @@
           {
             "t": "soldier",
             "x": 279.4,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 608,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 832,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 992,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1312,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 1568,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 1728,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1984,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2240,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2320,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
@@ -1097,8 +1104,8 @@
           },
           {
             "t": "normal",
-            "x": 374.4,
-            "y": 197,
+            "x": 376.4,
+            "y": 177,
             "dead": false,
             "from": false
           }
@@ -1145,7 +1152,7 @@
         "bubbles": 0
       },
       "ops": 5166,
-      "opsHash": "237e3afa8e77f54c07741be8611e6b55"
+      "opsHash": "cf35388debc2a99d1ae893cafa11e9f5"
     },
     {
       "frame": 210,
@@ -1177,70 +1184,70 @@
           {
             "t": "soldier",
             "x": 279.4,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 608,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 832,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 992,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1312,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 1568,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 1728,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1984,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2240,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2320,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
@@ -1262,8 +1269,8 @@
           },
           {
             "t": "normal",
-            "x": 509.4,
-            "y": 197,
+            "x": 511.4,
+            "y": 177,
             "dead": false,
             "from": false
           },
@@ -1317,7 +1324,7 @@
         "bubbles": 0
       },
       "ops": 5183,
-      "opsHash": "13e5f85e2512731dfc6c91d11a9dd2fb"
+      "opsHash": "6336e481ba2b6e2ef8f99560713e1bc5"
     },
     {
       "frame": 240,
@@ -1349,70 +1356,70 @@
           {
             "t": "soldier",
             "x": 279.4,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 608,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 832,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 992,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1312,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 1568,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "turret",
             "x": 1728,
-            "y": 194,
+            "y": 192,
             "alive": true,
             "hp": 3
           },
           {
             "t": "soldier",
             "x": 1984,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2240,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 2320,
-            "y": 188,
+            "y": 168,
             "alive": true,
             "hp": 1
           },
@@ -1434,8 +1441,8 @@
           },
           {
             "t": "normal",
-            "x": 644.4,
-            "y": 197,
+            "x": 646.4,
+            "y": 177,
             "dead": false,
             "from": false
           },
@@ -1489,7 +1496,7 @@
         "bubbles": 0
       },
       "ops": 5175,
-      "opsHash": "865f24702417debeb2cef97c483f4589"
+      "opsHash": "994ae125e4157a885fcdb8908e04b47a"
     }
   ],
   "pointerCheck": {
@@ -1513,5 +1520,5 @@
     "e": -170.66666666666663,
     "f": 0
   },
-  "hash": "aeae1c96a9bc81b6e7f643991f08271f"
+  "hash": "66f17f4b5daf92f3db6177c232d2b097"
 }

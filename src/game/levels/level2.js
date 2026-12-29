@@ -97,23 +97,23 @@ export const LEVEL2 = {
   // 巡逻范围(range, 像素) 已避开流沙坑: [25-27][58-60][95-97][130-132]
   enemies: [
     // 前段 (安全区 cols 0-24): 步兵
-    { x: 14 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 130, fireDelay: 30 } },
+    { x: 14 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 130, fireDelay: 30 } },
     // 安全区 cols 28-57: 机甲兵 + 步兵 + 炮台
-    { x: 33 * TILE, y: 11 * TILE, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 90, fireDelay: 40, hp: 5, speed: 0.8 } },
-    { x: 48 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 120, fireDelay: 20 } },
-    { x: 54 * TILE, y: 12 * TILE, type: 'turret', opts: { fireInterval: 100, fireDelay: 30 } },
+    { x: 33 * TILE, y: 196, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 90, fireDelay: 40, hp: 5, speed: 0.8 } },
+    { x: 48 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 120, fireDelay: 20 } },
+    { x: 54 * TILE, y: 212, type: 'turret', opts: { fireInterval: 100, fireDelay: 30 } },
     // 安全区 cols 61-94: 机甲兵 + 步兵
-    { x: 66 * TILE, y: 11 * TILE, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 85, fireDelay: 0, hp: 5, speed: 0.9 } },
-    { x: 78 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 110, fireDelay: 10 } },
-    { x: 88 * TILE, y: 11 * TILE, type: 'mech', opts: { dir: -1, range: 56, fireInterval: 80, fireDelay: 20, hp: 6, speed: 1.0 } },
+    { x: 66 * TILE, y: 196, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 85, fireDelay: 0, hp: 5, speed: 0.9 } },
+    { x: 78 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 110, fireDelay: 10 } },
+    { x: 88 * TILE, y: 196, type: 'mech', opts: { dir: -1, range: 56, fireInterval: 80, fireDelay: 20, hp: 6, speed: 1.0 } },
     // 安全区 cols 98-129: 机甲兵 + 炮台 + 步兵
-    { x: 104 * TILE, y: 11 * TILE, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 85, fireDelay: 50, hp: 5, speed: 0.9 } },
-    { x: 112 * TILE, y: 12 * TILE, type: 'turret', opts: { fireInterval: 90, fireDelay: 0 } },
-    { x: 122 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 100, fireDelay: 30 } },
+    { x: 104 * TILE, y: 196, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 85, fireDelay: 50, hp: 5, speed: 0.9 } },
+    { x: 112 * TILE, y: 212, type: 'turret', opts: { fireInterval: 90, fireDelay: 0 } },
+    { x: 122 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 100, fireDelay: 30 } },
     // 安全区 cols 133-179: 精英机甲兵 (score 提升为精英档 800)
-    { x: 140 * TILE, y: 11 * TILE, type: 'mech', opts: { dir: -1, range: 56, fireInterval: 75, fireDelay: 0, hp: 7, speed: 1.1, score: 800 } },
-    { x: 148 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 90, fireDelay: 20 } },
-    { x: 158 * TILE, y: 11 * TILE, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 80, fireDelay: 40, hp: 6, speed: 1.0 } }
+    { x: 140 * TILE, y: 196, type: 'mech', opts: { dir: -1, range: 56, fireInterval: 75, fireDelay: 0, hp: 7, speed: 1.1, score: 800 } },
+    { x: 148 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 90, fireDelay: 20 } },
+    { x: 158 * TILE, y: 196, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 80, fireDelay: 40, hp: 6, speed: 1.0 } }
   ],
   // 道具 (放在金属平台上方)
   powerUps: [
@@ -127,9 +127,9 @@ export const LEVEL2 = {
   ],
   // 屏幕内增援: 玩家推进到 triggerX 后, 在屏幕外刷出 (不改变关卡长度)
   reinforcements: [
-    { triggerX: 50 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 110, fireDelay: 10 } },
-    { triggerX: 110 * TILE, y: 12 * TILE, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 90, fireDelay: 20, hp: 5, speed: 0.9, score: 800 } },
-    { triggerX: 150 * TILE, y: 12 * TILE, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 90, fireDelay: 0 } }
+    { triggerX: 50 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 110, fireDelay: 10 } },
+    { triggerX: 110 * TILE, y: 212, type: 'mech', opts: { dir: -1, range: 48, fireInterval: 90, fireDelay: 20, hp: 5, speed: 0.9, score: 800 } },
+    { triggerX: 150 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 90, fireDelay: 0 } }
   ],
   // 检查点
   checkpoints: [

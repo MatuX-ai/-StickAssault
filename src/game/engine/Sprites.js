@@ -277,13 +277,16 @@ export function drawSoldier(ctx, x, y, w, h, dir, frame, color = COLORS.playerHa
   ctx.save()
   cxFlip(ctx, x, w, dir)
   y = Math.floor(y)
-  const lw = Math.max(5, Math.min(w, h) * 0.30)
+  // 比例: 参照 FC 原版 Soldier 16x32 的**瘦高人形** (头约占身高 1/5),
+  // 而非"大头娃娃"。头半径由**高度**推导, 不由宽度, 否则高个士兵会变成大头。
+  const lw = Math.max(4, Math.min(w, h) * 0.24)
   const cx = x + w / 2
-  const headR = Math.max(5, w * 0.40)
+  const headR = Math.max(4, Math.min(h * 0.105, w * 0.34))
   const headY = y + headR + 0.5
-  const neckY = headY + headR
-  const hipY = y + h * 0.74
-  const shoulderY = neckY + 1.5
+  const neckY = headY + headR * 0.92
+  const hipY = y + h * 0.52          // 髋部略高于中点 -> 腿更长
+  const shoulderY = neckY + 1.2
+  const footY = y + h - lw * 0.3
   const f = Math.floor(frame / 6) % 2
   const s = f === 0 ? 1 : -1
 
@@ -309,10 +312,10 @@ export function drawSoldier(ctx, x, y, w, h, dir, frame, color = COLORS.playerHa
   ctx.moveTo(cx, neckY)
   ctx.lineTo(cx, hipY)
   ctx.moveTo(cx, hipY)
-  ctx.lineTo(cx + s * 2.8, hipY + (y + h - hipY) * 0.55)
-  ctx.lineTo(cx + s * 3.4, y + h - lw * 0.3)
+  ctx.lineTo(cx + s * 2.8, hipY + (footY - hipY) * 0.55)
+  ctx.lineTo(cx + s * 3.4, footY)
   ctx.moveTo(cx, hipY)
-  ctx.lineTo(cx - s * 2.6, y + h - lw * 0.3)
+  ctx.lineTo(cx - s * 2.6, footY)
   // 双手持枪
   ctx.moveTo(cx, shoulderY)
   ctx.lineTo(cx + w * 0.42, shoulderY + 1.5)

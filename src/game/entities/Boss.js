@@ -346,7 +346,8 @@ export class Boss {
     if (!input || !input.jumpPressed || this.parasiteCooldown > 0) return
     this.parasiteCooldown = 60
     const p = this.part('incubator')
-    spawnEnemy(p.x + 8, p.y - 14, 'soldier', { dir: -1, range: 80, fireInterval: 120, speed: 1.1 })
+    // 敌人 y 为**脚底位置** (从脚下往上长), 故传孵化器底边
+    spawnEnemy(p.x + 8, p.y + 18, 'soldier', { dir: -1, range: 80, fireInterval: 120, speed: 1.1 })
   }
 
   // 每帧最多 1 点伤害; 仅命中当前可击打弱点才结算

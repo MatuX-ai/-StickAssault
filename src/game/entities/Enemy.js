@@ -11,21 +11,29 @@ const ENEMY_FIRE_RANGE = 360
 // 关卡1-2: soldier | turret | mech
 // 关卡3(水下): frogman | mine | jellyfish | torpedo | octopus | deepmech
 export class Enemy {
+  // x, y 为**脚底位置** (关卡配置用脚底坐标, 换算成碰撞盒顶部)
   constructor(x, y, type = 'soldier', opts = {}) {
     this.x = x
-    this.y = y
     this.type = type
     this.spawnX = x
-    this.spawnY = y
 
-    // 尺寸配置
+    // 尺寸配置 (w, h)
+    //
+    // 高度参照 FC/NES《魂斗罗》原版精灵尺寸 (nesmaps.com Contra sprites):
+    //   主角 Bill/Lance 站立 23x34, 士兵 Soldier 16x32, Big Gun Man 32x32
+    //   -> 原版士兵与主角**几乎等高**, 子弹能稳定命中。
+    // 本项目主角视觉高 44px (碰撞盒 14x22), 故士兵同样取 ~40px 高,
+    // 否则蹲下时躯干会整个高过敌人头顶, 子弹从头顶飞过打不到人。
     const sizes = {
-      turret: [18, 14], mech: [24, 32],
-      frogman: [14, 20], mine: [16, 16], jellyfish: [16, 14],
-      torpedo: [18, 10], octopus: [20, 16], deepmech: [28, 36]
+      turret: [20, 16], mech: [26, 36],
+      frogman: [16, 34], mine: [18, 18], jellyfish: [18, 16],
+      torpedo: [20, 12], octopus: [22, 20], deepmech: [30, 40]
     }
-    const sz = sizes[type] || [14, 20]
+    const sz = sizes[type] || [16, 40]
     this.w = sz[0]; this.h = sz[1]
+    // y 传脚底 -> 换算为碰撞盒顶部 (敌人从脚下往上长)
+    this.y = y - this.h
+    this.spawnY = this.y
 
     this.vx = 0
     this.vy = 0

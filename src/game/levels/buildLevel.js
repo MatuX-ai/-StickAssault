@@ -72,7 +72,8 @@ export function populateEnemies(cols, theme, seed = 0) {
   const out = []
   for (let c = 22; c < cols - 24; c += 12 + ((c + seed) % 5)) {
     const type = types[(Math.floor(c / 12) + seed) % types.length]
-    const y = type === 'turret' ? 12 * TILE : 188
+    // y 为**脚底位置** (敌人从脚下往上长): 地面 13*TILE, 高台 12*TILE 顶面
+    const y = type === 'turret' ? 12 * TILE : 13 * TILE
     out.push({
       x: c * TILE, y, type,
       opts: { dir: -1, range: 40, fireInterval: 105, fireDelay: (c % 60), speed: 0.6 }

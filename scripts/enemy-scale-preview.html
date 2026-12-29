@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>敌人尺寸对比 — STICK ASSAULT</title>
+<style>
+  body { background: #0b1020; color: #fcfcfc; font: 11px/1.4 monospace; margin: 0; padding: 12px; }
+  canvas { image-rendering: pixelated; display: block; background: #4a86e8; margin-bottom: 2px; }
+  .t { color: #28e8fc; }
+  .grid { display: grid; grid-template-columns: repeat(5, max-content); gap: 10px; }
+</style>
+</head>
+<body>
+<div id="out" class="grid"></div>
+<script type="module">
+import { drawSoldier, drawTurret, drawMech, drawFrogman } from '../src/game/engine/Sprites.js'
+import { drawPlayer } from '../src/game/engine/Sprites.js'
+import { Enemy } from '../src/game/entities/Enemy.js'
+import { PLAYER_W, PLAYER_H, PLAYER_H_CROUCH, COLORS } from '../src/game/constants.js'
+
+const Z = 4
+const out = document.getElementById('out')
+
+function cell(label, drawFn) {
+  const c = document.createElement('canvas')
+  // 逻辑坐标: 画面高 64px, 地面在 y=56
+  c.width = 46 * Z; c.height = 64 * Z
+  const ctx = c.getContext('2d')
+  ctx.imageSmoothingEnabled = false
+  ctx.fillStyle = COLORS.sky
+  ctx.fillRect(0, 0, c.width, c.height)
+  // 地面带 (逻辑 y=56)
+  ctx.fillStyle = '#3c7818'
+  ctx.fillRect(0, 56 * Z, c.width, 2 * Z)
+  ctx.fillStyle = '#6b4420'
+  ctx.fillRect(0, 58 * Z, c.width, c.height)
+  ctx.save()
+  ctx.scale(Z, Z)
+  drawFn(ctx)
+  ctx.restore()
+  const div = document.createElement('div')
+  const t = document.createElement('div'); t.className = 't'; t.textContent = label
+  div.appendChild(t); div.appendChild(c); out.appendChild(div)
+}
+
+const X = 12
+const G = 56   // 逻辑地面线
+// 主角 (站立 / 蹲)
+cell('主角 站立 44px', (ctx) => drawPlayer(ctx, X, G - PLAYER_H, PLAYER_W, PLAYER_H, 1, 'stand', 0, 0, 'S', 0, null, 'red'))
+cell('主角 蹲 34px', (ctx) => drawPlayer(ctx, X, G - PLAYER_H_CROUCH, PLAYER_W, PLAYER_H_CROUCH, 1, 'crouch', 0, 0, 'S', 0, null, 'red'))
+// 敌人
+for (const t of ['soldier', 'turret', 'mech', 'frogman']) {
+  const e = new Enemy(0, G, t)
+  cell(`${t} ${e.w}x${e.h}`, (ctx) => {
+    const top = e.y // 碰撞盒顶部 (Enemy 已按脚底换算)
+    if (t === 'soldier') drawSoldier(ctx, X, top, e.w, e.h, -1, 0)
+    else if (t === 'frogman') drawFrogman(ctx, X, top, e.w, e.h, -1, 0)
+    else if (t === 'turret') drawTurret(ctx, X, top, e.w, e.h, 0)
+    else drawMech(ctx, X, top, e.w, e.h, -1, 0, 0)
+  })
+}
+</script>
+</body>
+</html>
