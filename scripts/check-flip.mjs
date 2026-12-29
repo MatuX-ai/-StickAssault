@@ -176,6 +176,44 @@ async function main() {
     check(`落地后子弹回到常规枪口 (偏差 ${posErr.toFixed(4)}px)`, posErr < 0.01)
   }
 
+  console.log('\n=== D. 全 8 关跨沟跳距 (3 格沟留 ≥ 1 格余量) ===')
+  {
+    const { PLAYER_W } = await import('../src/game/constants.js')
+    const idle = { left: false, right: false, up: false, down: false, jump: false, jumpPressed: false, shoot: false, start: false, swap: false }
+    let minDist = Infinity, minMargin = Infinity
+    for (let n = 1; n <= 8; n++) {
+      const lv = Level.createLevel(n)
+      let gap = null
+      for (let c = 0; c < lv.cols; c++) {
+        const t = lv.tiles[13][c]
+        if (!lv.isSolid(t) && t !== 0) {
+          let w = 0
+          while (c + w < lv.cols && !lv.isSolid(lv.tiles[13][c + w]) && lv.tiles[13][c + w] !== 0) w++
+          gap = { start: c, width: w }
+          break
+        }
+      }
+      check(`L${n} 存在 3 格致命沟`, !!gap && gap.width === 3, gap && `${gap.width}`)
+      if (!gap) continue
+      const p = new Player(gap.start * 16 - PLAYER_W, 186)
+      for (let i = 0; i < 20 && !p.onGround; i++) p.update(idle, lv, NOOP_AUDIO, () => {})
+      const x0 = p.x
+      p.update({ ...idle, right: true, jump: true, jumpPressed: true }, lv, NOOP_AUDIO, () => {})
+      for (let i = 0; i < 60; i++) {
+        p.update({ ...idle, right: true }, lv, NOOP_AUDIO, () => {})
+        if (p.onGround || !p.alive) break
+      }
+      const dist = p.x - x0
+      const margin = p.x + PLAYER_W - (gap.start + gap.width) * 16
+      minDist = Math.min(minDist, dist)
+      minMargin = Math.min(minMargin, margin)
+      check(`L${n} 跑跳跨沟存活 (跳距 ${dist.toFixed(1)}px, 落地余量 ${margin.toFixed(1)}px)`,
+        p.alive && p.onGround && dist >= 64 && margin >= 16, `${dist.toFixed(1)}/${margin.toFixed(1)} alive=${p.alive}`)
+    }
+    check(`全关最小跳距 ≥ 64px (4 格)`, minDist >= 64, `${minDist.toFixed(1)}`)
+    check(`全关最小落地余量 ≥ 16px (1 格)`, minMargin >= 16, `${minMargin.toFixed(1)}`)
+  }
+
   console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)
   if (failures > 0) {
     console.error(`[check-flip] ${failures} 项失败`)

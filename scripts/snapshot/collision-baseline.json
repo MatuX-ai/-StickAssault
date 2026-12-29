@@ -4,7 +4,7 @@
     "seed": 20240601,
     "purpose": "visual-upgrade collision equivalence"
   },
-  "stateHash": "730802f100757ff22c73887f4842ac83",
+  "stateHash": "ab483207adffc06421cfc6a2626d5455",
   "balance": {
     "depth": 0,
     "maxDepth": 4,
@@ -1362,11 +1362,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 33.6,
+          "x": 34.1,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -1510,11 +1510,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 35.2,
+          "x": 36.2,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -1658,11 +1658,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 36.8,
+          "x": 38.3,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -1806,11 +1806,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 38.4,
+          "x": 40.4,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -1824,7 +1824,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 320,
+            "x": 319.4,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -1954,11 +1954,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 40,
+          "x": 42.5,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -1972,7 +1972,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 320,
+            "x": 318.8,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -2102,11 +2102,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 41.6,
+          "x": 44.6,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -2120,7 +2120,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 319.4,
+            "x": 318.2,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -2250,11 +2250,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 43.2,
+          "x": 46.7,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -2268,7 +2268,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 318.8,
+            "x": 317.6,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -2398,11 +2398,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 44.8,
+          "x": 48.8,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -2416,7 +2416,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 318.2,
+            "x": 317,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -2546,11 +2546,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 46.4,
+          "x": 50.9,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -2564,7 +2564,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 317.6,
+            "x": 316.4,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -2694,11 +2694,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 48,
+          "x": 53,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -2712,7 +2712,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 317,
+            "x": 315.8,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -2842,11 +2842,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 49.6,
+          "x": 55.1,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -2860,7 +2860,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 316.4,
+            "x": 315.2,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -2990,11 +2990,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 51.2,
+          "x": 57.2,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -3008,7 +3008,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 315.8,
+            "x": 314.6,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -3138,11 +3138,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 52.8,
+          "x": 59.3,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -3156,7 +3156,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 315.2,
+            "x": 314,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -3286,11 +3286,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 54.4,
+          "x": 61.4,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -3304,7 +3304,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 314.6,
+            "x": 313.4,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -3434,11 +3434,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 56,
+          "x": 63.5,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -3452,7 +3452,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 314,
+            "x": 312.8,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -3582,11 +3582,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 57.6,
+          "x": 65.6,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -3600,7 +3600,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 313.4,
+            "x": 312.2,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -3730,11 +3730,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 59.2,
+          "x": 67.7,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -3748,7 +3748,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 312.8,
+            "x": 311.6,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -3878,11 +3878,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 60.8,
+          "x": 69.8,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -3896,7 +3896,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 312.2,
+            "x": 311,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -4026,11 +4026,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 62.4,
+          "x": 71.9,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -4044,7 +4044,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 311.6,
+            "x": 310.4,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -4174,11 +4174,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 64,
+          "x": 74,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -4192,7 +4192,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 311,
+            "x": 309.8,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -4322,11 +4322,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 65.6,
+          "x": 76.1,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -4335,318 +4335,6 @@
           "lives": 3,
           "swimming": false,
           "invuln": 80,
-          "deathTimer": 0
-        },
-        "enemies": [
-          {
-            "t": "soldier",
-            "x": 310.4,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 608,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 832,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "turret",
-            "x": 992,
-            "y": 194,
-            "alive": true,
-            "hp": 3
-          },
-          {
-            "t": "soldier",
-            "x": 1312,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 1568,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "turret",
-            "x": 1728,
-            "y": 194,
-            "alive": true,
-            "hp": 3
-          },
-          {
-            "t": "soldier",
-            "x": 1984,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 2240,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 2320,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "boss",
-            "x": 2192,
-            "y": 96,
-            "alive": true,
-            "hp": 24
-          }
-        ],
-        "bullets": [
-          {
-            "t": "normal",
-            "x": 96.5,
-            "y": 178.12,
-            "dead": false,
-            "from": true
-          }
-        ],
-        "powerUps": [
-          {
-            "x": 336,
-            "y": 135.9,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 912,
-            "y": 135.9,
-            "dead": false,
-            "letter": "S"
-          },
-          {
-            "x": 1648,
-            "y": 135.9,
-            "dead": false,
-            "letter": "L"
-          },
-          {
-            "x": 2096,
-            "y": 135.9,
-            "dead": false,
-            "letter": "F"
-          },
-          {
-            "x": 1408,
-            "y": 135.9,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 832,
-            "y": 135.9,
-            "dead": false,
-            "letter": "N"
-          }
-        ],
-        "explosions": [],
-        "bubbles": 0
-      }
-    },
-    {
-      "frame": 31,
-      "state": {
-        "frame": 30,
-        "state": "playing",
-        "score": 0,
-        "level": 1,
-        "cameraX": 0,
-        "shake": 0,
-        "flash": 0,
-        "player": {
-          "x": 67.2,
-          "y": 186,
-          "w": 14,
-          "h": 22,
-          "vx": 1.6,
-          "vy": 0,
-          "alive": true,
-          "dir": 1,
-          "aim": 0,
-          "weapon": "N",
-          "lives": 3,
-          "swimming": false,
-          "invuln": 79,
-          "deathTimer": 0
-        },
-        "enemies": [
-          {
-            "t": "soldier",
-            "x": 309.8,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 608,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 832,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "turret",
-            "x": 992,
-            "y": 194,
-            "alive": true,
-            "hp": 3
-          },
-          {
-            "t": "soldier",
-            "x": 1312,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 1568,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "turret",
-            "x": 1728,
-            "y": 194,
-            "alive": true,
-            "hp": 3
-          },
-          {
-            "t": "soldier",
-            "x": 1984,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 2240,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 2320,
-            "y": 188,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "boss",
-            "x": 2192,
-            "y": 96,
-            "alive": true,
-            "hp": 24
-          }
-        ],
-        "bullets": [
-          {
-            "t": "normal",
-            "x": 102.5,
-            "y": 178.12,
-            "dead": false,
-            "from": true
-          }
-        ],
-        "powerUps": [
-          {
-            "x": 336,
-            "y": 136.56,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 912,
-            "y": 136.56,
-            "dead": false,
-            "letter": "S"
-          },
-          {
-            "x": 1648,
-            "y": 136.56,
-            "dead": false,
-            "letter": "L"
-          },
-          {
-            "x": 2096,
-            "y": 136.56,
-            "dead": false,
-            "letter": "F"
-          },
-          {
-            "x": 1408,
-            "y": 136.56,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 832,
-            "y": 136.56,
-            "dead": false,
-            "letter": "N"
-          }
-        ],
-        "explosions": [],
-        "bubbles": 0
-      }
-    },
-    {
-      "frame": 32,
-      "state": {
-        "frame": 31,
-        "state": "playing",
-        "score": 0,
-        "level": 1,
-        "cameraX": 0,
-        "shake": 0,
-        "flash": 0,
-        "player": {
-          "x": 68.8,
-          "y": 186,
-          "w": 14,
-          "h": 22,
-          "vx": 1.6,
-          "vy": 0,
-          "alive": true,
-          "dir": 1,
-          "aim": 0,
-          "weapon": "N",
-          "lives": 3,
-          "swimming": false,
-          "invuln": 78,
           "deathTimer": 0
         },
         "enemies": [
@@ -4731,7 +4419,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 108.5,
+            "x": 106.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -4740,37 +4428,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 137.28,
+            "y": 135.9,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 137.28,
+            "y": 135.9,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 137.28,
+            "y": 135.9,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 137.28,
+            "y": 135.9,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 137.28,
+            "y": 135.9,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 137.28,
+            "y": 135.9,
             "dead": false,
             "letter": "N"
           }
@@ -4780,9 +4468,9 @@
       }
     },
     {
-      "frame": 33,
+      "frame": 31,
       "state": {
-        "frame": 32,
+        "frame": 30,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -4790,11 +4478,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 70.4,
+          "x": 78.2,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -4802,7 +4490,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 77,
+          "invuln": 79,
           "deathTimer": 0
         },
         "enemies": [
@@ -4887,7 +4575,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 114.5,
+            "x": 112.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -4896,37 +4584,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 138.06,
+            "y": 136.56,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 138.06,
+            "y": 136.56,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 138.06,
+            "y": 136.56,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 138.06,
+            "y": 136.56,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 138.06,
+            "y": 136.56,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 138.06,
+            "y": 136.56,
             "dead": false,
             "letter": "N"
           }
@@ -4936,9 +4624,9 @@
       }
     },
     {
-      "frame": 34,
+      "frame": 32,
       "state": {
-        "frame": 33,
+        "frame": 31,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -4946,11 +4634,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 72,
+          "x": 80.3,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -4958,7 +4646,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 76,
+          "invuln": 78,
           "deathTimer": 0
         },
         "enemies": [
@@ -5043,7 +4731,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 120.5,
+            "x": 118.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -5052,37 +4740,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 138.9,
+            "y": 137.28,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 138.9,
+            "y": 137.28,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 138.9,
+            "y": 137.28,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 138.9,
+            "y": 137.28,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 138.9,
+            "y": 137.28,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 138.9,
+            "y": 137.28,
             "dead": false,
             "letter": "N"
           }
@@ -5092,9 +4780,9 @@
       }
     },
     {
-      "frame": 35,
+      "frame": 33,
       "state": {
-        "frame": 34,
+        "frame": 32,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -5102,11 +4790,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 73.6,
+          "x": 82.4,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -5114,7 +4802,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 75,
+          "invuln": 77,
           "deathTimer": 0
         },
         "enemies": [
@@ -5199,7 +4887,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 126.5,
+            "x": 124.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -5208,37 +4896,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 139.8,
+            "y": 138.06,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 139.8,
+            "y": 138.06,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 139.8,
+            "y": 138.06,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 139.8,
+            "y": 138.06,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 139.8,
+            "y": 138.06,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 139.8,
+            "y": 138.06,
             "dead": false,
             "letter": "N"
           }
@@ -5248,9 +4936,9 @@
       }
     },
     {
-      "frame": 36,
+      "frame": 34,
       "state": {
-        "frame": 35,
+        "frame": 33,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -5258,11 +4946,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 75.2,
+          "x": 84.5,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -5270,7 +4958,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 74,
+          "invuln": 76,
           "deathTimer": 0
         },
         "enemies": [
@@ -5355,7 +5043,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 132.5,
+            "x": 130.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -5364,37 +5052,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 140.76,
+            "y": 138.9,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 140.76,
+            "y": 138.9,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 140.76,
+            "y": 138.9,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 140.76,
+            "y": 138.9,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 140.76,
+            "y": 138.9,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 140.76,
+            "y": 138.9,
             "dead": false,
             "letter": "N"
           }
@@ -5404,9 +5092,9 @@
       }
     },
     {
-      "frame": 37,
+      "frame": 35,
       "state": {
-        "frame": 36,
+        "frame": 34,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -5414,11 +5102,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 76.8,
+          "x": 86.6,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -5426,7 +5114,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 73,
+          "invuln": 75,
           "deathTimer": 0
         },
         "enemies": [
@@ -5511,7 +5199,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 138.5,
+            "x": 136.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -5520,37 +5208,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 141.78,
+            "y": 139.8,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 141.78,
+            "y": 139.8,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 141.78,
+            "y": 139.8,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 141.78,
+            "y": 139.8,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 141.78,
+            "y": 139.8,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 141.78,
+            "y": 139.8,
             "dead": false,
             "letter": "N"
           }
@@ -5560,9 +5248,9 @@
       }
     },
     {
-      "frame": 38,
+      "frame": 36,
       "state": {
-        "frame": 37,
+        "frame": 35,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -5570,11 +5258,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 78.4,
+          "x": 88.7,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -5582,7 +5270,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 72,
+          "invuln": 74,
           "deathTimer": 0
         },
         "enemies": [
@@ -5667,7 +5355,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 144.5,
+            "x": 142.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -5676,37 +5364,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 142.86,
+            "y": 140.76,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 142.86,
+            "y": 140.76,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 142.86,
+            "y": 140.76,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 142.86,
+            "y": 140.76,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 142.86,
+            "y": 140.76,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 142.86,
+            "y": 140.76,
             "dead": false,
             "letter": "N"
           }
@@ -5716,9 +5404,9 @@
       }
     },
     {
-      "frame": 39,
+      "frame": 37,
       "state": {
-        "frame": 38,
+        "frame": 36,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -5726,11 +5414,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 80,
+          "x": 90.8,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -5738,7 +5426,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 71,
+          "invuln": 73,
           "deathTimer": 0
         },
         "enemies": [
@@ -5823,7 +5511,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 150.5,
+            "x": 148.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -5832,37 +5520,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 141.78,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 144,
+            "y": 141.78,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 144,
+            "y": 141.78,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 144,
+            "y": 141.78,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 144,
+            "y": 141.78,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 144,
+            "y": 141.78,
             "dead": false,
             "letter": "N"
           }
@@ -5872,9 +5560,9 @@
       }
     },
     {
-      "frame": 40,
+      "frame": 38,
       "state": {
-        "frame": 39,
+        "frame": 37,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -5882,19 +5570,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 81.6,
-          "y": 178.3,
+          "x": 92.9,
+          "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -7.7,
+          "vx": 2.1,
+          "vy": 0,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 70,
+          "invuln": 72,
           "deathTimer": 0
         },
         "enemies": [
@@ -5979,7 +5667,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 156.5,
+            "x": 154.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -5988,37 +5676,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 145.2,
+            "y": 142.86,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 145.2,
+            "y": 142.86,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 145.2,
+            "y": 142.86,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 145.2,
+            "y": 142.86,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 145.2,
+            "y": 142.86,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 145.2,
+            "y": 142.86,
             "dead": false,
             "letter": "N"
           }
@@ -6028,9 +5716,9 @@
       }
     },
     {
-      "frame": 41,
+      "frame": 39,
       "state": {
-        "frame": 40,
+        "frame": 38,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -6038,19 +5726,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 83.2,
-          "y": 171.1,
+          "x": 95,
+          "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -7.2,
+          "vx": 2.1,
+          "vy": 0,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 69,
+          "invuln": 71,
           "deathTimer": 0
         },
         "enemies": [
@@ -6135,7 +5823,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 162.5,
+            "x": 160.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -6144,37 +5832,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 146.46,
+            "y": 144,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 146.46,
+            "y": 144,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 146.46,
+            "y": 144,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 146.46,
+            "y": 144,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 146.46,
+            "y": 144,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 146.46,
+            "y": 144,
             "dead": false,
             "letter": "N"
           }
@@ -6184,9 +5872,9 @@
       }
     },
     {
-      "frame": 42,
+      "frame": 40,
       "state": {
-        "frame": 41,
+        "frame": 39,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -6194,19 +5882,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 84.8,
-          "y": 164.4,
+          "x": 97.1,
+          "y": 178.3,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -6.7,
+          "vx": 2.1,
+          "vy": -7.7,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 68,
+          "invuln": 70,
           "deathTimer": 0
         },
         "enemies": [
@@ -6291,7 +5979,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 168.5,
+            "x": 166.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -6300,37 +5988,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 147.78,
+            "y": 145.2,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 147.78,
+            "y": 145.2,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 147.78,
+            "y": 145.2,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 147.78,
+            "y": 145.2,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 147.78,
+            "y": 145.2,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 147.78,
+            "y": 145.2,
             "dead": false,
             "letter": "N"
           }
@@ -6340,9 +6028,9 @@
       }
     },
     {
-      "frame": 43,
+      "frame": 41,
       "state": {
-        "frame": 42,
+        "frame": 40,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -6350,19 +6038,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 86.4,
-          "y": 158.2,
+          "x": 99.2,
+          "y": 171.1,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -6.2,
+          "vx": 2.1,
+          "vy": -7.2,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 67,
+          "invuln": 69,
           "deathTimer": 0
         },
         "enemies": [
@@ -6447,7 +6135,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 174.5,
+            "x": 172.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -6456,37 +6144,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 149.16,
+            "y": 146.46,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 149.16,
+            "y": 146.46,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 149.16,
+            "y": 146.46,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 149.16,
+            "y": 146.46,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 149.16,
+            "y": 146.46,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 149.16,
+            "y": 146.46,
             "dead": false,
             "letter": "N"
           }
@@ -6496,9 +6184,9 @@
       }
     },
     {
-      "frame": 44,
+      "frame": 42,
       "state": {
-        "frame": 43,
+        "frame": 41,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -6506,19 +6194,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 88,
-          "y": 152.5,
+          "x": 101.3,
+          "y": 164.4,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -5.7,
+          "vx": 2.1,
+          "vy": -6.7,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 66,
+          "invuln": 68,
           "deathTimer": 0
         },
         "enemies": [
@@ -6603,7 +6291,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 180.5,
+            "x": 178.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -6612,37 +6300,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 147.78,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 150,
+            "y": 147.78,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 150,
+            "y": 147.78,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 150,
+            "y": 147.78,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 150.6,
+            "y": 147.78,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 150.6,
+            "y": 147.78,
             "dead": false,
             "letter": "N"
           }
@@ -6652,9 +6340,9 @@
       }
     },
     {
-      "frame": 45,
+      "frame": 43,
       "state": {
-        "frame": 44,
+        "frame": 42,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -6662,19 +6350,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 89.6,
-          "y": 147.3,
+          "x": 103.4,
+          "y": 158.2,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -5.2,
+          "vx": 2.1,
+          "vy": -6.2,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 65,
+          "invuln": 67,
           "deathTimer": 0
         },
         "enemies": [
@@ -6759,7 +6447,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 186.5,
+            "x": 184.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -6768,37 +6456,37 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 149.16,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 912,
-            "y": 150,
+            "y": 149.16,
             "dead": false,
             "letter": "S"
           },
           {
             "x": 1648,
-            "y": 150,
+            "y": 149.16,
             "dead": false,
             "letter": "L"
           },
           {
             "x": 2096,
-            "y": 150,
+            "y": 149.16,
             "dead": false,
             "letter": "F"
           },
           {
             "x": 1408,
-            "y": 152.1,
+            "y": 149.16,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 152.1,
+            "y": 149.16,
             "dead": false,
             "letter": "N"
           }
@@ -6808,9 +6496,9 @@
       }
     },
     {
-      "frame": 46,
+      "frame": 44,
       "state": {
-        "frame": 45,
+        "frame": 43,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -6818,19 +6506,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 91.2,
-          "y": 142.6,
+          "x": 105.5,
+          "y": 152.5,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -4.7,
+          "vx": 2.1,
+          "vy": -5.7,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 64,
+          "invuln": 66,
           "deathTimer": 0
         },
         "enemies": [
@@ -6915,7 +6603,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 192.5,
+            "x": 190.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -6948,13 +6636,13 @@
           },
           {
             "x": 1408,
-            "y": 153.66,
+            "y": 150.6,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 153.66,
+            "y": 150.6,
             "dead": false,
             "letter": "N"
           }
@@ -6964,9 +6652,9 @@
       }
     },
     {
-      "frame": 47,
+      "frame": 45,
       "state": {
-        "frame": 46,
+        "frame": 44,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -6974,19 +6662,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 92.8,
-          "y": 138.4,
+          "x": 107.6,
+          "y": 147.3,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -4.2,
+          "vx": 2.1,
+          "vy": -5.2,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 63,
+          "invuln": 65,
           "deathTimer": 0
         },
         "enemies": [
@@ -7071,7 +6759,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 198.5,
+            "x": 196.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -7104,13 +6792,13 @@
           },
           {
             "x": 1408,
-            "y": 155.28,
+            "y": 152.1,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 155.28,
+            "y": 152.1,
             "dead": false,
             "letter": "N"
           }
@@ -7120,9 +6808,9 @@
       }
     },
     {
-      "frame": 48,
+      "frame": 46,
       "state": {
-        "frame": 47,
+        "frame": 45,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -7130,19 +6818,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 94.4,
-          "y": 134.7,
+          "x": 109.7,
+          "y": 142.6,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -3.7,
+          "vx": 2.1,
+          "vy": -4.7,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 62,
+          "invuln": 64,
           "deathTimer": 0
         },
         "enemies": [
@@ -7227,7 +6915,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 204.5,
+            "x": 202.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -7260,13 +6948,13 @@
           },
           {
             "x": 1408,
-            "y": 156.96,
+            "y": 153.66,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 156.96,
+            "y": 153.66,
             "dead": false,
             "letter": "N"
           }
@@ -7276,9 +6964,9 @@
       }
     },
     {
-      "frame": 49,
+      "frame": 47,
       "state": {
-        "frame": 48,
+        "frame": 46,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -7286,19 +6974,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 96,
-          "y": 131.5,
+          "x": 111.8,
+          "y": 138.4,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -3.2,
+          "vx": 2.1,
+          "vy": -4.2,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 61,
+          "invuln": 63,
           "deathTimer": 0
         },
         "enemies": [
@@ -7383,7 +7071,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 210.5,
+            "x": 208.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -7416,13 +7104,13 @@
           },
           {
             "x": 1408,
-            "y": 158.7,
+            "y": 155.28,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 158.7,
+            "y": 155.28,
             "dead": false,
             "letter": "N"
           }
@@ -7432,9 +7120,9 @@
       }
     },
     {
-      "frame": 50,
+      "frame": 48,
       "state": {
-        "frame": 49,
+        "frame": 47,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -7442,19 +7130,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 97.6,
-          "y": 128.8,
+          "x": 113.9,
+          "y": 134.7,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -2.7,
+          "vx": 2.1,
+          "vy": -3.7,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 60,
+          "invuln": 62,
           "deathTimer": 0
         },
         "enemies": [
@@ -7539,7 +7227,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 216.5,
+            "x": 214.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -7572,13 +7260,13 @@
           },
           {
             "x": 1408,
-            "y": 160.5,
+            "y": 156.96,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 160.5,
+            "y": 156.96,
             "dead": false,
             "letter": "N"
           }
@@ -7588,9 +7276,9 @@
       }
     },
     {
-      "frame": 51,
+      "frame": 49,
       "state": {
-        "frame": 50,
+        "frame": 48,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -7598,19 +7286,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 99.2,
-          "y": 126.6,
+          "x": 116,
+          "y": 131.5,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -2.2,
+          "vx": 2.1,
+          "vy": -3.2,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 59,
+          "invuln": 61,
           "deathTimer": 0
         },
         "enemies": [
@@ -7695,7 +7383,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 222.5,
+            "x": 220.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -7728,13 +7416,13 @@
           },
           {
             "x": 1408,
-            "y": 162.36,
+            "y": 158.7,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 162.36,
+            "y": 158.7,
             "dead": false,
             "letter": "N"
           }
@@ -7744,9 +7432,9 @@
       }
     },
     {
-      "frame": 52,
+      "frame": 50,
       "state": {
-        "frame": 51,
+        "frame": 49,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -7754,19 +7442,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 100.8,
-          "y": 124.9,
+          "x": 118.1,
+          "y": 128.8,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -1.7,
+          "vx": 2.1,
+          "vy": -2.7,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 58,
+          "invuln": 60,
           "deathTimer": 0
         },
         "enemies": [
@@ -7851,7 +7539,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 228.5,
+            "x": 226.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -7884,13 +7572,13 @@
           },
           {
             "x": 1408,
-            "y": 164.28,
+            "y": 160.5,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 164.28,
+            "y": 160.5,
             "dead": false,
             "letter": "N"
           }
@@ -7900,9 +7588,9 @@
       }
     },
     {
-      "frame": 53,
+      "frame": 51,
       "state": {
-        "frame": 52,
+        "frame": 50,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -7910,19 +7598,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 102.4,
-          "y": 123.7,
+          "x": 120.2,
+          "y": 126.6,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -1.2,
+          "vx": 2.1,
+          "vy": -2.2,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 57,
+          "invuln": 59,
           "deathTimer": 0
         },
         "enemies": [
@@ -8007,7 +7695,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 234.5,
+            "x": 232.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -8040,13 +7728,13 @@
           },
           {
             "x": 1408,
-            "y": 166.26,
+            "y": 162.36,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 166.26,
+            "y": 162.36,
             "dead": false,
             "letter": "N"
           }
@@ -8056,9 +7744,9 @@
       }
     },
     {
-      "frame": 54,
+      "frame": 52,
       "state": {
-        "frame": 53,
+        "frame": 51,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -8066,19 +7754,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 104,
-          "y": 123,
+          "x": 122.3,
+          "y": 124.9,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -0.7,
+          "vx": 2.1,
+          "vy": -1.7,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 56,
+          "invuln": 58,
           "deathTimer": 0
         },
         "enemies": [
@@ -8163,7 +7851,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 240.5,
+            "x": 238.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -8196,13 +7884,13 @@
           },
           {
             "x": 1408,
-            "y": 168.3,
+            "y": 164.28,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 168.3,
+            "y": 164.28,
             "dead": false,
             "letter": "N"
           }
@@ -8212,9 +7900,9 @@
       }
     },
     {
-      "frame": 55,
+      "frame": 53,
       "state": {
-        "frame": 54,
+        "frame": 52,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -8222,19 +7910,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 105.6,
-          "y": 122.8,
+          "x": 124.4,
+          "y": 123.7,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": -0.2,
+          "vx": 2.1,
+          "vy": -1.2,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 55,
+          "invuln": 57,
           "deathTimer": 0
         },
         "enemies": [
@@ -8319,7 +8007,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 246.5,
+            "x": 244.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -8352,13 +8040,13 @@
           },
           {
             "x": 1408,
-            "y": 170.4,
+            "y": 166.26,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 170.4,
+            "y": 166.26,
             "dead": false,
             "letter": "N"
           }
@@ -8368,9 +8056,9 @@
       }
     },
     {
-      "frame": 56,
+      "frame": 54,
       "state": {
-        "frame": 55,
+        "frame": 53,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -8378,19 +8066,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 107.2,
-          "y": 123.1,
+          "x": 126.5,
+          "y": 123,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": 0.3,
+          "vx": 2.1,
+          "vy": -0.7,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 54,
+          "invuln": 56,
           "deathTimer": 0
         },
         "enemies": [
@@ -8475,7 +8163,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 252.5,
+            "x": 250.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -8508,13 +8196,13 @@
           },
           {
             "x": 1408,
-            "y": 172.56,
+            "y": 168.3,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 172.56,
+            "y": 168.3,
             "dead": false,
             "letter": "N"
           }
@@ -8524,9 +8212,9 @@
       }
     },
     {
-      "frame": 57,
+      "frame": 55,
       "state": {
-        "frame": 56,
+        "frame": 54,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -8534,19 +8222,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 108.8,
-          "y": 123.9,
+          "x": 128.6,
+          "y": 122.8,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": 0.8,
+          "vx": 2.1,
+          "vy": -0.2,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 53,
+          "invuln": 55,
           "deathTimer": 0
         },
         "enemies": [
@@ -8631,7 +8319,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 258.5,
+            "x": 256.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -8664,13 +8352,13 @@
           },
           {
             "x": 1408,
-            "y": 174.78,
+            "y": 170.4,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 174.78,
+            "y": 170.4,
             "dead": false,
             "letter": "N"
           }
@@ -8680,9 +8368,9 @@
       }
     },
     {
-      "frame": 58,
+      "frame": 56,
       "state": {
-        "frame": 57,
+        "frame": 55,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -8690,19 +8378,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 110.4,
-          "y": 125.2,
+          "x": 130.7,
+          "y": 123.1,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": 1.3,
+          "vx": 2.1,
+          "vy": 0.3,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 52,
+          "invuln": 54,
           "deathTimer": 0
         },
         "enemies": [
@@ -8787,7 +8475,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 264.5,
+            "x": 262.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -8820,13 +8508,13 @@
           },
           {
             "x": 1408,
-            "y": 177.06,
+            "y": 172.56,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 177.06,
+            "y": 172.56,
             "dead": false,
             "letter": "N"
           }
@@ -8836,9 +8524,9 @@
       }
     },
     {
-      "frame": 59,
+      "frame": 57,
       "state": {
-        "frame": 58,
+        "frame": 56,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -8846,19 +8534,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 127,
+          "x": 132.8,
+          "y": 123.9,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
-          "vy": 1.8,
+          "vx": 2.1,
+          "vy": 0.8,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 51,
+          "invuln": 53,
           "deathTimer": 0
         },
         "enemies": [
@@ -8943,7 +8631,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 270.5,
+            "x": 268.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -8976,13 +8664,13 @@
           },
           {
             "x": 1408,
-            "y": 179.4,
+            "y": 174.78,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 179.4,
+            "y": 174.78,
             "dead": false,
             "letter": "N"
           }
@@ -8992,9 +8680,9 @@
       }
     },
     {
-      "frame": 60,
+      "frame": 58,
       "state": {
-        "frame": 59,
+        "frame": 57,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -9002,19 +8690,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 129.3,
+          "x": 134.9,
+          "y": 125.2,
           "w": 14,
           "h": 22,
-          "vx": 0,
-          "vy": 2.3,
+          "vx": 2.1,
+          "vy": 1.3,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 50,
+          "invuln": 52,
           "deathTimer": 0
         },
         "enemies": [
@@ -9099,17 +8787,10 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 276.5,
+            "x": 274.5,
             "y": 178.12,
             "dead": false,
             "from": true
-          },
-          {
-            "t": "normal",
-            "x": 283.9,
-            "y": 197,
-            "dead": false,
-            "from": false
           }
         ],
         "powerUps": [
@@ -9139,13 +8820,13 @@
           },
           {
             "x": 1408,
-            "y": 181.8,
+            "y": 177.06,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 181.8,
+            "y": 177.06,
             "dead": false,
             "letter": "N"
           }
@@ -9155,9 +8836,9 @@
       }
     },
     {
-      "frame": 61,
+      "frame": 59,
       "state": {
-        "frame": 60,
+        "frame": 58,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -9165,19 +8846,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 132.1,
+          "x": 137,
+          "y": 127,
           "w": 14,
           "h": 22,
-          "vx": 0,
-          "vy": 2.8,
+          "vx": 2.1,
+          "vy": 1.8,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 49,
+          "invuln": 51,
           "deathTimer": 0
         },
         "enemies": [
@@ -9262,17 +8943,10 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 282.5,
+            "x": 280.5,
             "y": 178.12,
             "dead": false,
             "from": true
-          },
-          {
-            "t": "normal",
-            "x": 279.4,
-            "y": 197,
-            "dead": false,
-            "from": false
           }
         ],
         "powerUps": [
@@ -9302,13 +8976,13 @@
           },
           {
             "x": 1408,
-            "y": 184.26,
+            "y": 179.4,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 184.26,
+            "y": 179.4,
             "dead": false,
             "letter": "N"
           }
@@ -9318,9 +8992,9 @@
       }
     },
     {
-      "frame": 62,
+      "frame": 60,
       "state": {
-        "frame": 61,
+        "frame": 59,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -9328,19 +9002,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 135.4,
+          "x": 137,
+          "y": 129.3,
           "w": 14,
           "h": 22,
           "vx": 0,
-          "vy": 3.3,
+          "vy": 2.3,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 48,
+          "invuln": 50,
           "deathTimer": 0
         },
         "enemies": [
@@ -9425,14 +9099,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 288.5,
+            "x": 286.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 274.9,
+            "x": 282.7,
             "y": 197,
             "dead": false,
             "from": false
@@ -9465,13 +9139,13 @@
           },
           {
             "x": 1408,
-            "y": 186.78,
+            "y": 181.8,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 186.78,
+            "y": 181.8,
             "dead": false,
             "letter": "N"
           }
@@ -9481,9 +9155,9 @@
       }
     },
     {
-      "frame": 63,
+      "frame": 61,
       "state": {
-        "frame": 62,
+        "frame": 60,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -9491,19 +9165,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 139.2,
+          "x": 137,
+          "y": 132.1,
           "w": 14,
           "h": 22,
           "vx": 0,
-          "vy": 3.8,
+          "vy": 2.8,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 47,
+          "invuln": 49,
           "deathTimer": 0
         },
         "enemies": [
@@ -9588,14 +9262,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 294.5,
+            "x": 292.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 270.4,
+            "x": 278.2,
             "y": 197,
             "dead": false,
             "from": false
@@ -9628,13 +9302,13 @@
           },
           {
             "x": 1408,
-            "y": 189.36,
+            "y": 184.26,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 189.36,
+            "y": 184.26,
             "dead": false,
             "letter": "N"
           }
@@ -9644,9 +9318,9 @@
       }
     },
     {
-      "frame": 64,
+      "frame": 62,
       "state": {
-        "frame": 63,
+        "frame": 61,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -9654,19 +9328,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 143.5,
+          "x": 137,
+          "y": 135.4,
           "w": 14,
           "h": 22,
           "vx": 0,
-          "vy": 4.3,
+          "vy": 3.3,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 46,
+          "invuln": 48,
           "deathTimer": 0
         },
         "enemies": [
@@ -9751,14 +9425,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 300.5,
+            "x": 298.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 265.9,
+            "x": 273.7,
             "y": 197,
             "dead": false,
             "from": false
@@ -9791,13 +9465,13 @@
           },
           {
             "x": 1408,
-            "y": 192,
+            "y": 186.78,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 192,
+            "y": 186.78,
             "dead": false,
             "letter": "N"
           }
@@ -9807,9 +9481,9 @@
       }
     },
     {
-      "frame": 65,
+      "frame": 63,
       "state": {
-        "frame": 64,
+        "frame": 62,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -9817,19 +9491,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 148.3,
+          "x": 137,
+          "y": 139.2,
           "w": 14,
           "h": 22,
           "vx": 0,
-          "vy": 4.8,
+          "vy": 3.8,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 45,
+          "invuln": 47,
           "deathTimer": 0
         },
         "enemies": [
@@ -9914,14 +9588,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 306.5,
+            "x": 304.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 261.4,
+            "x": 269.2,
             "y": 197,
             "dead": false,
             "from": false
@@ -9954,13 +9628,13 @@
           },
           {
             "x": 1408,
-            "y": 194.7,
+            "y": 189.36,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 194.7,
+            "y": 189.36,
             "dead": false,
             "letter": "N"
           }
@@ -9970,9 +9644,9 @@
       }
     },
     {
-      "frame": 66,
+      "frame": 64,
       "state": {
-        "frame": 65,
+        "frame": 63,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -9980,19 +9654,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 153.6,
+          "x": 137,
+          "y": 143.5,
           "w": 14,
           "h": 22,
           "vx": 0,
-          "vy": 5.3,
+          "vy": 4.3,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 44,
+          "invuln": 46,
           "deathTimer": 0
         },
         "enemies": [
@@ -10077,14 +9751,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 312.5,
+            "x": 310.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 256.9,
+            "x": 264.7,
             "y": 197,
             "dead": false,
             "from": false
@@ -10117,13 +9791,13 @@
           },
           {
             "x": 1408,
-            "y": 197.46,
+            "y": 192,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 197.46,
+            "y": 192,
             "dead": false,
             "letter": "N"
           }
@@ -10133,9 +9807,9 @@
       }
     },
     {
-      "frame": 67,
+      "frame": 65,
       "state": {
-        "frame": 66,
+        "frame": 64,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -10143,19 +9817,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 159.4,
+          "x": 137,
+          "y": 148.3,
           "w": 14,
           "h": 22,
           "vx": 0,
-          "vy": 5.8,
+          "vy": 4.8,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 43,
+          "invuln": 45,
           "deathTimer": 0
         },
         "enemies": [
@@ -10240,14 +9914,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 318.5,
+            "x": 316.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 252.4,
+            "x": 260.2,
             "y": 197,
             "dead": false,
             "from": false
@@ -10280,13 +9954,13 @@
           },
           {
             "x": 1408,
-            "y": 198,
+            "y": 194.7,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 198,
+            "y": 194.7,
             "dead": false,
             "letter": "N"
           }
@@ -10296,9 +9970,9 @@
       }
     },
     {
-      "frame": 68,
+      "frame": 66,
       "state": {
-        "frame": 67,
+        "frame": 65,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -10306,19 +9980,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 165.7,
+          "x": 137,
+          "y": 153.6,
           "w": 14,
           "h": 22,
           "vx": 0,
-          "vy": 6.3,
+          "vy": 5.3,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 42,
+          "invuln": 44,
           "deathTimer": 0
         },
         "enemies": [
@@ -10403,14 +10077,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 324.5,
+            "x": 322.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 247.9,
+            "x": 255.7,
             "y": 197,
             "dead": false,
             "from": false
@@ -10443,13 +10117,13 @@
           },
           {
             "x": 1408,
-            "y": 198,
+            "y": 197.46,
             "dead": false,
             "letter": "M"
           },
           {
             "x": 832,
-            "y": 198,
+            "y": 197.46,
             "dead": false,
             "letter": "N"
           }
@@ -10459,9 +10133,9 @@
       }
     },
     {
-      "frame": 69,
+      "frame": 67,
       "state": {
-        "frame": 68,
+        "frame": 66,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -10469,19 +10143,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 172.5,
+          "x": 137,
+          "y": 159.4,
           "w": 14,
           "h": 22,
           "vx": 0,
-          "vy": 6.8,
+          "vy": 5.8,
           "alive": true,
           "dir": 1,
           "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 41,
+          "invuln": 43,
           "deathTimer": 0
         },
         "enemies": [
@@ -10566,14 +10240,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 330.5,
+            "x": 328.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 243.4,
+            "x": 251.2,
             "y": 197,
             "dead": false,
             "from": false
@@ -10622,9 +10296,9 @@
       }
     },
     {
-      "frame": 70,
+      "frame": 68,
       "state": {
-        "frame": 69,
+        "frame": 67,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -10632,19 +10306,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 179.8,
+          "x": 137,
+          "y": 165.7,
           "w": 14,
           "h": 22,
           "vx": 0,
-          "vy": 7.3,
+          "vy": 6.3,
           "alive": true,
           "dir": 1,
-          "aim": -1.1,
+          "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 40,
+          "invuln": 42,
           "deathTimer": 0
         },
         "enemies": [
@@ -10729,14 +10403,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 336.5,
+            "x": 334.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 238.9,
+            "x": 246.7,
             "y": 197,
             "dead": false,
             "from": false
@@ -10785,9 +10459,9 @@
       }
     },
     {
-      "frame": 71,
+      "frame": 69,
       "state": {
-        "frame": 70,
+        "frame": 68,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -10795,19 +10469,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 186,
+          "x": 137,
+          "y": 172.5,
           "w": 14,
           "h": 22,
           "vx": 0,
-          "vy": 0,
+          "vy": 6.8,
           "alive": true,
           "dir": 1,
-          "aim": -1.1,
+          "aim": 0,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 39,
+          "invuln": 41,
           "deathTimer": 0
         },
         "enemies": [
@@ -10892,14 +10566,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 342.5,
+            "x": 340.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 234.4,
+            "x": 242.2,
             "y": 197,
             "dead": false,
             "from": false
@@ -10948,9 +10622,9 @@
       }
     },
     {
-      "frame": 72,
+      "frame": 70,
       "state": {
-        "frame": 71,
+        "frame": 69,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -10958,19 +10632,19 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
-          "y": 186,
+          "x": 137,
+          "y": 179.8,
           "w": 14,
           "h": 22,
           "vx": 0,
-          "vy": 0,
+          "vy": 7.3,
           "alive": true,
           "dir": 1,
           "aim": -1.1,
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 38,
+          "invuln": 40,
           "deathTimer": 0
         },
         "enemies": [
@@ -11055,14 +10729,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 348.5,
+            "x": 346.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 229.9,
+            "x": 237.7,
             "y": 197,
             "dead": false,
             "from": false
@@ -11111,9 +10785,9 @@
       }
     },
     {
-      "frame": 73,
+      "frame": 71,
       "state": {
-        "frame": 72,
+        "frame": 70,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -11121,7 +10795,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -11133,7 +10807,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 37,
+          "invuln": 39,
           "deathTimer": 0
         },
         "enemies": [
@@ -11218,14 +10892,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 354.5,
+            "x": 352.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 225.4,
+            "x": 233.2,
             "y": 197,
             "dead": false,
             "from": false
@@ -11274,9 +10948,9 @@
       }
     },
     {
-      "frame": 74,
+      "frame": 72,
       "state": {
-        "frame": 73,
+        "frame": 71,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -11284,7 +10958,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -11296,7 +10970,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 36,
+          "invuln": 38,
           "deathTimer": 0
         },
         "enemies": [
@@ -11381,14 +11055,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 360.5,
+            "x": 358.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 220.9,
+            "x": 228.7,
             "y": 197,
             "dead": false,
             "from": false
@@ -11437,9 +11111,9 @@
       }
     },
     {
-      "frame": 75,
+      "frame": 73,
       "state": {
-        "frame": 74,
+        "frame": 72,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -11447,7 +11121,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -11459,7 +11133,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 35,
+          "invuln": 37,
           "deathTimer": 0
         },
         "enemies": [
@@ -11544,14 +11218,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 366.5,
+            "x": 364.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 216.4,
+            "x": 224.2,
             "y": 197,
             "dead": false,
             "from": false
@@ -11600,9 +11274,9 @@
       }
     },
     {
-      "frame": 76,
+      "frame": 74,
       "state": {
-        "frame": 75,
+        "frame": 73,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -11610,7 +11284,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -11622,7 +11296,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 34,
+          "invuln": 36,
           "deathTimer": 0
         },
         "enemies": [
@@ -11707,14 +11381,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 372.5,
+            "x": 370.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 211.9,
+            "x": 219.7,
             "y": 197,
             "dead": false,
             "from": false
@@ -11763,9 +11437,9 @@
       }
     },
     {
-      "frame": 77,
+      "frame": 75,
       "state": {
-        "frame": 76,
+        "frame": 74,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -11773,7 +11447,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -11785,7 +11459,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 33,
+          "invuln": 35,
           "deathTimer": 0
         },
         "enemies": [
@@ -11870,14 +11544,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 378.5,
+            "x": 376.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 207.4,
+            "x": 215.2,
             "y": 197,
             "dead": false,
             "from": false
@@ -11926,9 +11600,9 @@
       }
     },
     {
-      "frame": 78,
+      "frame": 76,
       "state": {
-        "frame": 77,
+        "frame": 75,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -11936,7 +11610,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -11948,7 +11622,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 32,
+          "invuln": 34,
           "deathTimer": 0
         },
         "enemies": [
@@ -12033,14 +11707,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 384.5,
+            "x": 382.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 202.9,
+            "x": 210.7,
             "y": 197,
             "dead": false,
             "from": false
@@ -12089,9 +11763,9 @@
       }
     },
     {
-      "frame": 79,
+      "frame": 77,
       "state": {
-        "frame": 78,
+        "frame": 76,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -12099,7 +11773,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -12111,7 +11785,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 31,
+          "invuln": 33,
           "deathTimer": 0
         },
         "enemies": [
@@ -12196,14 +11870,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 390.5,
+            "x": 388.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 198.4,
+            "x": 206.2,
             "y": 197,
             "dead": false,
             "from": false
@@ -12252,9 +11926,9 @@
       }
     },
     {
-      "frame": 80,
+      "frame": 78,
       "state": {
-        "frame": 79,
+        "frame": 77,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -12262,7 +11936,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -12274,7 +11948,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 30,
+          "invuln": 32,
           "deathTimer": 0
         },
         "enemies": [
@@ -12359,24 +12033,17 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 396.5,
+            "x": 394.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 193.9,
+            "x": 201.7,
             "y": 197,
             "dead": false,
             "from": false
-          },
-          {
-            "t": "normal",
-            "x": 121.78,
-            "y": 155.4,
-            "dead": false,
-            "from": true
           }
         ],
         "powerUps": [
@@ -12422,9 +12089,9 @@
       }
     },
     {
-      "frame": 81,
+      "frame": 79,
       "state": {
-        "frame": 80,
+        "frame": 78,
         "state": "playing",
         "score": 0,
         "level": 1,
@@ -12432,7 +12099,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -12444,7 +12111,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 29,
+          "invuln": 31,
           "deathTimer": 0
         },
         "enemies": [
@@ -12529,21 +12196,354 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 402.5,
+            "x": 400.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 189.4,
+            "x": 197.2,
+            "y": 197,
+            "dead": false,
+            "from": false
+          }
+        ],
+        "powerUps": [
+          {
+            "x": 336,
+            "y": 150,
+            "dead": false,
+            "letter": "M"
+          },
+          {
+            "x": 912,
+            "y": 150,
+            "dead": false,
+            "letter": "S"
+          },
+          {
+            "x": 1648,
+            "y": 150,
+            "dead": false,
+            "letter": "L"
+          },
+          {
+            "x": 2096,
+            "y": 150,
+            "dead": false,
+            "letter": "F"
+          },
+          {
+            "x": 1408,
+            "y": 198,
+            "dead": false,
+            "letter": "M"
+          },
+          {
+            "x": 832,
+            "y": 198,
+            "dead": false,
+            "letter": "N"
+          }
+        ],
+        "explosions": [],
+        "bubbles": 0
+      }
+    },
+    {
+      "frame": 80,
+      "state": {
+        "frame": 79,
+        "state": "playing",
+        "score": 0,
+        "level": 1,
+        "cameraX": 0,
+        "shake": 0,
+        "flash": 0,
+        "player": {
+          "x": 137,
+          "y": 186,
+          "w": 14,
+          "h": 22,
+          "vx": 0,
+          "vy": 0,
+          "alive": true,
+          "dir": 1,
+          "aim": -1.1,
+          "weapon": "N",
+          "lives": 3,
+          "swimming": false,
+          "invuln": 30,
+          "deathTimer": 0
+        },
+        "enemies": [
+          {
+            "t": "soldier",
+            "x": 279.4,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 608,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 832,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "turret",
+            "x": 992,
+            "y": 194,
+            "alive": true,
+            "hp": 3
+          },
+          {
+            "t": "soldier",
+            "x": 1312,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1568,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "turret",
+            "x": 1728,
+            "y": 194,
+            "alive": true,
+            "hp": 3
+          },
+          {
+            "t": "soldier",
+            "x": 1984,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 2240,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 2320,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "boss",
+            "x": 2192,
+            "y": 96,
+            "alive": true,
+            "hp": 24
+          }
+        ],
+        "bullets": [
+          {
+            "t": "normal",
+            "x": 406.5,
+            "y": 178.12,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 192.7,
             "y": 197,
             "dead": false,
             "from": false
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
+            "y": 155.4,
+            "dead": false,
+            "from": true
+          }
+        ],
+        "powerUps": [
+          {
+            "x": 336,
+            "y": 150,
+            "dead": false,
+            "letter": "M"
+          },
+          {
+            "x": 912,
+            "y": 150,
+            "dead": false,
+            "letter": "S"
+          },
+          {
+            "x": 1648,
+            "y": 150,
+            "dead": false,
+            "letter": "L"
+          },
+          {
+            "x": 2096,
+            "y": 150,
+            "dead": false,
+            "letter": "F"
+          },
+          {
+            "x": 1408,
+            "y": 198,
+            "dead": false,
+            "letter": "M"
+          },
+          {
+            "x": 832,
+            "y": 198,
+            "dead": false,
+            "letter": "N"
+          }
+        ],
+        "explosions": [],
+        "bubbles": 0
+      }
+    },
+    {
+      "frame": 81,
+      "state": {
+        "frame": 80,
+        "state": "playing",
+        "score": 0,
+        "level": 1,
+        "cameraX": 0,
+        "shake": 0,
+        "flash": 0,
+        "player": {
+          "x": 137,
+          "y": 186,
+          "w": 14,
+          "h": 22,
+          "vx": 0,
+          "vy": 0,
+          "alive": true,
+          "dir": 1,
+          "aim": -1.1,
+          "weapon": "N",
+          "lives": 3,
+          "swimming": false,
+          "invuln": 29,
+          "deathTimer": 0
+        },
+        "enemies": [
+          {
+            "t": "soldier",
+            "x": 279.4,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 608,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 832,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "turret",
+            "x": 992,
+            "y": 194,
+            "alive": true,
+            "hp": 3
+          },
+          {
+            "t": "soldier",
+            "x": 1312,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1568,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "turret",
+            "x": 1728,
+            "y": 194,
+            "alive": true,
+            "hp": 3
+          },
+          {
+            "t": "soldier",
+            "x": 1984,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 2240,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 2320,
+            "y": 188,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "boss",
+            "x": 2192,
+            "y": 96,
+            "alive": true,
+            "hp": 24
+          }
+        ],
+        "bullets": [
+          {
+            "t": "normal",
+            "x": 412.5,
+            "y": 178.12,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 188.2,
+            "y": 197,
+            "dead": false,
+            "from": false
+          },
+          {
+            "t": "normal",
+            "x": 146.78,
             "y": 149.4,
             "dead": false,
             "from": true
@@ -12602,7 +12602,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -12699,21 +12699,21 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 408.5,
+            "x": 418.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 184.9,
+            "x": 183.7,
             "y": 197,
             "dead": false,
             "from": false
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 143.4,
             "dead": false,
             "from": true
@@ -12772,7 +12772,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -12869,21 +12869,21 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 414.5,
+            "x": 424.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 180.4,
+            "x": 179.2,
             "y": 197,
             "dead": false,
             "from": false
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 137.4,
             "dead": false,
             "from": true
@@ -12942,7 +12942,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -13039,21 +13039,21 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 420.5,
+            "x": 430.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 175.9,
+            "x": 174.7,
             "y": 197,
             "dead": false,
             "from": false
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 131.4,
             "dead": false,
             "from": true
@@ -13112,7 +13112,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -13209,21 +13209,21 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 426.5,
+            "x": 436.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 171.4,
+            "x": 170.2,
             "y": 197,
             "dead": false,
             "from": false
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 125.4,
             "dead": false,
             "from": true
@@ -13282,7 +13282,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -13379,21 +13379,21 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 432.5,
+            "x": 442.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 166.9,
+            "x": 165.7,
             "y": 197,
             "dead": false,
             "from": false
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 119.4,
             "dead": false,
             "from": true
@@ -13452,7 +13452,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -13549,21 +13549,21 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 438.5,
+            "x": 448.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 162.4,
+            "x": 161.2,
             "y": 197,
             "dead": false,
             "from": false
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 113.4,
             "dead": false,
             "from": true
@@ -13622,7 +13622,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -13719,21 +13719,21 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 444.5,
+            "x": 454.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 157.9,
+            "x": 156.7,
             "y": 197,
             "dead": false,
             "from": false
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 107.4,
             "dead": false,
             "from": true
@@ -13792,7 +13792,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -13889,21 +13889,21 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 450.5,
+            "x": 460.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 153.4,
+            "x": 152.2,
             "y": 197,
             "dead": false,
             "from": false
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 101.4,
             "dead": false,
             "from": true
@@ -13962,7 +13962,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -14059,21 +14059,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 456.5,
+            "x": 466.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 148.9,
-            "y": 197,
-            "dead": false,
-            "from": false
-          },
-          {
-            "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 95.4,
             "dead": false,
             "from": true
@@ -14132,7 +14125,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -14229,21 +14222,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 462.5,
+            "x": 472.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 144.4,
-            "y": 197,
-            "dead": false,
-            "from": false
-          },
-          {
-            "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 89.4,
             "dead": false,
             "from": true
@@ -14302,7 +14288,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -14399,21 +14385,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 468.5,
+            "x": 478.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 139.9,
-            "y": 197,
-            "dead": false,
-            "from": false
-          },
-          {
-            "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 83.4,
             "dead": false,
             "from": true
@@ -14472,7 +14451,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -14569,21 +14548,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 474.5,
+            "x": 484.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 135.4,
-            "y": 197,
-            "dead": false,
-            "from": false
-          },
-          {
-            "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 77.4,
             "dead": false,
             "from": true
@@ -14642,7 +14614,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -14739,21 +14711,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 480.5,
+            "x": 490.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 130.9,
-            "y": 197,
-            "dead": false,
-            "from": false
-          },
-          {
-            "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 71.4,
             "dead": false,
             "from": true
@@ -14812,7 +14777,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -14909,21 +14874,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 486.5,
+            "x": 496.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 126.4,
-            "y": 197,
-            "dead": false,
-            "from": false
-          },
-          {
-            "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 65.4,
             "dead": false,
             "from": true
@@ -14982,7 +14940,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -15079,14 +15037,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 492.5,
+            "x": 502.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 59.4,
             "dead": false,
             "from": true
@@ -15145,7 +15103,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -15242,14 +15200,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 498.5,
+            "x": 508.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 53.4,
             "dead": false,
             "from": true
@@ -15308,7 +15266,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -15405,14 +15363,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 504.5,
+            "x": 514.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 47.4,
             "dead": false,
             "from": true
@@ -15471,7 +15429,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -15568,14 +15526,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 510.5,
+            "x": 520.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 41.4,
             "dead": false,
             "from": true
@@ -15634,7 +15592,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -15731,14 +15689,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 516.5,
+            "x": 526.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 35.4,
             "dead": false,
             "from": true
@@ -15797,7 +15755,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -15894,14 +15852,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 522.5,
+            "x": 532.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 29.4,
             "dead": false,
             "from": true
@@ -15960,7 +15918,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -16057,14 +16015,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 528.5,
+            "x": 538.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 23.4,
             "dead": false,
             "from": true
@@ -16123,7 +16081,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -16220,14 +16178,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 534.5,
+            "x": 544.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 17.4,
             "dead": false,
             "from": true
@@ -16286,7 +16244,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -16383,14 +16341,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 540.5,
+            "x": 550.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 11.4,
             "dead": false,
             "from": true
@@ -16449,7 +16407,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -16546,14 +16504,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 546.5,
+            "x": 556.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 5.4,
             "dead": false,
             "from": true
@@ -16612,7 +16570,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -16709,14 +16667,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 552.5,
+            "x": 562.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": -0.6,
             "dead": false,
             "from": true
@@ -16775,7 +16733,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -16872,14 +16830,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 558.5,
+            "x": 568.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": -6.6,
             "dead": false,
             "from": true
@@ -16938,7 +16896,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -17035,14 +16993,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 564.5,
+            "x": 574.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": -12.6,
             "dead": false,
             "from": true
@@ -17101,7 +17059,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -17198,14 +17156,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 570.5,
+            "x": 580.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": -18.6,
             "dead": false,
             "from": true
@@ -17264,11 +17222,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 113.6,
+          "x": 139.1,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -17361,7 +17319,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 576.5,
+            "x": 586.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -17420,11 +17378,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 115.2,
+          "x": 141.2,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -17517,7 +17475,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 582.5,
+            "x": 592.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -17576,11 +17534,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 116.8,
+          "x": 143.3,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -17673,7 +17631,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 588.5,
+            "x": 598.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -17732,11 +17690,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 118.4,
+          "x": 145.4,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -17829,7 +17787,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 594.5,
+            "x": 604.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -17888,11 +17846,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 120,
+          "x": 147.5,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -17985,7 +17943,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 600.5,
+            "x": 610.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -18044,11 +18002,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 121.6,
+          "x": 149.6,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -18141,7 +18099,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 606.5,
+            "x": 616.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -18200,11 +18158,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 123.2,
+          "x": 151.7,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -18297,7 +18255,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 612.5,
+            "x": 622.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -18356,11 +18314,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 124.8,
+          "x": 153.8,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -18453,7 +18411,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 618.5,
+            "x": 628.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -18512,11 +18470,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 126.4,
+          "x": 155.9,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -18609,7 +18567,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 624.5,
+            "x": 634.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -18668,11 +18626,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 128,
+          "x": 158,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -18765,7 +18723,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 630.5,
+            "x": 640.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -18824,11 +18782,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 129.6,
+          "x": 160.1,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -18921,7 +18879,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 636.5,
+            "x": 646.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -18980,11 +18938,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 131.2,
+          "x": 162.2,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -19077,7 +19035,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 642.5,
+            "x": 652.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -19136,11 +19094,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 132.8,
+          "x": 164.3,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -19233,7 +19191,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 648.5,
+            "x": 658.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -19292,11 +19250,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 134.4,
+          "x": 166.4,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -19389,7 +19347,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 654.5,
+            "x": 664.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -19448,11 +19406,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -19545,7 +19503,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 660.5,
+            "x": 670.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -19604,11 +19562,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 137.6,
+          "x": 170.6,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -19701,7 +19659,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 666.5,
+            "x": 676.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -19760,11 +19718,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 139.2,
+          "x": 172.7,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -19857,7 +19815,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 672.5,
+            "x": 682.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -19916,11 +19874,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 140.8,
+          "x": 174.8,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -20013,7 +19971,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 678.5,
+            "x": 688.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -20072,11 +20030,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 142.4,
+          "x": 176.9,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -20169,7 +20127,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 684.5,
+            "x": 694.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -20228,11 +20186,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 144,
+          "x": 179,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -20325,7 +20283,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 690.5,
+            "x": 700.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -20384,11 +20342,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 145.6,
+          "x": 181.1,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -20481,7 +20439,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 696.5,
+            "x": 706.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -20540,11 +20498,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 147.2,
+          "x": 183.2,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -20637,7 +20595,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 702.5,
+            "x": 712.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -20696,11 +20654,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 148.8,
+          "x": 185.3,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -20793,7 +20751,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 708.5,
+            "x": 718.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -20852,11 +20810,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 150.4,
+          "x": 187.4,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -20949,7 +20907,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 714.5,
+            "x": 724.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -21008,11 +20966,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 152,
+          "x": 189.5,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -21105,7 +21063,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 720.5,
+            "x": 730.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -21164,11 +21122,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 153.6,
+          "x": 191.6,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -21261,7 +21219,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 726.5,
+            "x": 736.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -21320,11 +21278,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 155.2,
+          "x": 193.7,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -21417,7 +21375,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 732.5,
+            "x": 742.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -21476,11 +21434,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 156.8,
+          "x": 195.8,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -21573,7 +21531,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 738.5,
+            "x": 748.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -21632,11 +21590,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 158.4,
+          "x": 197.9,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -21729,7 +21687,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 744.5,
+            "x": 754.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -21788,11 +21746,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 160,
+          "x": 200,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -21885,7 +21843,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 750.5,
+            "x": 760.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -21944,7 +21902,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 160,
+          "x": 200,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -22041,7 +21999,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 756.5,
+            "x": 766.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -22100,7 +22058,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 160,
+          "x": 200,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -22197,7 +22155,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 762.5,
+            "x": 772.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -22256,7 +22214,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 160,
+          "x": 200,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -22353,7 +22311,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 768.5,
+            "x": 778.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -22412,7 +22370,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 160,
+          "x": 200,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -22509,7 +22467,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 774.5,
+            "x": 784.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -22568,7 +22526,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 160,
+          "x": 200,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -22665,7 +22623,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 780.5,
+            "x": 790.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -22724,7 +22682,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 160,
+          "x": 200,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -22821,7 +22779,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 786.5,
+            "x": 796.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -22880,7 +22838,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 160,
+          "x": 200,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -22977,7 +22935,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 792.5,
+            "x": 802.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -23036,7 +22994,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 160,
+          "x": 200,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -23133,7 +23091,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 798.5,
+            "x": 808.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -23192,7 +23150,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 160,
+          "x": 200,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -23289,7 +23247,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 804.5,
+            "x": 814.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -23348,7 +23306,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 160,
+          "x": 200,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -23445,7 +23403,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 810.5,
+            "x": 820.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -23504,11 +23462,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 158.4,
+          "x": 197.9,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -23601,7 +23559,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 816.5,
+            "x": 826.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -23660,11 +23618,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 156.8,
+          "x": 195.8,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -23757,7 +23715,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 822.5,
+            "x": 832.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -23816,11 +23774,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 155.2,
+          "x": 193.7,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -23913,7 +23871,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 828.5,
+            "x": 838.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -23972,11 +23930,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 153.6,
+          "x": 191.6,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -24069,7 +24027,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 834.5,
+            "x": 844.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -24128,11 +24086,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 152,
+          "x": 189.5,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -24225,7 +24183,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 840.5,
+            "x": 850.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -24284,11 +24242,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 150.4,
+          "x": 187.4,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -24381,7 +24339,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 846.5,
+            "x": 856.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -24440,11 +24398,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 148.8,
+          "x": 185.3,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -24537,7 +24495,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 852.5,
+            "x": 862.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -24596,11 +24554,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 147.2,
+          "x": 183.2,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -24693,7 +24651,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 858.5,
+            "x": 868.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -24752,11 +24710,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 145.6,
+          "x": 181.1,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -24849,7 +24807,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 864.5,
+            "x": 874.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -24915,11 +24873,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 144,
+          "x": 179,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -25012,7 +24970,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 870.5,
+            "x": 880.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -25078,11 +25036,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 142.4,
+          "x": 176.9,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -25175,7 +25133,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 876.5,
+            "x": 886.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -25241,11 +25199,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 140.8,
+          "x": 174.8,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -25338,7 +25296,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 882.5,
+            "x": 892.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -25404,11 +25362,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 139.2,
+          "x": 172.7,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -25501,7 +25459,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 888.5,
+            "x": 898.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -25567,11 +25525,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 137.6,
+          "x": 170.6,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -25664,7 +25622,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 894.5,
+            "x": 904.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -25730,11 +25688,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -25827,7 +25785,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 900.5,
+            "x": 910.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -25893,7 +25851,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -25990,7 +25948,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 906.5,
+            "x": 916.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -26056,7 +26014,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -26153,7 +26111,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 912.5,
+            "x": 922.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -26219,7 +26177,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -26316,7 +26274,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 918.5,
+            "x": 928.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -26382,7 +26340,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -26479,7 +26437,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 924.5,
+            "x": 934.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -26545,7 +26503,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -26642,7 +26600,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 930.5,
+            "x": 940.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -26708,7 +26666,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 194,
           "w": 14,
           "h": 14,
@@ -26805,7 +26763,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 936.5,
+            "x": 946.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -26871,7 +26829,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 194,
           "w": 14,
           "h": 14,
@@ -26968,7 +26926,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 942.5,
+            "x": 952.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -27034,7 +26992,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 194,
           "w": 14,
           "h": 14,
@@ -27131,7 +27089,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 948.5,
+            "x": 958.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -27197,7 +27155,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 194,
           "w": 14,
           "h": 14,
@@ -27294,7 +27252,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 954.5,
+            "x": 964.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -27360,7 +27318,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 194,
           "w": 14,
           "h": 14,
@@ -27457,7 +27415,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 960.5,
+            "x": 970.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -27523,7 +27481,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -27620,7 +27578,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 966.5,
+            "x": 976.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -27686,7 +27644,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -27783,7 +27741,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 972.5,
+            "x": 982.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -27849,7 +27807,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -27946,7 +27904,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 978.5,
+            "x": 988.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -28012,7 +27970,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -28109,7 +28067,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 984.5,
+            "x": 994.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -28175,7 +28133,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -28272,7 +28230,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 990.5,
+            "x": 1000.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -28338,7 +28296,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 178.3,
           "w": 14,
           "h": 22,
@@ -28435,7 +28393,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 996.5,
+            "x": 1006.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -28501,7 +28459,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 171.1,
           "w": 14,
           "h": 22,
@@ -28598,7 +28556,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1002.5,
+            "x": 1012.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -28664,7 +28622,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 164.4,
           "w": 14,
           "h": 22,
@@ -28761,7 +28719,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1008.5,
+            "x": 1018.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -28827,7 +28785,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 158.2,
           "w": 14,
           "h": 22,
@@ -28924,7 +28882,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1014.5,
+            "x": 1024.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -28990,7 +28948,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 152.5,
           "w": 14,
           "h": 22,
@@ -29087,7 +29045,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1020.5,
+            "x": 1030.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -29153,7 +29111,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 147.3,
           "w": 14,
           "h": 22,
@@ -29250,7 +29208,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1026.5,
+            "x": 1036.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -29316,7 +29274,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 142.6,
           "w": 14,
           "h": 22,
@@ -29413,7 +29371,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1032.5,
+            "x": 1042.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -29479,7 +29437,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 138.4,
           "w": 14,
           "h": 22,
@@ -29576,7 +29534,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1038.5,
+            "x": 1048.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -29642,7 +29600,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 134.7,
           "w": 14,
           "h": 22,
@@ -29739,7 +29697,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1044.5,
+            "x": 1054.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -29805,7 +29763,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 131.5,
           "w": 14,
           "h": 22,
@@ -29902,7 +29860,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1050.5,
+            "x": 1060.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -29968,7 +29926,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 128.8,
           "w": 14,
           "h": 22,
@@ -30065,7 +30023,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1056.5,
+            "x": 1066.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -30131,7 +30089,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 126.6,
           "w": 14,
           "h": 22,
@@ -30228,7 +30186,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1062.5,
+            "x": 1072.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -30294,7 +30252,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 124.9,
           "w": 14,
           "h": 22,
@@ -30391,7 +30349,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1068.5,
+            "x": 1078.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -30457,7 +30415,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 123.7,
           "w": 14,
           "h": 22,
@@ -30554,7 +30512,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1074.5,
+            "x": 1084.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -30620,7 +30578,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 123,
           "w": 14,
           "h": 22,
@@ -30717,7 +30675,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1080.5,
+            "x": 1090.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -30783,7 +30741,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 122.8,
           "w": 14,
           "h": 22,
@@ -30880,7 +30838,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1086.5,
+            "x": 1096.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -30946,7 +30904,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 123.1,
           "w": 14,
           "h": 22,
@@ -31043,7 +31001,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1092.5,
+            "x": 1102.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -31109,7 +31067,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 123.9,
           "w": 14,
           "h": 22,
@@ -31206,7 +31164,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1098.5,
+            "x": 1108.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -31272,7 +31230,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 125.2,
           "w": 14,
           "h": 22,
@@ -31369,7 +31327,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1104.5,
+            "x": 1114.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -31435,7 +31393,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 127,
           "w": 14,
           "h": 22,
@@ -31532,7 +31490,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1110.5,
+            "x": 1120.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -31598,7 +31556,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 129.3,
           "w": 14,
           "h": 22,
@@ -31695,7 +31653,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1116.5,
+            "x": 1126.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -31709,7 +31667,7 @@
           },
           {
             "t": "normal",
-            "x": 113.38,
+            "x": 145.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -31768,7 +31726,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 132.1,
           "w": 14,
           "h": 22,
@@ -31865,7 +31823,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1122.5,
+            "x": 1132.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -31879,7 +31837,7 @@
           },
           {
             "t": "normal",
-            "x": 107.38,
+            "x": 139.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -31938,7 +31896,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 135.4,
           "w": 14,
           "h": 22,
@@ -32035,7 +31993,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1128.5,
+            "x": 1138.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -32049,7 +32007,7 @@
           },
           {
             "t": "normal",
-            "x": 101.38,
+            "x": 133.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -32108,7 +32066,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 139.2,
           "w": 14,
           "h": 22,
@@ -32205,7 +32163,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1134.5,
+            "x": 1144.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -32219,7 +32177,7 @@
           },
           {
             "t": "normal",
-            "x": 95.38,
+            "x": 127.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -32278,7 +32236,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 143.5,
           "w": 14,
           "h": 22,
@@ -32375,7 +32333,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1140.5,
+            "x": 1150.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -32389,7 +32347,7 @@
           },
           {
             "t": "normal",
-            "x": 89.38,
+            "x": 121.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -32448,7 +32406,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 148.3,
           "w": 14,
           "h": 22,
@@ -32545,7 +32503,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1146.5,
+            "x": 1156.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -32559,7 +32517,7 @@
           },
           {
             "t": "normal",
-            "x": 83.38,
+            "x": 115.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -32618,7 +32576,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 153.6,
           "w": 14,
           "h": 22,
@@ -32715,7 +32673,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1152.5,
+            "x": 1162.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -32729,7 +32687,7 @@
           },
           {
             "t": "normal",
-            "x": 77.38,
+            "x": 109.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -32788,7 +32746,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 159.4,
           "w": 14,
           "h": 22,
@@ -32885,7 +32843,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1158.5,
+            "x": 1168.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -32899,7 +32857,7 @@
           },
           {
             "t": "normal",
-            "x": 71.38,
+            "x": 103.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -32958,7 +32916,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 165.7,
           "w": 14,
           "h": 22,
@@ -33055,7 +33013,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1164.5,
+            "x": 1174.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -33069,7 +33027,7 @@
           },
           {
             "t": "normal",
-            "x": 65.38,
+            "x": 97.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -33128,7 +33086,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 172.5,
           "w": 14,
           "h": 22,
@@ -33225,7 +33183,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1170.5,
+            "x": 1180.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -33239,7 +33197,7 @@
           },
           {
             "t": "normal",
-            "x": 59.38,
+            "x": 91.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -33298,7 +33256,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 179.8,
           "w": 14,
           "h": 22,
@@ -33395,7 +33353,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1176.5,
+            "x": 1186.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -33409,7 +33367,7 @@
           },
           {
             "t": "normal",
-            "x": 53.38,
+            "x": 85.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -33468,7 +33426,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -33565,7 +33523,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1182.5,
+            "x": 1192.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -33579,7 +33537,7 @@
           },
           {
             "t": "normal",
-            "x": 47.38,
+            "x": 79.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -33638,7 +33596,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -33735,7 +33693,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1188.5,
+            "x": 1198.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -33749,14 +33707,14 @@
           },
           {
             "t": "normal",
-            "x": 41.38,
+            "x": 73.88,
             "y": 118.46,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 116.9,
+            "x": 149.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -33815,7 +33773,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -33912,7 +33870,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1194.5,
+            "x": 1204.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -33926,14 +33884,14 @@
           },
           {
             "t": "normal",
-            "x": 35.38,
+            "x": 67.88,
             "y": 118.46,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 110.9,
+            "x": 143.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -33992,7 +33950,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -34089,7 +34047,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1200.5,
+            "x": 1210.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -34103,14 +34061,14 @@
           },
           {
             "t": "normal",
-            "x": 29.38,
+            "x": 61.88,
             "y": 118.46,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 104.9,
+            "x": 137.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -34169,7 +34127,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -34266,7 +34224,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1206.5,
+            "x": 1216.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -34280,14 +34238,14 @@
           },
           {
             "t": "normal",
-            "x": 23.38,
+            "x": 55.88,
             "y": 118.46,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 98.9,
+            "x": 131.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -34346,7 +34304,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -34443,7 +34401,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1212.5,
+            "x": 1222.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -34457,14 +34415,14 @@
           },
           {
             "t": "normal",
-            "x": 17.38,
+            "x": 49.88,
             "y": 118.46,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 92.9,
+            "x": 125.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -34523,7 +34481,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -34620,7 +34578,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1218.5,
+            "x": 1228.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -34634,14 +34592,14 @@
           },
           {
             "t": "normal",
-            "x": 11.38,
+            "x": 43.88,
             "y": 118.46,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 86.9,
+            "x": 119.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -34700,7 +34658,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -34797,7 +34755,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1224.5,
+            "x": 1234.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -34811,14 +34769,14 @@
           },
           {
             "t": "normal",
-            "x": 5.38,
+            "x": 37.88,
             "y": 118.46,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 80.9,
+            "x": 113.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -34877,7 +34835,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -34974,7 +34932,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1230.5,
+            "x": 1240.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -34988,14 +34946,14 @@
           },
           {
             "t": "normal",
-            "x": -0.62,
+            "x": 31.88,
             "y": 118.46,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 74.9,
+            "x": 107.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -35054,7 +35012,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -35151,7 +35109,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1236.5,
+            "x": 1246.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -35165,14 +35123,14 @@
           },
           {
             "t": "normal",
-            "x": -6.62,
+            "x": 25.88,
             "y": 118.46,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 68.9,
+            "x": 101.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -35231,7 +35189,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -35328,7 +35286,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1242.5,
+            "x": 1252.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -35342,14 +35300,14 @@
           },
           {
             "t": "normal",
-            "x": -12.62,
+            "x": 19.88,
             "y": 118.46,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 62.9,
+            "x": 95.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -35408,7 +35366,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -35505,7 +35463,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1248.5,
+            "x": 1258.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -35519,14 +35477,14 @@
           },
           {
             "t": "normal",
-            "x": -18.62,
+            "x": 13.88,
             "y": 118.46,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 56.9,
+            "x": 89.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -35585,7 +35543,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -35682,7 +35640,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1254.5,
+            "x": 1264.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -35696,7 +35654,14 @@
           },
           {
             "t": "normal",
-            "x": 50.9,
+            "x": 7.88,
+            "y": 118.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 83.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -35755,7 +35720,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -35852,7 +35817,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1260.5,
+            "x": 1270.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -35866,14 +35831,21 @@
           },
           {
             "t": "normal",
-            "x": 44.9,
+            "x": 1.88,
+            "y": 118.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 77.4,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 116.9,
+            "x": 149.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -35932,7 +35904,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -36029,7 +36001,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1266.5,
+            "x": 1276.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36043,14 +36015,21 @@
           },
           {
             "t": "normal",
-            "x": 38.9,
+            "x": -4.12,
+            "y": 118.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 71.4,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 110.9,
+            "x": 143.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36109,7 +36088,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -36206,7 +36185,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1272.5,
+            "x": 1282.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36220,14 +36199,21 @@
           },
           {
             "t": "normal",
-            "x": 32.9,
+            "x": -10.12,
+            "y": 118.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 65.4,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 104.9,
+            "x": 137.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36286,7 +36272,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -36383,7 +36369,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1278.5,
+            "x": 1288.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36397,14 +36383,21 @@
           },
           {
             "t": "normal",
-            "x": 26.9,
+            "x": -16.12,
+            "y": 118.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 59.4,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 98.9,
+            "x": 131.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36463,7 +36456,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -36560,7 +36553,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1284.5,
+            "x": 1294.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36574,14 +36567,14 @@
           },
           {
             "t": "normal",
-            "x": 20.9,
+            "x": 53.4,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 92.9,
+            "x": 125.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36640,7 +36633,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -36737,7 +36730,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1290.5,
+            "x": 1300.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36751,14 +36744,14 @@
           },
           {
             "t": "normal",
-            "x": 14.9,
+            "x": 47.4,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 86.9,
+            "x": 119.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36817,7 +36810,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -36914,7 +36907,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1296.5,
+            "x": 1306.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36928,14 +36921,14 @@
           },
           {
             "t": "normal",
-            "x": 8.9,
+            "x": 41.4,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 80.9,
+            "x": 113.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -36994,7 +36987,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -37091,7 +37084,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1302.5,
+            "x": 1312.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -37105,14 +37098,14 @@
           },
           {
             "t": "normal",
-            "x": 2.9,
+            "x": 35.4,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 74.9,
+            "x": 107.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -37171,7 +37164,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -37268,7 +37261,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1308.5,
+            "x": 1318.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -37282,14 +37275,14 @@
           },
           {
             "t": "normal",
-            "x": -3.1,
+            "x": 29.4,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 68.9,
+            "x": 101.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -37348,7 +37341,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -37445,7 +37438,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1314.5,
+            "x": 1324.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -37459,14 +37452,14 @@
           },
           {
             "t": "normal",
-            "x": -9.1,
+            "x": 23.4,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 62.9,
+            "x": 95.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -37525,7 +37518,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -37622,7 +37615,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1320.5,
+            "x": 1330.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -37636,14 +37629,14 @@
           },
           {
             "t": "normal",
-            "x": -15.1,
+            "x": 17.4,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 56.9,
+            "x": 89.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -37702,7 +37695,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -37799,7 +37792,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1326.5,
+            "x": 1336.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -37813,7 +37806,14 @@
           },
           {
             "t": "normal",
-            "x": 50.9,
+            "x": 11.4,
+            "y": 178.12,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 83.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -37872,7 +37872,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -37969,7 +37969,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1332.5,
+            "x": 1342.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -37983,7 +37983,14 @@
           },
           {
             "t": "normal",
-            "x": 44.9,
+            "x": 5.4,
+            "y": 178.12,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 77.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -38042,7 +38049,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -38139,7 +38146,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1338.5,
+            "x": 1348.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -38153,7 +38160,14 @@
           },
           {
             "t": "normal",
-            "x": 38.9,
+            "x": -0.6,
+            "y": 178.12,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 71.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -38212,7 +38226,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -38309,7 +38323,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1344.5,
+            "x": 1354.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -38323,7 +38337,14 @@
           },
           {
             "t": "normal",
-            "x": 32.9,
+            "x": -6.6,
+            "y": 178.12,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 65.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -38382,7 +38403,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -38479,7 +38500,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1350.5,
+            "x": 1360.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -38493,7 +38514,14 @@
           },
           {
             "t": "normal",
-            "x": 26.9,
+            "x": -12.6,
+            "y": 178.12,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 59.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -38552,7 +38580,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -38649,7 +38677,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1356.5,
+            "x": 1366.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -38663,7 +38691,14 @@
           },
           {
             "t": "normal",
-            "x": 20.9,
+            "x": -18.6,
+            "y": 178.12,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 53.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -38712,5 +38747,5 @@
       }
     }
   ],
-  "hash": "e1fc6e3c17f8dad179617def19408e17"
+  "hash": "adc624466b36140d3342a83088fbee58"
 }

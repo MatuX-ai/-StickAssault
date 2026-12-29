@@ -18,7 +18,7 @@
     "shake": 0,
     "flash": 0,
     "player": {
-      "x": 136,
+      "x": 168.5,
       "y": 186,
       "w": 14,
       "h": 22,
@@ -115,7 +115,7 @@
     "bullets": [
       {
         "t": "normal",
-        "x": 1356.5,
+        "x": 1366.5,
         "y": 178.12,
         "dead": false,
         "from": true
@@ -129,7 +129,14 @@
       },
       {
         "t": "normal",
-        "x": 20.9,
+        "x": -18.6,
+        "y": 178.12,
+        "dead": false,
+        "from": true
+      },
+      {
+        "t": "normal",
+        "x": 53.4,
         "y": 178.12,
         "dead": false,
         "from": true
@@ -176,7 +183,7 @@
     "explosions": [],
     "bubbles": 0
   },
-  "opsCount": 5175,
+  "opsCount": 5192,
   "checkpoints": [
     {
       "frame": 30,
@@ -189,11 +196,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 65.6,
+          "x": 76.1,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -207,7 +214,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 310.4,
+            "x": 309.2,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -286,7 +293,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 96.5,
+            "x": 106.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -334,7 +341,7 @@
         "bubbles": 0
       },
       "ops": 4991,
-      "opsHash": "227057cfd2859786b3868443bc8f4da6"
+      "opsHash": "5e678d273a6c6419e3d7f8198fc68f56"
     },
     {
       "frame": 60,
@@ -347,7 +354,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 129.3,
           "w": 14,
           "h": 22,
@@ -365,7 +372,7 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 292.4,
+            "x": 291.2,
             "y": 188,
             "alive": true,
             "hp": 1
@@ -444,14 +451,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 276.5,
+            "x": 286.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 283.9,
+            "x": 282.7,
             "y": 197,
             "dead": false,
             "from": false
@@ -499,7 +506,7 @@
         "bubbles": 0
       },
       "ops": 5171,
-      "opsHash": "9b662897d760b7a927bee3e90a9fb88d"
+      "opsHash": "eb5ce1c2aad6db88787d2ce913a6fbff"
     },
     {
       "frame": 90,
@@ -512,7 +519,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 112,
+          "x": 137,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -609,21 +616,14 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 456.5,
+            "x": 466.5,
             "y": 178.12,
             "dead": false,
             "from": true
           },
           {
             "t": "normal",
-            "x": 148.9,
-            "y": 197,
-            "dead": false,
-            "from": false
-          },
-          {
-            "t": "normal",
-            "x": 121.78,
+            "x": 146.78,
             "y": 95.4,
             "dead": false,
             "from": true
@@ -670,8 +670,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5175,
-      "opsHash": "a004094f11a9fcc98243d1744bef8ab7"
+      "ops": 5158,
+      "opsHash": "fc472dbd270e8e99a3ad2aa6227ba9f3"
     },
     {
       "frame": 120,
@@ -684,11 +684,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 129.6,
+          "x": 160.1,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": 1.6,
+          "vx": 2.1,
           "vy": 0,
           "alive": true,
           "dir": 1,
@@ -781,7 +781,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 636.5,
+            "x": 646.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -829,7 +829,7 @@
         "bubbles": 0
       },
       "ops": 5141,
-      "opsHash": "b160870add41f5b5ecf29cb9cc9dd152"
+      "opsHash": "7ae71e224913c6bfa064cf692dede0d8"
     },
     {
       "frame": 150,
@@ -842,11 +842,11 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 158.4,
+          "x": 197.9,
           "y": 186,
           "w": 14,
           "h": 22,
-          "vx": -1.6,
+          "vx": -2.1,
           "vy": 0,
           "alive": true,
           "dir": -1,
@@ -939,7 +939,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 816.5,
+            "x": 826.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -987,7 +987,7 @@
         "bubbles": 0
       },
       "ops": 5141,
-      "opsHash": "7a103090aab3fc317e1f656147661bdd"
+      "opsHash": "149a64e5225c806e9e71464955067f15"
     },
     {
       "frame": 180,
@@ -1000,7 +1000,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 178.3,
           "w": 14,
           "h": 22,
@@ -1097,7 +1097,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 996.5,
+            "x": 1006.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -1152,7 +1152,7 @@
         "bubbles": 0
       },
       "ops": 5166,
-      "opsHash": "656a2b559d232ab888fc2c0ff9c1568b"
+      "opsHash": "42debd1d399540e129dbe3edfb8084ef"
     },
     {
       "frame": 210,
@@ -1165,7 +1165,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 179.8,
           "w": 14,
           "h": 22,
@@ -1262,7 +1262,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1176.5,
+            "x": 1186.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -1276,7 +1276,7 @@
           },
           {
             "t": "normal",
-            "x": 53.38,
+            "x": 85.88,
             "y": 118.46,
             "dead": false,
             "from": true
@@ -1324,7 +1324,7 @@
         "bubbles": 0
       },
       "ops": 5183,
-      "opsHash": "9b40b26c536201cb3c4daddc235691b0"
+      "opsHash": "5b5685d1c7a3dee9f8933048542392fb"
     },
     {
       "frame": 240,
@@ -1337,7 +1337,7 @@
         "shake": 0,
         "flash": 0,
         "player": {
-          "x": 136,
+          "x": 168.5,
           "y": 186,
           "w": 14,
           "h": 22,
@@ -1434,7 +1434,7 @@
         "bullets": [
           {
             "t": "normal",
-            "x": 1356.5,
+            "x": 1366.5,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -1448,7 +1448,14 @@
           },
           {
             "t": "normal",
-            "x": 20.9,
+            "x": -18.6,
+            "y": 178.12,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "normal",
+            "x": 53.4,
             "y": 178.12,
             "dead": false,
             "from": true
@@ -1495,8 +1502,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5175,
-      "opsHash": "3a74be2b585c14d05cec82b602477a5c"
+      "ops": 5192,
+      "opsHash": "069bde99742472c5ffbac7d37229bbae"
     }
   ],
   "pointerCheck": {
@@ -1520,5 +1527,5 @@
     "e": -170.66666666666663,
     "f": 0
   },
-  "hash": "4e550ea111d9207bbfa0e045fdd49eb3"
+  "hash": "a2443fdff2634a374efc51d08d4cc2eb"
 }

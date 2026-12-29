@@ -6,9 +6,9 @@ export const GRAVITY = 0.5
 export const MAX_FALL = 9
 
 // 玩家
-export const PLAYER_SPEED = 1.6
-export const JUMP_POWER = 8.2 // 60Hz 下平地滞空 32 帧 (约 0.53s), 跳距约 51px 仍可跨 3 格坑
-export const AIR_SPEED_MULT = 1.0 // 空中水平速度倍率 (不快于地面, 保持跳距够跨 3 格坑)
+export const PLAYER_SPEED = 2.1 // 平地/空中同速, 32 帧滞空跳距约 67px (4.2 格), 跨 3 格沟留 1 格余量
+export const JUMP_POWER = 8.2 // 60Hz 下平地滞空 32 帧 (约 0.53s)
+export const AIR_SPEED_MULT = 1.0 // 空中水平速度倍率 (与地面相同, 保持原版手感)
 // 空翻: 跳跃时身体绕中心旋转的角速度 (弧度/帧)
 // 目标是**一次跳跃正好转满 360°**: 滞空 32 帧, 首个离地帧开始转,
 // 因此每帧 2π/31 ≈ 0.2027 rad, 32 帧落地时恰好转过一整圈。
