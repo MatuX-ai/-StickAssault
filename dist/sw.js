@@ -1,11 +1,13 @@
 // Service Worker - 离线缓存 (网络优先, 失败回退缓存)
 // 路径全部相对于 SW 作用域, 兼容部署在域名根目录或子路径 (如 /game/)
-const CACHE_NAME = 'stick-assault-v5';
+const CACHE_NAME = 'stick-assault-v6';
 // SW 作用域 = 其所在目录, 因此 './' 即作用域根, 天然兼容子路径部署
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
   './manifest.json'
 ];
 

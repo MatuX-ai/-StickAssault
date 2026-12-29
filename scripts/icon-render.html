@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>图标渲染 — STICK ASSAULT</title>
+<style>
+  body { background: #0b1020; color: #fcfcfc; font: 12px/1.5 monospace; margin: 0; padding: 16px; }
+  canvas { display: block; image-rendering: pixelated; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module">
+// 站点图标渲染器 (开发辅助工具, 不参与生产构建)
+// 用游戏本体同一套角色绘制代码渲染火柴人图标, 保证与游戏风格一致。
+import { drawPlayer } from '../src/game/engine/Sprites.js'
+import { PLAYER_W, PLAYER_H, COLORS } from '../src/game/constants.js'
+
+const BG = '#0b1020'
+const BAND = '#fc2848'
+const CYAN = '#28e8fc'
+
+function renderIcon(size) {
+  const c = document.createElement('canvas')
+  c.width = size; c.height = size
+  const ctx = c.getContext('2d')
+  ctx.imageSmoothingEnabled = false
+
+  // 背景: 深蓝底 + 顶部红色细带 (呼应菜单夜色与红头带)
+  ctx.fillStyle = BG
+  ctx.fillRect(0, 0, size, size)
+  ctx.fillStyle = 'rgba(252,40,72,0.85)'
+  ctx.fillRect(0, 0, size, Math.max(2, Math.round(size * 0.035)))
+
+  // 背景星点 (菜单同款简笔十字星)
+  ctx.strokeStyle = 'rgba(252,252,252,0.22)'
+  ctx.lineWidth = Math.max(1, size / 96)
+  const stars = [[0.16, 0.28], [0.84, 0.2], [0.74, 0.42], [0.26, 0.55], [0.9, 0.62]]
+  for (const [fx, fy] of stars) {
+    const x = fx * size, y = fy * size, r = size * 0.022
+    ctx.beginPath()
+    ctx.moveTo(x - r, y); ctx.lineTo(x + r, y)
+    ctx.moveTo(x, y - r); ctx.lineTo(x, y + r)
+    ctx.stroke()
+  }
+
+  // 主体光晕
+  const g = ctx.createRadialGradient(size * 0.46, size * 0.5, size * 0.04, size * 0.46, size * 0.5, size * 0.5)
+  g.addColorStop(0, 'rgba(252,40,72,0.30)')
+  g.addColorStop(1, 'rgba(252,40,72,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, size, size)
+
+  // 地面线
+  const groundY = size * 0.86
+  ctx.strokeStyle = 'rgba(252,252,252,0.20)'
+  ctx.lineWidth = Math.max(1, size / 96)
+  ctx.beginPath()
+  ctx.moveTo(size * 0.08, groundY + 0.5)
+  ctx.lineTo(size * 0.92, groundY + 0.5)
+  ctx.stroke()
+
+  // 角色: 站姿持枪斜举 (面向右), 与游戏内绘制完全一致
+  // 注意: drawPlayer 以 (x, y) 为碰撞盒左上角, 但视觉上脚在 y+h、头顶在 y-h
+  //       (实际绘制高度为碰撞盒的 2 倍), 因此纵向定位要让"脚"落在地面线上。
+  // 图标用**亮白**剪影 + 青色枪身 (游戏内为深灰/黑), 让小尺寸下也能一眼认出。
+  // 仅临时改 COLORS 副本的取值, 渲染后立即还原, 不影响游戏本体。
+  const origBody = COLORS.mineBody
+  const origHair = COLORS.playerHair
+  COLORS.mineBody = '#f4f8fc'
+  COLORS.playerHair = CYAN
+  const scale = (size * 0.34) / PLAYER_H
+  const w = PLAYER_W * scale
+  const h = PLAYER_H * scale
+  const x = size * 0.42 - w / 2
+  const y = groundY - h
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(scale, scale)
+  drawPlayer(ctx, 0, 0, PLAYER_W, PLAYER_H, 1, 'stand', -0.75, 0, 'S', 0, null, 'red')
+  ctx.restore()
+  COLORS.mineBody = origBody
+  COLORS.playerHair = origHair
+
+  // 枪口火花 (小十字), 强化"射击"识别
+  ctx.strokeStyle = CYAN
+  ctx.lineWidth = Math.max(1, size / 96)
+  const mx = size * 0.72, my = size * 0.34, mr = size * 0.032
+  ctx.beginPath()
+  ctx.moveTo(mx - mr, my); ctx.lineTo(mx + mr, my)
+  ctx.moveTo(mx, my - mr); ctx.lineTo(mx, my + mr)
+  ctx.stroke()
+
+  return c
+}
+
+const stage = document.getElementById('stage')
+for (const size of [192, 512, 180]) {
+  const c = renderIcon(size)
+  stage.appendChild(c)
+}
+window.__renderIcon = (size) => renderIcon(size).toDataURL('image/png')
+
+// 回传 PNG 到截图服务 (scripts/shot-server.mjs, 默认端口 4180)
+async function upload(name, size) {
+  try {
+    const data = renderIcon(size).toDataURL('image/png')
+    await fetch('http://127.0.0.1:4180/shot?name=' + encodeURIComponent(name), {
+      method: 'POST', body: data
+    })
+  } catch (e) { /* 服务未启动时忽略 */ }
+}
+window.__uploadIcon = upload
+</script>
+</body>
+</html>
