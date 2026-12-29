@@ -134,7 +134,7 @@ async function main() {
       (r.hipY - p.head.y) > 10 && (r.hipY - p.head.y) < 22, `${(r.hipY - p.head.y).toFixed(1)}`)
   }
 
-  console.log('\n=== E. crouch: 深蹲 ===')
+  console.log('\n=== E. crouch: 弓箭步 ===')
   {
     const c = rig('crouch', 0)
     const s = rig('stand', 0)
@@ -145,24 +145,37 @@ async function main() {
     const sTop = s.points.head.y - s.points.headRadius
     const sBot = Math.max(s.points.footL.y, s.points.footR.y)
     const ratio = cH / (sBot - sTop)
-    check(`蹲姿视觉高 ${cH.toFixed(1)}px = 站立的 ${(ratio * 100).toFixed(0)}% (目标 58-68%)`,
-      ratio >= 0.58 && ratio <= 0.68, `${(ratio * 100).toFixed(0)}%`)
+    check(`蹲姿视觉高 ${cH.toFixed(1)}px = 站立的 ${(ratio * 100).toFixed(0)}% (目标 62-74%)`,
+      ratio >= 0.62 && ratio <= 0.74, `${(ratio * 100).toFixed(0)}%`)
     check(`头明显低于站立 (低 ${(cp.head.y - s.points.head.y).toFixed(1)}px)`,
       cp.head.y - s.points.head.y > 8)
-    const shinR = abs(c.pose, 'shin.R')
-    check(`小腿向后下折 (小腿角 ${shinR.toFixed(1)}°, 目标 85-105°)`, shinR > 80 && shinR < 110, `${shinR.toFixed(1)}`)
-    // 关键回归: 头必须在髋的**上方** (旧实现把头甩到身前 13px, 整个人糊成一团)
+    // 弓箭步: 躯干前倾 (头在髋前方), 越前倾越有弓步张力
     const headDx = cp.head.x - cp.hip.x
-    check(`头在髋正上方 (水平偏移 ${headDx.toFixed(1)}px, 目标 < 4px)`, Math.abs(headDx) < 4,
+    check(`躯干前倾, 头在髋前方 ${headDx.toFixed(1)}px (目标 6-14px)`, headDx > 6 && headDx < 14,
       `${headDx.toFixed(1)}`)
+    // 关键回归: 两脚必须**前后拉开** (旧实现是双腿并蹲, 间距仅 2.3px, 剪影糊成一团)
+    const frontDx = cp.footR.x - cp.hip.x
+    const backDx = cp.footL.x - cp.hip.x
+    const sep = cp.footR.x - cp.footL.x
+    check(`前脚在髋前方 ${frontDx.toFixed(1)}px (目标 4-14px)`, frontDx > 4 && frontDx < 14,
+      `${frontDx.toFixed(1)}`)
+    check(`后脚在髋后方 ${backDx.toFixed(1)}px (目标 -18~-6px)`, backDx < -6 && backDx > -18,
+      `${backDx.toFixed(1)}`)
+    check(`两脚前后拉开 ${sep.toFixed(1)}px (目标 18-30px, 旧实现仅 2.3px)`,
+      sep > 18 && sep < 30, `${sep.toFixed(1)}`)
+    // 前腿深屈 (承重), 后腿蹬直 (支撑) —— 膝盖只向前弯
+    const bendR = abs(c.pose, 'shin.R') - abs(c.pose, 'thigh.R')
+    const bendL = abs(c.pose, 'shin.L') - abs(c.pose, 'thigh.L')
+    check(`前腿膝弯曲 ${bendR.toFixed(1)}° (目标 90-110°, 深屈承重)`, bendR >= 90 && bendR <= 110,
+      `${bendR.toFixed(1)}`)
+    check(`后腿膝弯曲 ${bendL.toFixed(1)}° (目标 60-80°, 蹬直支撑)`, bendL >= 60 && bendL <= 80,
+      `${bendL.toFixed(1)}`)
+    // 后腿必须比前腿更直 (弓箭步的核心特征)
+    check(`后腿比前腿更直 (支撑腿蹬直)`, bendL < bendR, `${bendL.toFixed(1)} < ${bendR.toFixed(1)}`)
     // 脚掌必须平贴地面 (不能"踮脚")
     const footR = abs(c.pose, 'foot.R')
     check(`脚掌平贴地面 (脚掌角 ${footR.toFixed(1)}°, 目标 -15~15°)`, Math.abs(footR) < 15,
       `${footR.toFixed(1)}`)
-    // 脚要落在髋前方 (重心在脚下, 不能前栽)
-    const footDx = cp.footR.x - cp.hip.x
-    check(`脚落在髋前方 ${footDx.toFixed(1)}px (目标 8-18px)`, footDx > 8 && footDx < 18,
-      `${footDx.toFixed(1)}`)
   }
 
   console.log('\n=== E2. prone: 卧倒 (身体贴地) ===')
