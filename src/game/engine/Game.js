@@ -1,6 +1,7 @@
 import {
   GAME_WIDTH, GAME_HEIGHT, COLORS, INVULN_FRAMES, WEAPONS, DEFAULT_WEAPON,
-  FALCON_LETTER, FALCON_MECH_DAMAGE, EXTRA_LIFE_THRESHOLDS, CONTINUES_MAX
+  FALCON_LETTER, FALCON_MECH_DAMAGE, EXTRA_LIFE_THRESHOLDS, CONTINUES_MAX,
+  COMBO_TIMEOUT_FRAMES, COMBO_MULT_STEP, COMBO_MULT_MAX, COMBO_FLASH_FRAMES
 } from '../constants.js'
 import platform from '../../platform/index.js'
 import { Input } from './Input.js'
@@ -13,7 +14,7 @@ import { Boss } from '../entities/Boss.js'
 import { Bullet } from '../entities/Bullet.js'
 import { PowerUp } from '../entities/PowerUp.js'
 import { Explosion } from '../entities/Explosion.js'
-import { drawBubble, initSprites } from './Sprites.js'
+import { drawBubble, drawHelicopter, initSprites } from './Sprites.js'
 import { CanvasUI } from './CanvasUI.js'
 
 // 主游戏控制器
@@ -62,6 +63,39 @@ export class Game {
     this.checkpoint = { level: 1, x: 0, y: 0, index: -1 } // 最近通过的检查点
     this.bosses = []
     this.activeBoss = null
+    // 击杀连击 Combo (仅内存, 不进 levelStartSnapshot; 重试/死亡清零)
+    this.combo = 0
+    this.comboTimer = 0
+    this.comboFlash = 0
+    this.comboBest = 0
+    // 第一关开场直升机空降演出 (仅新开局, 不改变核心物理)
+    this.intro = null
+  }
+
+  // === 击杀连击 Combo ===
+  resetCombo() {
+    this.combo = 0
+    this.comboTimer = 0
+    this.comboFlash = 0
+  }
+
+  // 连击得分倍率: 1 连 x1, 每多 1 连 +0.1, 上限 x2
+  getComboMultiplier() {
+    return Math.min(COMBO_MULT_MAX, 1 + Math.max(0, this.combo - 1) * COMBO_MULT_STEP)
+  }
+
+  // 仅由 handleEnemyKilled 调用 (击杀计数, 命中不计数)
+  registerKill() {
+    this.combo++
+    this.comboTimer = COMBO_TIMEOUT_FRAMES
+    this.comboFlash = COMBO_FLASH_FRAMES
+    if (this.combo > this.comboBest) this.comboBest = this.combo
+    // 连击升级升调短音 (复用现有 tone 原语, 不新增资源)
+    if (this.audio && this.audio.ctx) {
+      const freq = 440 + Math.min(this.combo, 10) * 55
+      this.audio.tone(freq, 0.05, 'square', 0.12)
+    }
+    this.emit()
   }
 
   // 最高分持久化 (经 platform 抽象, web 落 localStorage, 小游戏端空实现)
@@ -96,6 +130,7 @@ export class Game {
       this.extraLifeIndex++
       this.player.lives++
       this.audio.powerUp()
+      this.audio.voice('extraLife') // 1UP 奖命: "哇哈，加命，加命"
     }
     this.emit()
   }
@@ -154,7 +189,7 @@ export class Game {
     this.currentLevel = 1
     this.finished = opts.finished != null ? opts.finished : 0
     this.continuesLeft = CONTINUES_MAX
-    this.loadLevel(1, { fresh: true })
+    this.loadLevel(1, { fresh: true, introDrop: true })
   }
 
   // 调试用: 直接跳到指定关卡 (通过 URL 参数 ?level=N 触发)
@@ -235,10 +270,22 @@ export class Game {
     const prevLives = (opts.fresh || !this.player) ? 3 : this.player.lives
     const prevWeapon = (opts.fresh || !this.player) ? DEFAULT_WEAPON : this.player.weapon
     this.player = new Player(ps.x, ps.y)
+    // 第一关新开局: 直升机飞过, 主角挂在机腹, 飞到起点上方后跳下
+    if (opts.introDrop && levelNum === 1) {
+      this.intro = {
+        elapsed: 0, duration: 160, dropAt: 22, dropped: false,
+        heliX: -96, heliY: 62, speed: 4.2 // 第 22 帧机身中心恰好到主角正上方
+      }
+      this.player.y = this.intro.heliY + 22
+      this.player.state = 'jump'
+    } else {
+      this.intro = null
+    }
     this.player.lives = prevLives
     this.player.weapon = prevWeapon
     this.player.variant = this.playerVariant
     this.player.invuln = INVULN_FRAMES // 开局无敌约 1.83 秒
+    this.resetCombo() // 每关从 0 开始, 不继承上一关连击
     // 检查点: 续关可指定恢复点, 否则为本关起点
     const cps = this.level.data.checkpoints || []
     const cp = opts.checkpoint && opts.checkpoint.level === levelNum ? opts.checkpoint : null
@@ -251,12 +298,16 @@ export class Game {
     }
     this.setState('playing')
     this.audio.startMusic()
+    if (!this.intro) this.audio.voice('hereICome') // 从上方跳下: "我来啦！"
     this.emit()
   }
 
   setState(s) {
     this.state = s
-    if (s !== 'playing') this.audio.stopMusic()
+    if (s !== 'playing') {
+      this.audio.stopMusic()
+      this.resetCombo() // 暂停/结算/菜单/关卡过渡时清零
+    }
     this.emit()
   }
 
@@ -335,6 +386,7 @@ export class Game {
   returnToMenu() {
     this.audio.stopMusic()
     this.input.releaseAll()
+    this.intro = null
     this.setState('menu')
   }
 
@@ -417,6 +469,33 @@ export class Game {
       return
     }
 
+    // 连击超时与高亮计时 (仅 playing 帧推进)
+    if (this.comboTimer > 0) {
+      this.comboTimer--
+      if (this.comboTimer <= 0) this.resetCombo()
+    }
+    if (this.comboFlash > 0) this.comboFlash--
+
+    // 第一关开场: 直升机飞过 (前 22 帧主角挂在机腹), 随后跳下进入正常玩法
+    if (this.intro) {
+      const intro = this.intro
+      intro.elapsed++
+      intro.heliX = -96 + intro.elapsed * intro.speed
+      if (!intro.dropped) {
+        this.player.x = this.level.data.playerStart.x
+        this.player.y = intro.heliY + 22
+        this.player.vy = 0
+        this.player.state = 'jump'
+        if (intro.elapsed >= intro.dropAt) {
+          intro.dropped = true
+          this.audio.jump()
+          this.audio.voice('hereICome')
+        }
+        return
+      }
+      if (intro.elapsed >= intro.duration) this.intro = null
+    }
+
     // 玩家更新
     if (this.godMode) this.player.invuln = 999
 
@@ -435,6 +514,7 @@ export class Game {
       }
       this.bullets.push(new Bullet(x, y, vx, vy, c, t, fp, extra))
     })
+    if (!this.player.alive) this.resetCombo() // 玩家死亡清零
 
     // 检查点推进 (死亡/续关从最近通过的检查点重开)
     const cps = this.level.data.checkpoints || []
@@ -467,7 +547,7 @@ export class Game {
     if (this.player.alive) {
       const cacti = this.level.getHazardTiles(this.player.x, this.player.y, this.player.w, this.player.h)
       if (cacti.some(t => this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, t.x, t.y, t.w, t.h))) {
-        if (this.player.takeHit(this.audio)) {
+        if (this.player.takeHit(this.audio, 'oops')) { // 仙人掌扎到: "我去"
           this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
           this.shake = 12
           this.emit()
@@ -504,6 +584,7 @@ export class Game {
       if (this.player.lives > 0) {
         const cp = this.checkpoint
         this.player.reset(cp.x, cp.y)
+        this.audio.voice('hereICome') // 复活从上方落下: "我来啦！"
         this.bullets = this.bullets.filter(b => b.fromPlayer && !b.dead)
         this.emit()
       } else {
@@ -698,7 +779,8 @@ export class Game {
   handleEnemyKilled(e) {
     const big = e.type === 'turret' || e.type === 'mech' || e.type === 'octopus' || e.type === 'deepmech' || e.type === 'mine'
     this.explosions.push(new Explosion(e.x + e.w / 2, e.y + e.h / 2, big))
-    this.addScore(e.score)
+    this.registerKill()
+    this.addScore(Math.round(e.score * this.getComboMultiplier()))
     if (e.type === 'boss' || e.type === 'deepmech') this.onBossDefeated(e)
     if (e.isGuard) this.checkGuardsCleared()
   }
@@ -849,6 +931,8 @@ export class Game {
 
     // 关卡 (传递 frame 用于水下背景动画)
     this.level.draw(ctx, this.camera, this.frame)
+    // 第一关开场直升机 (屏幕坐标, 飞过后自动消失)
+    if (this.intro) drawHelicopter(ctx, this.intro.heliX, this.intro.heliY, this.frame)
     // 道具
     for (const p of this.powerUps) p.draw(ctx, this.camera)
     // 敌人

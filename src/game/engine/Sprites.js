@@ -1371,3 +1371,71 @@ export function drawMenuPortrait(ctx, ox, oy) {
   ctx.stroke()
   ctx.restore()
 }
+
+// 第一关开场直升机: 简笔/像素风 (向右飞行), 主角从机腹跳下
+// (x, y) 为机身左上角逻辑坐标, frame 驱动旋翼转动
+export function drawHelicopter(ctx, x, y, frame) {
+  ctx.save()
+  ctx.translate(x, y)
+  const body = '#3a4a3c'
+  const dark = '#243028'
+  const accent = '#fc2848'
+  const glass = '#28e8fc'
+  // 主旋翼 (横向往复, 表现高速旋转)
+  const blade = 24 + Math.sin(frame * 0.9) * 8
+  ctx.strokeStyle = '#e8eef4'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(32 - blade, -2)
+  ctx.lineTo(32 + blade, -2)
+  ctx.stroke()
+  ctx.strokeStyle = dark
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(32, -2); ctx.lineTo(32, 3)
+  ctx.stroke()
+  // 尾梁 + 尾翼
+  ctx.fillStyle = body
+  ctx.fillRect(0, 7, 20, 5)
+  ctx.fillRect(0, 2, 4, 14)
+  // 尾桨
+  const tailSpin = Math.sin(frame * 1.2) * 5
+  ctx.strokeStyle = '#e8eef4'
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.moveTo(-2, 6 - tailSpin); ctx.lineTo(-2, 6 + tailSpin)
+  ctx.stroke()
+  // 机身 (用 arc + scale 画椭圆, 兼容最小 Canvas 桩)
+  ctx.save()
+  ctx.translate(36, 10)
+  ctx.scale(1, 8 / 18)
+  ctx.fillStyle = body
+  ctx.beginPath()
+  ctx.arc(0, 0, 18, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.strokeStyle = dark
+  ctx.lineWidth = 1
+  ctx.stroke()
+  ctx.restore()
+  // 机头座舱玻璃 (朝右)
+  ctx.save()
+  ctx.translate(46, 9)
+  ctx.scale(1, 5 / 7)
+  ctx.fillStyle = glass
+  ctx.beginPath()
+  ctx.arc(0, 0, 7, -Math.PI * 0.6, Math.PI * 0.6)
+  ctx.fill()
+  ctx.restore()
+  // 红色识别条纹
+  ctx.fillStyle = accent
+  ctx.fillRect(24, 12, 18, 2)
+  // 起落滑橇
+  ctx.strokeStyle = dark
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.moveTo(24, 17); ctx.lineTo(24, 21)
+  ctx.moveTo(48, 17); ctx.lineTo(48, 21)
+  ctx.moveTo(20, 21); ctx.lineTo(52, 21)
+  ctx.stroke()
+  ctx.restore()
+}

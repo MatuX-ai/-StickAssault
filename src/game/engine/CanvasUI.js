@@ -350,6 +350,8 @@ export class CanvasUI {
 
     // Boss 血条 (复用 HUD 面板样式, 仅在 Boss 激活时出现)
     this.renderBossBar(ctx, game)
+    // 击杀连击 Combo (右上角, 与 HUD/Boss 血条互不重叠)
+    this.renderCombo(ctx, game)
 
     // 顶部暂停按钮
     this.renderIconButton(ctx, RECT.pause, game.state === 'paused' ? 'play' : 'pause', false)
@@ -395,6 +397,30 @@ export class CanvasUI {
     ctx.strokeStyle = 'rgba(252,252,252,0.35)'
     ctx.lineWidth = 1
     ctx.strokeRect(barX + 0.5, barY + 0.5, barW - 1, barH - 1)
+    ctx.restore()
+  }
+
+  // 击杀连击面板: 位于 WPN/暂停按钮右侧、音效按钮左侧, 与 Boss 血条 (y=26..44) 不重叠
+  renderCombo(ctx, game) {
+    if (game.combo <= 0) return
+    const fade = game.comboTimer < 45 ? Math.max(0, game.comboTimer / 45) : 1
+    if (fade <= 0) return
+    const pulse = game.comboFlash > 0 && game.comboFlash % 4 < 2
+    const x = 326, y = 4, w = 124, h = 18
+    ctx.save()
+    ctx.globalAlpha = fade
+    ctx.fillStyle = 'rgba(8,10,18,0.8)'
+    ctx.fillRect(x, y, w, h)
+    ctx.strokeStyle = pulse ? UI.cyan : 'rgba(252,252,252,0.26)'
+    ctx.lineWidth = 1
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1)
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'left'
+    ctx.font = UI.fontLabel
+    ctx.fillStyle = UI.cyan
+    ctx.fillText('COMBO', x + 6, y + 9)
+    ctx.fillStyle = pulse ? UI.cyan : UI.primary
+    ctx.fillText(`x${game.combo}`, x + 48, y + 9)
     ctx.restore()
   }
 
@@ -508,11 +534,11 @@ export class CanvasUI {
     ctx.lineTo(GAME_WIDTH, 236.5)
     ctx.stroke()
 
-    // 主视觉: 玩家实心红色火柴人 (站姿持枪, 面向左) + 左侧 3 个敌人剪影 (面向右)
+    // 主视觉: 玩家实心红色火柴人站在最左、面向右 + 右侧 3 个敌人剪影 (面向左对峙)
     this.drawMenuHero(ctx, game)
-    this.drawMenuSilhouette(ctx, 62, 236, 'helmet', UI.muted, 1)
-    this.drawMenuSilhouette(ctx, 90, 236, 'cap', UI.cyan, 1)
-    this.drawMenuSilhouette(ctx, 118, 236, 'visor', COLORS.explosion, 1)
+    this.drawMenuSilhouette(ctx, 394, 236, 'visor', COLORS.explosion, -1)
+    this.drawMenuSilhouette(ctx, 422, 236, 'cap', UI.cyan, -1)
+    this.drawMenuSilhouette(ctx, 450, 236, 'helmet', UI.muted, -1)
 
     // 正式英文主标题 (红在下偏移, 白在上)
     ctx.textAlign = 'center'
@@ -559,7 +585,7 @@ export class CanvasUI {
 
   // 菜单主视觉: 复用玩家骨架绘制 (红头带 / 站姿持枪), 不改动玩家绘制逻辑
   drawMenuHero(ctx, game) {
-    const boxX = 146
+    const boxX = 352
     const footY = 236
     const boxY = footY - PLAYER_H
     const cx = boxX + PLAYER_W / 2
@@ -590,8 +616,8 @@ export class CanvasUI {
     ctx.moveTo(boxX - 16, footY + 0.5)
     ctx.lineTo(boxX + 30, footY + 0.5)
     ctx.stroke()
-    // 面向左 (与左侧敌人剪影对峙)
-    drawPlayer(ctx, boxX, boxY, PLAYER_W, PLAYER_H, -1, 'stand', 0, game.frame, 'S', 0, null, game.playerVariant)
+    // 面向右 (与右侧敌人剪影对峙)
+    drawPlayer(ctx, boxX, boxY, PLAYER_W, PLAYER_H, 1, 'stand', 0, game.frame, 'S', 0, null, game.playerVariant)
     ctx.restore()
   }
 

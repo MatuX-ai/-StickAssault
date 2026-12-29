@@ -16,6 +16,7 @@
     "test:muzzle": "node scripts/check-muzzle.mjs",
     "test:flip": "node scripts/check-flip.mjs",
     "test:audio": "node scripts/check-audio.mjs",
+    "test:combo": "node scripts/check-combo.mjs",
     "test:runpose": "node scripts/check-run-pose.mjs",
     "test:collision": "node scripts/check-collision-equivalence.mjs --check",
     "test:uihit": "node scripts/check-ui-hit.mjs",

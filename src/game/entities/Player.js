@@ -115,7 +115,7 @@ export class Player {
     if (this.x + this.w > level.width) this.x = level.width - this.w
     if (this.y < 0) { this.y = 0; this.vy = 0 }
     if (this.y > level.height + 40) {
-      this.die(audio)
+      this.die(audio, 'aiya') // 掉沟里: "哎呀——"
     }
   }
 
@@ -400,13 +400,13 @@ export class Player {
     }
   }
 
-  takeHit(audio) {
+  takeHit(audio, voiceName = null) {
     if (this.invuln > 0 || !this.alive) return false
-    this.die(audio)
+    this.die(audio, voiceName)
     return true
   }
 
-  die(audio) {
+  die(audio, voiceName = null) {
     if (!this.alive) return
     this.alive = false
     this.state = 'die'
@@ -414,7 +414,8 @@ export class Player {
     this.vy = -6
     this.vx = 0
     this.lives--
-    audio.playerDie()
+    if (voiceName && typeof audio.voice === 'function') audio.voice(voiceName)
+    else audio.playerDie()
     audio.explosion()
   }
 

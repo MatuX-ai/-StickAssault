@@ -14,7 +14,7 @@
 //   - 小游戏端: backend.setTimer 由平台层实现, 可退化为"帧驱动"模式
 //   两种模式下 BGM 音序完全一致, 且平台层不支持定时器时会自动降级为静默。
 import platform from '../../platform/index.js'
-import { SFX_DEFS, MUSIC_DEF, MIX } from './AudioDefs.js'
+import { SFX_DEFS, MUSIC_DEF, MIX, VOICE_DEFS } from './AudioDefs.js'
 
 export class AudioSystem {
   constructor() {
@@ -171,6 +171,84 @@ export class AudioSystem {
     }
   }
 
+  // === 主角台词 (共振峰合成, 纯代码 8-bit 卡通语音) ===
+  // 锯齿波作声源, 三条带通滤波器模拟元音共振峰 F1/F2/F3,
+  // 基频折线表达汉语声调; 可选短噪声 burst 表达辅音。
+  voiceSyllable(seg, when = 0) {
+    if (!this.ctx || !this.enabled) return
+    const t0 = this.ctx.currentTime + when
+    const { dur, f0, formants, vol = 0.5, burst } = seg
+    const q = [7, 9, 11]
+    const weights = [1, 1, 0.45]
+
+    const src = this.ctx.createOscillator()
+    src.type = 'sawtooth'
+    src.frequency.setValueAtTime(f0[0], t0)
+    for (let i = 1; i < f0.length; i++) {
+      src.frequency.linearRampToValueAtTime(f0[i], t0 + dur * i / (f0.length - 1))
+    }
+
+    const sum = this.ctx.createGain()
+    sum.gain.value = 1
+    formants.forEach((track, idx) => {
+      const bp = this.ctx.createBiquadFilter()
+      bp.type = 'bandpass'
+      if (bp.Q) bp.Q.value = q[idx] || 8
+      bp.frequency.setValueAtTime(track[0][1], t0 + track[0][0] * dur)
+      for (let i = 1; i < track.length; i++) {
+        bp.frequency.linearRampToValueAtTime(track[i][1], t0 + track[i][0] * dur)
+      }
+      const g = this.ctx.createGain()
+      g.gain.value = weights[idx] || 0.2
+      src.connect(bp)
+      bp.connect(g)
+      g.connect(sum)
+    })
+
+    const env = this.ctx.createGain()
+    const attack = Math.min(0.015, dur * 0.15)
+    env.gain.setValueAtTime(0.0001, t0)
+    env.gain.linearRampToValueAtTime(vol, t0 + attack)
+    env.gain.setValueAtTime(vol, t0 + dur * 0.8)
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
+    sum.connect(env)
+    env.connect(this.sfxOut)
+    src.start(t0)
+    src.stop(t0 + dur + 0.02)
+
+    if (burst) {
+      const n = Math.floor(this.ctx.sampleRate * burst.dur)
+      const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate)
+      const data = buf.getChannelData(0)
+      for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n)
+      const bSrc = this.ctx.createBufferSource()
+      bSrc.buffer = buf
+      const bp = this.ctx.createBiquadFilter()
+      bp.type = 'bandpass'
+      bp.frequency.value = burst.freq
+      if (bp.Q) bp.Q.value = burst.q || 1.5
+      const g = this.ctx.createGain()
+      g.gain.value = burst.vol
+      bSrc.connect(bp)
+      bp.connect(g)
+      g.connect(this.sfxOut)
+      bSrc.start(t0)
+      bSrc.stop(t0 + burst.dur + 0.01)
+    }
+  }
+
+  // 播放一句台词 (小游戏端 ctx 为 null 时静默, 仅 web 端实时合成)
+  voice(name) {
+    if (!this.ctx || !this.enabled) return
+    const plan = VOICE_DEFS[name]
+    if (!plan) return
+    let at = 0
+    for (const seg of plan) {
+      this.voiceSyllable(seg, at)
+      at += seg.dur
+    }
+  }
+
   // === 武器音效 ===
   // 每种武器使用**明显不同**的音色/音高走向, 便于在 BGM 上听出区分:
   //   散弹   S : 双层升调方波 "啪"
@@ -215,10 +293,10 @@ export class AudioSystem {
       if (!this.ctx || !this.musicEnabled) return
       const i = this.musicStep % melody.length
       const note = melody[i]
-      // 旋律用三角波 (比方波柔和, 给武器音效留出辨识空间)
+      // 旋律用短促脉冲波 (音量压低, 给武器音效留出辨识空间)
       this.tone(note, stepDur * MUSIC_DEF.melodyDurFactor, MUSIC_DEF.melodyType,
         MUSIC_DEF.melodyVol, 0, this.musicOut)
-      // 低音每两拍 (正弦, 更低沉)
+      // 低音每四拍 (三角波, 更低沉)
       if (this.musicStep % MUSIC_DEF.bassEvery === 0) {
         const b = bass[(this.musicStep / MUSIC_DEF.bassEvery) % bass.length]
         this.tone(b, stepDur * MUSIC_DEF.bassDurFactor, MUSIC_DEF.bassType,

@@ -77,6 +77,7 @@ function createMockCtx() {
           get value() { return rec.value },
           set value(v) { rec.value = v },
           setValueAtTime(v, t) { rec.events.push({ v, t }); return this },
+          linearRampToValueAtTime(v, t) { rec.events.push({ v, t }); return this },
           exponentialRampToValueAtTime(v, t) { rec.events.push({ v, t }); return this }
         },
         connect(dst) { rec.out = dst; return dst }
@@ -108,7 +109,8 @@ function createMockCtx() {
       const f = {
         get type() { return rec.type },
         set type(v) { rec.type = v },
-        frequency: { value: 0 },
+        frequency: { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {} },
+        Q: { value: 1 },
         connect(dst) { rec.out = dst; return dst }
       }
       nodes.filter.push(rec)
@@ -232,8 +234,36 @@ async function main() {
     audio.startMusic()
     const musicGains = nodes.gain.filter(g => g.out === audio.musicBus)
     check('BGM 的增益节点连到 musicBus', musicGains.length > 0, `${musicGains.length} 个`)
-    check('BGM 使用三角波/正弦 (与武器方波/锯齿区分)', log.some(r => r.kind === 'osc' && r.type === 'triangle'))
+    check('BGM 含三角波低音 (脉冲旋律 + 三角低音 + 噪声鼓)', log.some(r => r.kind === 'osc' && r.type === 'triangle'))
     audio.stopMusic()
+  }
+
+  console.log('\n=== G. 主角台词 (共振峰合成) ===')
+  {
+    const { VOICE_DEFS } = await import('../src/game/engine/AudioDefs.js')
+    const names = Object.keys(VOICE_DEFS)
+    check(`台词定义齐全 (${names.length} 句)`,
+      names.length === 4 && names.every(n => Array.isArray(VOICE_DEFS[n]) && VOICE_DEFS[n].length > 0))
+    for (const n of names) {
+      const plan = VOICE_DEFS[n]
+      const dur = plan.reduce((a, s) => a + s.dur, 0)
+      check(`${n} 音节结构合法 (${plan.length} 音节 / ${dur.toFixed(2)}s)`,
+        dur > 0.1 && dur < 1.2 && plan.every(s =>
+          s.dur > 0 && s.f0.length >= 2 && Array.isArray(s.formants) && s.formants.length === 3 &&
+          s.formants.every(t => t.length >= 2 && t.every(p => p.length === 2))))
+      log.length = 0; nodes.gain.length = 0; nodes.filter.length = 0
+      audio.voice(n)
+      const saws = log.filter(r => r.kind === 'osc' && r.type === 'sawtooth')
+      const bps = nodes.filter.filter(f => f.type === 'bandpass')
+      const expectedBp = plan.reduce((a, s) => a + 3 + (s.burst ? 1 : 0), 0)
+      check(`${n} 使用锯齿声源 + 三条共振峰/音节`,
+        saws.length === plan.length && bps.length === expectedBp,
+        `saws=${saws.length} bps=${bps.length}`)
+      check(`${n} 走 sfxBus`, nodes.gain.some(g => g.out === audio.sfxBus))
+    }
+    log.length = 0
+    audio.voice('unknown')
+    check('未知台词名安全忽略', log.length === 0)
   }
 
   console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)

@@ -58,7 +58,7 @@ function installAudioMock() {
       return { buffer: null, connect(d) { return d }, start() {}, stop() {} }
     },
     createBiquadFilter() {
-      return { type: 'lowpass', frequency: param(1000), connect(d) { return d } }
+      return { type: 'lowpass', frequency: param(1000), Q: param(1), connect(d) { return d } }
     }
   }
   globalThis.window.AudioContext = function () { return ctx }
@@ -387,6 +387,7 @@ async function main() {
   {
     const g = mk()
     g.startGame()
+    for (let i = 0; i < 25; i++) g.update() // 跳过第一关直升机空降开场
     const cp = g.level.data.checkpoints[0]
     g.player.x = cp.x + 10
     g.update()

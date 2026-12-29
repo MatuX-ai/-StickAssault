@@ -125,6 +125,11 @@ export const FALCON_MECH_DAMAGE = 1 // Falcon 对载具/机械/Boss 仅造成 1 
 
 // 原版 1UP 得分阶梯 (共 7 级, 非每 20000 分固定奖命), 无命数封顶
 export const EXTRA_LIFE_THRESHOLDS = [20000, 40000, 80000, 120000, 150000, 170000, 200000]
+// 击杀连击 Combo (仅计连续击杀, 不改 1UP 阈值; 60fps 逻辑帧计时)
+export const COMBO_TIMEOUT_FRAMES = 210 // 3.5 秒无新击杀则清零
+export const COMBO_MULT_STEP = 0.1 // 每多 1 连击 +0.1 倍
+export const COMBO_MULT_MAX = 2 // 得分倍率上限 x2
+export const COMBO_FLASH_FRAMES = 12 // 连击升级高亮/闪烁帧数
 // 续关次数 (街机版明确最多 3 次; FC 具体次数待核实, 此处取 3 次实现)
 export const CONTINUES_MAX = 3
 
