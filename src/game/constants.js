@@ -90,26 +90,26 @@ export const COLORS = {
   waterShallow: '#1858a8',
   waterSurface: '#3888d8',
   waterOverlay: 'rgba(20, 80, 180, 0.35)',
-  coral: '#fc6488',
-  coralDark: '#a83868',
-  coralBranch: '#fc8ca8',
+  coral: '#5a8f88',       // 去粉感: 原 #fc6488 亮粉 -> 哑光海青石色
+  coralDark: '#33605a',   // 原 #a83868
+  coralBranch: '#88b8ae', // 原 #fc8ca8
   rustMetal: '#8c5828',
   rustMetalDark: '#5c3818',
   rustMetalLight: '#bc7838',
   seaweed: '#2c7c3c',
   seaweedDark: '#1c4c28',
-  stoneColumn: '#787898',
-  stoneColumnDark: '#484868',
+  stoneColumn: '#6e7c84',     // 去紫感: 原 #787898
+  stoneColumnDark: '#424e56', // 原 #484868
   mineBody: '#383838',
   mineSpike: '#888888',
   mineLight: '#fc2828',
-  jellyfish: '#f8a8e8',
-  jellyfishDark: '#c868b8',
+  jellyfish: '#f8c878',       // 去粉感: 原 #f8a8e8 -> 暖琥珀, 深蓝水下对比度仍高
+  jellyfishDark: '#b88438',   // 原 #c868b8
   torpedo: '#484858',
   torpedoDark: '#282838',
   torpedoTip: '#fc2828',
-  octopus: '#a83878',
-  octopusDark: '#682848',
+  octopus: '#b06a48',        // 去紫感: 原 #a83878 -> 锈褐色, 与海藻绿区分
+  octopusDark: '#6c3e28',    // 原 #682848
   inkColor: '#383848',
   deepMechBody: '#385878',
   deepMechBodyDark: '#283848',

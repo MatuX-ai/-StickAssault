@@ -154,6 +154,43 @@ async function main() {
     g2.stop()
   }
 
+  console.log('\n=== G. 受击方向红闪 ===')
+  {
+    const { Game } = await import('../src/game/engine/Game.js')
+    const { Bullet } = await import('../src/game/entities/Bullet.js')
+    const platform = (await import('../src/platform/index.js')).default
+    const webAdapter = await import('../src/platform/web.js')
+    platform.registerPlatform('web', webAdapter)
+    platform.selectPlatform('web')
+    const g3 = new Game(makeCanvas(1024, 768))
+    g3.start()
+    g3.startAtLevel(1)
+    g3.godMode = false
+    for (const [tag, dx, wantDir] of [['右侧来伤', 10, 1], ['左侧来伤', -6, -1]]) {
+      const p = g3.player
+      p.x = 200; p.y = 186; p.hp = 3; p.invuln = 0
+      g3.damageFlash = 0; g3.damageFlashDir = 0
+      g3.bullets.push(new Bullet(p.x + dx, p.y + 10, dx > 0 ? -3 : 3, 0, '#f00', 'normal', false))
+      g3.update()
+      check(`${tag} -> 对应侧红闪 (dir=${wantDir})`,
+        p.hp === 2 && g3.damageFlash > 0 && g3.damageFlashDir === wantDir,
+        `hp=${p.hp} flash=${g3.damageFlash} dir=${g3.damageFlashDir}`)
+    }
+    g3.player.invuln = 30
+    g3.damageFlash = 0
+    g3.bullets.push(new Bullet(g3.player.x + 10, g3.player.y + 10, -3, 0, '#f00', 'normal', false))
+    g3.update()
+    check('无敌帧内受击不触发红闪', g3.damageFlash === 0, `${g3.damageFlash}`)
+    g3.player.invuln = 0
+    g3.bullets.push(new Bullet(g3.player.x + 10, g3.player.y + 10, -3, 0, '#f00', 'normal', false))
+    g3.update()
+    const flashPeak = g3.damageFlash
+    g3.update()
+    check('红闪逐帧衰减', flashPeak > 0 && g3.damageFlash === flashPeak - 1,
+      `${flashPeak} -> ${g3.damageFlash}`)
+    g3.stop()
+  }
+
   g.stop()
   console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)
   if (failures > 0) {

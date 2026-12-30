@@ -57,6 +57,8 @@ export class Game {
 
     this.shake = 0
     this.flash = 0 // Falcon 清屏白光特效帧数
+    this.damageFlash = 0 // 受击方向红闪剩余帧数
+    this.damageFlashDir = 0 // 来伤方向: -1 左 / +1 右 / 0 双侧
     this.currentLevel = 1 // 当前关卡编号
     this.totalLevels = 8 // 总关卡数 (对齐 FC/NES 原版 8 关)
     this.levelClearTimer = 0 // 关卡过渡计时器
@@ -272,6 +274,8 @@ export class Game {
     this.explosions = []
     this.debris = []
     this.bubbles = []
+    this.damageFlash = 0
+    this.damageFlashDir = 0
     const ps = this.level.data.playerStart
     const prevLives = (opts.fresh || !this.player) ? 3 : this.player.lives
     const prevWeapon = (opts.fresh || !this.player) ? DEFAULT_WEAPON : this.player.weapon
@@ -573,6 +577,7 @@ export class Game {
         const by = hit.y + hit.h / 2
         const hitRes = this.player.takeHit(this.audio, 'oops')
         if (hitRes === 'dead' || hitRes === 'hit') {
+          this.flashDamageEdge(bx)
           this.explosions.push(new Explosion(bx, by, true))
           this.shake = hitRes === 'dead' ? 12 : 9
           this.emit()
@@ -650,12 +655,14 @@ export class Game {
           const dy = this.player.y + this.player.h / 2 - (e.y + e.h / 2)
           if (dx * dx + dy * dy < 40 * 40) {
             const res = this.player.takeHit(this.audio)
-            if (res === 'dead') {
-              this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
-              this.shake = 12
-              this.emit()
-            } else if (res === 'hit') {
-              this.shake = 5
+            if (res === 'dead' || res === 'hit') {
+              this.flashDamageEdge(e.x + e.w / 2)
+              if (res === 'dead') {
+                this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
+                this.shake = 12
+              } else {
+                this.shake = 5
+              }
               this.emit()
             }
           }
@@ -746,12 +753,14 @@ export class Game {
         b.dead = true
         // 受击: 掉血但没死时也给轻微反馈, 致死才播大爆炸
         const res = this.player.takeHit(this.audio)
-        if (res === 'dead') {
-          this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
-          this.shake = 12
-          this.emit()
-        } else if (res === 'hit') {
-          this.shake = 5
+        if (res === 'dead' || res === 'hit') {
+          this.flashDamageEdge(b.x + b.w / 2)
+          if (res === 'dead') {
+            this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
+            this.shake = 12
+          } else {
+            this.shake = 5
+          }
           this.emit()
         }
       }
@@ -765,12 +774,14 @@ export class Game {
         : this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, e.x, e.y, e.w, e.h)
       if (touching) {
         const res = this.player.takeHit(this.audio)
-        if (res === 'dead') {
-          this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
-          this.shake = 12
-          this.emit()
-        } else if (res === 'hit') {
-          this.shake = 5
+        if (res === 'dead' || res === 'hit') {
+          this.flashDamageEdge(e.x + e.w / 2)
+          if (res === 'dead') {
+            this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
+            this.shake = 12
+          } else {
+            this.shake = 5
+          }
           this.emit()
         }
       }
@@ -817,6 +828,8 @@ export class Game {
     if (this.shake > 0) this.shake--
     // Falcon 清屏白光衰减
     if (this.flash > 0) this.flash--
+    // 受击方向红闪衰减
+    if (this.damageFlash > 0) this.damageFlash--
 
     // 胜利判定 - 到达终点 (Boss / 关底守卫存活时不可过关)
     const terminalStillAlive = this.bosses.some(b => b.alive) ||
@@ -1108,12 +1121,40 @@ export class Game {
       ctx.restore()
     }
 
+    // 受击方向红闪 (屏幕空间, HUD 之下)
+    this.renderDamageEdgeFlash(ctx)
+
     // Canvas 内覆盖层 / HUD / 虚拟按键（暂停、过关、结算、音效音乐按钮）
     this.ui.renderOverlay(ctx, this)
     this.ui.renderHud(ctx, this)
     // 底部功能按键说明条（网页端键盘操作；右侧"不再显示"可关闭并持久化）
     this.ui.renderKeyGuide(ctx, this)
     this.ui.renderTouchControls(ctx, this)
+  }
+
+  // 受击方向提示: 按来伤相对玩家的左右方向, 在对应屏幕边缘点亮渐隐红晕
+  // sourceX 为伤害源中心世界坐标; 靠近同 x (地雷/爆炸) 时双侧同时闪
+  flashDamageEdge(sourceX) {
+    const cx = this.player.x + this.player.w / 2
+    this.damageFlash = 20
+    this.damageFlashDir = sourceX == null ? 0 : Math.sign(sourceX - cx)
+  }
+
+  renderDamageEdgeFlash(ctx) {
+    if (this.damageFlash <= 0) return
+    const alpha = (this.damageFlash / 20) * 0.5
+    const dirs = this.damageFlashDir === 0 ? [-1, 1] : [this.damageFlashDir]
+    for (const dir of dirs) {
+      const edge = dir < 0 ? 0 : GAME_WIDTH
+      const grad = ctx.createLinearGradient(edge, 0, edge - dir * 64, 0)
+      grad.addColorStop(0, `rgba(252,40,72,${alpha.toFixed(3)})`)
+      grad.addColorStop(1, 'rgba(252,40,72,0)')
+      ctx.fillStyle = grad
+      ctx.fillRect(dir < 0 ? 0 : GAME_WIDTH - 64, 0, 64, GAME_HEIGHT)
+      // 边缘细红线强化方向辨识
+      ctx.fillStyle = `rgba(252,40,72,${Math.min(1, alpha * 1.6).toFixed(3)})`
+      ctx.fillRect(dir < 0 ? 0 : GAME_WIDTH - 3, 0, 3, GAME_HEIGHT)
+    }
   }
 
   renderMenu() {
