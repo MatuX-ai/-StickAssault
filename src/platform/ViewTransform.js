@@ -7,10 +7,10 @@
 //   - 设备像素 (device): screen * dpr, 画布后备存储使用的坐标系。
 //
 // 布局规则 (与 2E 的 CSS 缩放 + rotate(90deg) 完全等价):
-//   横屏: cover 缩放, scale = max(w/512, h/288), 逻辑 (0,0) 在屏幕左上角。
+//   横屏: **contain 缩放**, scale = min(w/512, h/288), 完整显示画面, 多余留黑边。
 //   竖屏: 画面顺时针旋转 90 度 (等价 CSS rotate(90deg)), 此时
 //          逻辑宽 512 对应屏幕高, 逻辑高 288 对应屏幕宽,
-//          scale = max(w/288, h/512),
+//          scale = min(w/288, h/512),
 //          screenX = offsetX - scale * logicalY
 //          screenY = offsetY + scale * logicalX
 
@@ -57,11 +57,16 @@ export class ViewTransform {
     // (width > height ? 'landscape' : 'portrait'), 即高 >= 宽 即竖屏
     this.rotated = h >= w
     if (!this.rotated) {
-      this.scale = Math.max(w / lw, h / lh)
+      // **contain 缩放**: scale = min(w/lw, h/lh)
+      // —— 完整显示整个逻辑画面, 按比例缩放, 多余部分留黑边。
+      //    原先用 cover (max) 会按较大比例缩放并**裁掉画面边缘**:
+      //    1024x768 窗口横向裁掉 341px (约 1/4 画面), 800x600 裁掉 267px。
+      this.scale = Math.min(w / lw, h / lh)
       this.offsetX = (w - lw * this.scale) / 2
       this.offsetY = (h - lh * this.scale) / 2
     } else {
-      this.scale = Math.max(w / lh, h / lw)
+      // 竖屏: 画面顺时针旋转 90 度, 逻辑宽 512 对应屏幕高, 逻辑高 288 对应屏幕宽
+      this.scale = Math.min(w / lh, h / lw)
       this.offsetX = w / 2 + (lh * this.scale) / 2
       this.offsetY = h / 2 - (lw * this.scale) / 2
     }
@@ -105,6 +110,34 @@ export class ViewTransform {
     return {
       x: this.offsetX - logicalY * this.scale,
       y: this.offsetY + logicalX * this.scale
+    }
+  }
+
+  // contain 缩放后的黑边区域 (屏幕 CSS 坐标)
+  // 返回 null 表示画面正好铺满 (无需留边)
+  getLetterbox() {
+    const lw = this.logicalWidth
+    const lh = this.logicalHeight
+    if (!this.rotated) {
+      const drawW = lw * this.scale
+      const drawH = lh * this.scale
+      const barX = (this.width - drawW) / 2
+      const barY = (this.height - drawH) / 2
+      if (barX <= 0.5 && barY <= 0.5) return null
+      return {
+        left: 0, top: 0, width: this.width, height: this.height,
+        drawX: barX, drawY: barY, drawW, drawH
+      }
+    }
+    // 竖屏 (画面旋转 90 度): 用逻辑空间的旋转矩形换算
+    const drawW = lh * this.scale
+    const drawH = lw * this.scale
+    const barX = (this.width - drawW) / 2
+    const barY = (this.height - drawH) / 2
+    if (barX <= 0.5 && barY <= 0.5) return null
+    return {
+      left: 0, top: 0, width: this.width, height: this.height,
+      drawX: barX, drawY: barY, drawW, drawH
     }
   }
 

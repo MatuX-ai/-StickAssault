@@ -176,7 +176,7 @@
     "explosions": [],
     "bubbles": 0
   },
-  "opsCount": 5248,
+  "opsCount": 5250,
   "checkpoints": [
     {
       "frame": 30,
@@ -333,8 +333,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5258,
-      "opsHash": "d9515ca88c5e4292cb43f73027547e2e"
+      "ops": 5260,
+      "opsHash": "898ad66399a7e29db37237d97e15471e"
     },
     {
       "frame": 60,
@@ -491,8 +491,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5086,
-      "opsHash": "f4230c228640592f519434cbf5d143ae"
+      "ops": 5088,
+      "opsHash": "07e69011fd25e429fa876d436a5826ac"
     },
     {
       "frame": 90,
@@ -663,8 +663,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5297,
-      "opsHash": "2e6cd6848c2227262d27b4236a05e0ea"
+      "ops": 5299,
+      "opsHash": "0707ab3514add8d40121f5b48cd245f0"
     },
     {
       "frame": 120,
@@ -828,8 +828,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5275,
-      "opsHash": "a2d102b1d7b4c7ac4f4e46e17b3a1e1d"
+      "ops": 5277,
+      "opsHash": "16befb9d6183d132f2c18258770a93dc"
     },
     {
       "frame": 150,
@@ -986,8 +986,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5258,
-      "opsHash": "6bcf0b01ee7af8d318d9df97675dfd78"
+      "ops": 5260,
+      "opsHash": "425751c4deaa3a5be99c0690b029e1b2"
     },
     {
       "frame": 180,
@@ -1151,8 +1151,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5217,
-      "opsHash": "0484f660ff792e19138661f3aeface23"
+      "ops": 5219,
+      "opsHash": "f9876c52a8dcd3bc22778149a5c0211b"
     },
     {
       "frame": 210,
@@ -1323,8 +1323,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5234,
-      "opsHash": "c6d1a76c310a88dfe47a110647b13706"
+      "ops": 5236,
+      "opsHash": "f0420f3f6eddea0fb31c927acff7068d"
     },
     {
       "frame": 240,
@@ -1495,8 +1495,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5248,
-      "opsHash": "ce358339f58c66ae2f9e65c98fce6595"
+      "ops": 5250,
+      "opsHash": "ce8a8997fdcf92a3f55bce7cfc289b9a"
     }
   ],
   "pointerCheck": {
@@ -1513,12 +1513,12 @@
     "underflow": 0
   },
   "finalMatrix": {
-    "a": 2.6666666666666665,
+    "a": 2,
     "b": 0,
     "c": 0,
-    "d": 2.6666666666666665,
-    "e": -170.66666666666663,
-    "f": 0
+    "d": 2,
+    "e": 0,
+    "f": 96
   },
-  "hash": "2df141b8382d7f82009ac6bcbff27eb8"
+  "hash": "58ab869e1953958bbf0180bd7e4610ba"
 }

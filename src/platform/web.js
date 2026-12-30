@@ -84,6 +84,15 @@ export function beginFrame() {
     dpr: window.devicePixelRatio || 1
   })
   syncCanvasSize(activeCanvas, transform)
+  // contain 缩放的黑边: 在 setTransform 之前用**设备像素**坐标填满整块画布,
+  // 否则黑边区域会残留上一帧像素 (画面只清逻辑 512x288 范围)。
+  const bar = transform.getLetterbox()
+  if (bar) {
+    const ctx = activeCtx
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.fillStyle = '#000000'
+    ctx.fillRect(0, 0, activeCanvas.width, activeCanvas.height)
+  }
   // setTransform 覆盖整帧基准变换, 之后的 save/restore 都在此基准之上叠加
   transform.applyToContext(activeCtx)
   return transform
