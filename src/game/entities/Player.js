@@ -3,7 +3,7 @@ import {
   GRAVITY, MAX_FALL, WEAPONS, DEFAULT_WEAPON, FALCON_LETTER,
   INVULN_FRAMES, DROP_THROUGH_FRAMES, PRONE_HOLD_FRAMES,
   SWIM_SPEED, SWIM_BUOYANCY, SWIM_FRICTION, SWIM_UP_POWER, AIR_SPEED_MULT,
-  FLIP_SPEED
+  FLIP_SPEED, PLAYER_MAX_HP, HIT_INVULN_FRAMES
 } from '../constants.js'
 import { drawPlayer, getGunGeometry } from '../engine/Sprites.js'
 
@@ -25,6 +25,9 @@ export class Player {
     this.frame = 0
     this.alive = true
     this.lives = 3
+    this.hp = PLAYER_MAX_HP   // 当前血量 (每条命 3 格)
+    this.maxHp = PLAYER_MAX_HP
+    this.hitFlash = 0        // 受击闪红剩余帧 (仅视觉)
     this.invuln = 0 // 无敌帧
     this.fireTimer = 0
     this.weapon = DEFAULT_WEAPON // 开局/死亡默认 Normal
@@ -55,6 +58,7 @@ export class Player {
     this.prone = false; this.proneHold = 0
     this.aim = 0; this.state = 'stand'; this.frame = 0
     this.alive = true; this.invuln = INVULN_FRAMES
+    this.hp = PLAYER_MAX_HP; this.maxHp = PLAYER_MAX_HP; this.hitFlash = 0
     this.fireTimer = 0; this.weapon = DEFAULT_WEAPON
     this.deathTimer = 0; this.respawnTimer = 0
     this.dropThroughTimer = 0
@@ -103,6 +107,7 @@ export class Player {
 
     if (this.invuln > 0) this.invuln--
     if (this.fireTimer > 0) this.fireTimer--
+    if (this.hitFlash > 0) this.hitFlash--
 
     if (this.swimming) {
       this.updateSwimming(input, level, audio, spawnBullet)
@@ -410,8 +415,22 @@ export class Player {
     }
   }
 
-  takeHit(audio, voiceName = null) {
+  // === 生命值 (与命数分离) ===
+  //
+  // 命数 (lives): 剩余几条命, 血量耗尽才扣 1 条
+  // 血量 (hp)   : 当前这条命的血格, 满血 PLAYER_MAX_HP (3)
+  // 命中普通伤害 -> hp--, hp>0 时只受伤不死; hp==0 才死亡并 lives--
+  takeHit(audio, voiceName = null, damage = 1) {
     if (this.invuln > 0 || !this.alive) return false
+    this.hp = Math.max(0, this.hp - damage)
+    this.hitFlash = 6 // 受击闪红 (仅视觉)
+    if (this.hp > 0) {
+      // 还有血: 不死亡, 只受伤 (缩短无敌帧以允许连续受击)
+      this.invuln = Math.max(this.invuln, HIT_INVULN_FRAMES)
+      audio.hit()
+      if (voiceName && typeof audio.voice === 'function') audio.voice(voiceName)
+      return false
+    }
     this.die(audio, voiceName)
     return true
   }
@@ -423,6 +442,7 @@ export class Player {
     this.deathTimer = 0
     this.vy = -6
     this.vx = 0
+    this.hp = 0
     this.lives--
     if (voiceName && typeof audio.voice === 'function') audio.voice(voiceName)
     else audio.playerDie()
@@ -458,5 +478,14 @@ export class Player {
     // 空翻作为视觉动画传入, 枪口/子弹方向由 aim 决定
     const flip = this.somersaulting ? { active: true, angle: this.flipAngle } : null
     drawPlayer(ctx, sx, sy, this.w, this.h, this.dir, this.state, this.aim, this.frame, this.weapon, this.deathTimer, flip, this.variant)
+    // 受击闪红: 掉血但未死亡时, 身体闪红提示 (仅视觉)
+    if (this.hitFlash > 0) {
+      ctx.save()
+      ctx.globalAlpha = Math.min(0.75, this.hitFlash / 6 * 0.75)
+      ctx.globalCompositeOperation = 'source-atop'
+      ctx.fillStyle = '#fc2848'
+      ctx.fillRect(sx - 6, sy - this.h, this.w + 12, this.h * 2.4)
+      ctx.restore()
+    }
   }
 }

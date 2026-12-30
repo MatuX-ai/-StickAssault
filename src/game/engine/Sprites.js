@@ -954,7 +954,8 @@ function strokeWave(ctx, x0, x1, y, amp, period, phase) {
 
 // isTop: 标记该瓦片是否为其纵向堆叠结构的**顶格**
 //        (弹药箱横跨 2 格, 只有顶格负责画完整箱体, 避免重复绘制)
-export function drawTile(ctx, sx, sy, type, isTop = true) {
+// frame: 用于地雷红灯闪烁等时间相关效果 (Level.draw 每帧传入)
+export function drawTile(ctx, sx, sy, type, isTop = true, frame = 0) {
   ctx.save()
   switch (type) {
     case 1: // 草地地面（实体）
@@ -1034,16 +1035,36 @@ export function drawTile(ctx, sx, sy, type, isTop = true) {
       ctx.quadraticCurveTo(sx + 11, sy + 10, sx + 14, sy + 12)
       ctx.stroke()
       break
-    case 9: // 仙人掌（刺伤危险物，触碰扣命）
-      strokeStyle(ctx, COLORS.cactus, 2)
-      strokeLine(ctx, sx + 8, sy + 15, sx + 8, sy + 2)
-      strokeLine(ctx, sx + 8, sy + 8, sx + 3.5, sy + 8)
-      strokeLine(ctx, sx + 3.5, sy + 8, sx + 3.5, sy + 4)
-      strokeLine(ctx, sx + 8, sy + 11, sx + 12.5, sy + 11)
-      strokeLine(ctx, sx + 12.5, sy + 11, sx + 12.5, sy + 7)
-      strokeStyle(ctx, COLORS.cactusDark, 1)
-      strokeLine(ctx, sx + 8, sy + 5, sx + 9.5, sy + 5)
-      strokeLine(ctx, sx + 8, sy + 13, sx + 6.5, sy + 13)
+    case 9: // 地雷（危险物, 踩到即爆炸扣血）
+      // 深色半圆雷体 + 顶部尖刺 + 引信 + 闪烁红灯
+      // —— 与背景装饰明显区分: 背景是**淡化剪影**, 地雷是**实心深色 + 红灯**,
+      //    一眼能判断"这个要避开"。
+      ctx.fillStyle = COLORS.mineBody
+      ctx.beginPath()
+      ctx.arc(sx + 8, sy + 13, 5.2, Math.PI, 0)
+      ctx.closePath()
+      ctx.fill()
+      strokeStyle(ctx, COLORS.mineJoint, 1)
+      ctx.beginPath()
+      ctx.arc(sx + 8, sy + 13, 5.2, Math.PI, 0)
+      ctx.stroke()
+      // 尖刺 (向外放射)
+      strokeStyle(ctx, COLORS.mineJoint, 1.2)
+      strokeLine(ctx, sx + 3, sy + 13, sx + 1.5, sy + 10.5)
+      strokeLine(ctx, sx + 13, sy + 13, sx + 14.5, sy + 10.5)
+      strokeLine(ctx, sx + 8, sy + 8, sx + 8, sy + 5.5)
+      // 引信 (上翘的小线)
+      strokeStyle(ctx, COLORS.mineJoint, 1.2)
+      ctx.beginPath()
+      ctx.moveTo(sx + 8, sy + 7.8)
+      ctx.quadraticCurveTo(sx + 10.5, sy + 5, sx + 12, sy + 6)
+      ctx.stroke()
+      // 闪烁红灯 (提示危险)
+      const blink = (frame % 20) < 12
+      ctx.fillStyle = blink ? COLORS.explosion : COLORS.mechJoint
+      ctx.beginPath()
+      ctx.arc(sx + 12, sy + 6, 1.7, 0, Math.PI * 2)
+      ctx.fill()
       break
     case 10: // 弹药箱（实体障碍, 占 2 格高 32px, 可跳上顶）
       // 横向长方体: 宽度占满整格 (16px), 高度 2 格 (32px)
@@ -1288,17 +1309,19 @@ export function drawDesertBackground(ctx, cameraX, levelWidth) {
     ctx.stroke()
     strokeLine(ctx, px2 + 50, 125, px2 + 50, 210)
   }
-  // 简笔仙人掌剪影 (视差 0.5)
+  // 远景仙人掌剪影 (视差 0.5)
+  // —— **极淡的装饰**: alpha 0.18 + 细线, 与前景实心地雷(深色+闪红灯)
+  //    形成明确层次, 玩家不会再把背景当成"要避开的障碍"
   const cactusOffset = -cameraX * 0.5
-  ctx.globalAlpha = 0.5
-  strokeStyle(ctx, COLORS.cactus, 1.5)
+  ctx.globalAlpha = 0.18
+  strokeStyle(ctx, COLORS.cactusDark, 1)
   for (let i = 0; i < levelWidth / 220 + 2; i++) {
     const cx = i * 220 + (cactusOffset % 220) + 140
-    strokeLine(ctx, cx, 222, cx, 196)
-    strokeLine(ctx, cx, 212, cx - 6, 212)
-    strokeLine(ctx, cx - 6, 212, cx - 6, 204)
-    strokeLine(ctx, cx, 207, cx + 6, 207)
-    strokeLine(ctx, cx + 6, 207, cx + 6, 199)
+    strokeLine(ctx, cx, 222, cx, 198)
+    strokeLine(ctx, cx, 213, cx - 5, 213)
+    strokeLine(ctx, cx - 5, 213, cx - 5, 206)
+    strokeLine(ctx, cx, 208, cx + 5, 208)
+    strokeLine(ctx, cx + 5, 208, cx + 5, 201)
   }
   // 远景碎石简笔线（确定性视差装饰）
   ctx.globalAlpha = 0.45

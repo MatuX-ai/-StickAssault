@@ -54,10 +54,10 @@ export class Level {
 
   // 判断瓦片是否实体 (可碰撞)
   // 丛林: 1草 2泥 3岩 4草平台 6木板
-  // 沙漠: 7沙土 8沙丘 9仙人掌 10弹药箱(占2格高) 11金属平台 (12流沙为致命, 非实体)
+  // 沙漠: 7沙土 8沙丘 9地雷 10弹药箱(占2格高) 11金属平台 (12流沙为致命, 非实体)
   // 水下: 13珊瑚礁 14锈蚀金属 15海藻平台 16石柱 (17深海沟为致命, 非实体)
   isSolid(tileType) {
-    // 9 仙人掌为刺伤危险物(非实体), 触碰扣命而非挡路
+    // 9 地雷为危险物(非实体), 踩到即爆炸扣血而非挡路
     return tileType === 1 || tileType === 2 || tileType === 3 || tileType === 4 || tileType === 6
       || tileType === 7 || tileType === 8 || tileType === 10 || tileType === 11
       || tileType === 13 || tileType === 14 || tileType === 15 || tileType === 16
@@ -100,7 +100,7 @@ export class Level {
     return false
   }
 
-  // 查询与矩形相交的仙人掌刺伤区 (与绘制的绿色仙人掌对齐)
+  // 查询与矩形相交的地雷危险区 (与绘制的地雷雷体对齐)
   getHazardTiles(x, y, w, h) {
     const result = []
     const c0 = Math.floor(x / TILE)
@@ -111,7 +111,8 @@ export class Level {
       for (let c = c0; c <= c1; c++) {
         if (c < 0 || c >= this.cols || r < 0 || r >= this.rows) continue
         if (this.tiles[r][c] === 9) {
-          result.push({ x: c * TILE + 3, y: r * TILE + 2, w: 10, h: TILE - 2, type: 9 })
+          // 地雷雷体: 半圆 + 尖刺, 判定区取雷体主体 (不含引信与尖刺)
+          result.push({ x: c * TILE + 2.8, y: r * TILE + 6, w: 10.4, h: 9, type: 9 })
         }
       }
     }
@@ -138,7 +139,7 @@ export class Level {
         if (t !== 0) {
           // 纵向堆叠结构 (弹药箱) 只有顶格绘制完整形体
           const isTop = r === 0 || this.tiles[r - 1][c] !== t
-          drawTile(ctx, c * TILE - camera.x, r * TILE - camera.y, t, isTop)
+          drawTile(ctx, c * TILE - camera.x, r * TILE - camera.y, t, isTop, frame)
         }
       }
     }

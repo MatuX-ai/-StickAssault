@@ -19,6 +19,9 @@ export const PLAYER_H_CROUCH = 14
 export const PLAYER_H_PRONE = 10 // 卧倒 (匍匐) 碰撞盒高度
 export const PRONE_HOLD_FRAMES = 18 // 按住 ↓ 多少帧后由下蹲切换为卧倒 (约 0.3 秒)
 export const INVULN_FRAMES = 110 // 开局 / 复活无敌帧 (约 1.83 秒)
+// 生命值 (与命数分离): 每条命 3 格血, 血空才扣 1 条命
+export const PLAYER_MAX_HP = 3
+export const HIT_INVULN_FRAMES = 45 // 受击后的短暂无敌帧 (约 0.75 秒), 避免连续掉血过快
 export const DROP_THROUGH_FRAMES = 12 // ↓+跳 下穿薄平台时的穿透窗口
 // 游泳 (水下关卡)
 export const SWIM_SPEED = 1.2

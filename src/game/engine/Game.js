@@ -1,7 +1,8 @@
 import {
   GAME_WIDTH, GAME_HEIGHT, COLORS, INVULN_FRAMES, WEAPONS, DEFAULT_WEAPON,
   FALCON_LETTER, FALCON_MECH_DAMAGE, EXTRA_LIFE_THRESHOLDS, CONTINUES_MAX,
-  COMBO_TIMEOUT_FRAMES, COMBO_MULT_STEP, COMBO_MULT_MAX, COMBO_FLASH_FRAMES
+  COMBO_TIMEOUT_FRAMES, COMBO_MULT_STEP, COMBO_MULT_MAX, COMBO_FLASH_FRAMES,
+  PLAYER_MAX_HP
 } from '../constants.js'
 import platform from '../../platform/index.js'
 import { Input } from './Input.js'
@@ -328,6 +329,8 @@ export class Game {
       level: this.currentLevel,
       score: this.score,
       lives: p ? p.lives : 3,
+      hp: p ? p.hp : PLAYER_MAX_HP,
+      maxHp: PLAYER_MAX_HP,
       weapon: p ? p.weapon : DEFAULT_WEAPON,
       extraLifeIndex: this.extraLifeIndex,
       continuesLeft: this.continuesLeft,
@@ -400,6 +403,8 @@ export class Game {
         score: this.score,
         highScore: this.highScore,
         lives: this.player ? this.player.lives : 0,
+        hp: this.player ? this.player.hp : 0,
+        maxHp: PLAYER_MAX_HP,
         weapon: this.player ? this.player.weapon : 'N',
         level: this.currentLevel,
         totalLevels: this.totalLevels,
@@ -555,13 +560,19 @@ export class Game {
       if (this.player.vx > 0) this.player.vx = 0
     }
 
-    // 仙人掌刺伤: 碰到仙人掌扣命 (与敌人接触伤害一致, 受无敌帧保护)
+    // 地雷: 踩到即爆炸扣血 (与敌人接触伤害一致, 受无敌帧保护)
     if (this.player.alive) {
       const cacti = this.level.getHazardTiles(this.player.x, this.player.y, this.player.w, this.player.h)
       if (cacti.some(t => this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, t.x, t.y, t.w, t.h))) {
-        if (this.player.takeHit(this.audio, 'oops')) { // 仙人掌扎到: "我去"
+        // 踩到地雷: 无论是否致死都爆一次 (受伤也应有即时反馈)
+        const hitRes = this.player.takeHit(this.audio, 'oops')
+        if (hitRes !== false) {
           this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
           this.shake = 12
+          this.emit()
+        } else if (this.player.hp < PLAYER_MAX_HP) {
+          this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, false))
+          this.shake = 8
           this.emit()
         }
       }
@@ -632,9 +643,13 @@ export class Game {
           const dx = this.player.x + this.player.w / 2 - (e.x + e.w / 2)
           const dy = this.player.y + this.player.h / 2 - (e.y + e.h / 2)
           if (dx * dx + dy * dy < 40 * 40) {
-            if (this.player.takeHit(this.audio)) {
+            const dead = this.player.takeHit(this.audio)
+            if (dead) {
               this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
               this.shake = 12
+              this.emit()
+            } else if (this.player.hp < PLAYER_MAX_HP) {
+              this.shake = 5
               this.emit()
             }
           }
@@ -699,9 +714,14 @@ export class Game {
       if (b.dead || b.fromPlayer) continue
       if (this.aabb(b.x, b.y, b.w, b.h, this.player.x, this.player.y, this.player.w, this.player.h)) {
         b.dead = true
-        if (this.player.takeHit(this.audio)) {
+        // 受击: 掉血但没死时也给轻微反馈, 致死才播大爆炸
+        const dead = this.player.takeHit(this.audio)
+        if (dead) {
           this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
           this.shake = 12
+          this.emit()
+        } else if (this.player.hp < PLAYER_MAX_HP) {
+          this.shake = 5
           this.emit()
         }
       }
@@ -714,9 +734,13 @@ export class Game {
         ? e.getRects().some(r => this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, r.x, r.y, r.w, r.h))
         : this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, e.x, e.y, e.w, e.h)
       if (touching) {
-        if (this.player.takeHit(this.audio)) {
+        const dead = this.player.takeHit(this.audio)
+        if (dead) {
           this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
           this.shake = 12
+          this.emit()
+        } else if (this.player.hp < PLAYER_MAX_HP) {
+          this.shake = 5
           this.emit()
         }
       }

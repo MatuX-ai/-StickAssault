@@ -313,7 +313,7 @@ export class CanvasUI {
   renderHud(ctx, game) {
     if (game.state !== 'playing' && game.state !== 'paused' && game.state !== 'levelclear') return
     ctx.save()
-    // 左: SCORE / LIVES
+    // 左: SCORE / 血条 / LIVES+CONT
     hudPanel(ctx, 6, 4, 116, 48)
     // 中左: STAGE
     hudPanel(ctx, 130, 4, 54, 18)
@@ -326,13 +326,36 @@ export class CanvasUI {
     ctx.fillText('SCORE', 11, 13)
     ctx.fillStyle = UI.primary
     ctx.fillText(String(game.score).padStart(6, '0'), 48, 13)
+    // 血条: 长条形, 每格代表 1 点血量 (满血 3 格)
+    const hp = game.player ? Math.max(0, game.player.hp) : 0
+    const maxHp = game.player && game.player.maxHp ? game.player.maxHp : 3
+    const hpX = 11, hpY = 26, hpW = 84, hpH = 7
+    ctx.fillStyle = 'rgba(8,10,18,0.85)'
+    ctx.fillRect(hpX, hpY, hpW, hpH)
+    const cellW = hpW / maxHp
+    for (let i = 0; i < maxHp; i++) {
+      const filled = i < hp
+      ctx.fillStyle = filled
+        ? (hp <= 1 ? UI.accentRed : '#fcfc28')
+        : 'rgba(252,252,252,0.12)'
+      ctx.fillRect(hpX + i * cellW + 0.5, hpY + 0.5, cellW - 1, hpH - 1)
+    }
+    ctx.strokeStyle = 'rgba(252,252,252,0.32)'
+    ctx.lineWidth = 1
+    ctx.strokeRect(hpX + 0.5, hpY + 0.5, hpW - 1, hpH - 1)
+    // 血量数值 (血条右侧), 不用标签, 避免与 SCORE 行重叠
     ctx.fillStyle = UI.muted
-    ctx.fillText('LIVES', 11, 28)
+    ctx.fillText(`${hp}/${maxHp}`, hpX + hpW + 4, hpY + hpH / 2)
+    // 命数 (❤) 与续关次数
     ctx.fillStyle = UI.accentRed
     ctx.font = 'bold 11px sans-serif'
     const lives = Math.max(0, game.player ? game.player.lives : 0)
-    ctx.fillText('♥'.repeat(lives) || '-', 48, 28)
+    ctx.fillText('♥'.repeat(lives) || '-', 11, 41)
     ctx.font = UI.fontLabel
+    ctx.fillStyle = UI.muted
+    ctx.fillText('CONT', 48, 41)
+    ctx.fillStyle = UI.primary
+    ctx.fillText(String(game.continuesLeft), 78, 41)
     ctx.fillStyle = UI.muted
     ctx.fillText('STAGE', 134, 13)
     ctx.fillStyle = UI.primary
@@ -342,10 +365,6 @@ export class CanvasUI {
     const w = game.player ? game.player.weapon : 'N'
     ctx.fillStyle = (WEAPONS[w] && WEAPONS[w].color) || UI.primary
     ctx.fillText((WEAPONS[w] && WEAPONS[w].name) || w, 232, 13)
-    ctx.fillStyle = UI.muted
-    ctx.fillText('CONT', 11, 43)
-    ctx.fillStyle = UI.primary
-    ctx.fillText(String(game.continuesLeft), 48, 43)
     ctx.restore()
 
     // Boss 血条 (复用 HUD 面板样式, 仅在 Boss 激活时出现)

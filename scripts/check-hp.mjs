@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+// 生命值 (HP) 与命数分离机制回归校验
+//
+// 目的: 防止"一条命只能挨 1 枪"的旧逻辑回退, 并保证命数/血量/复活一致。
+//
+// 判据:
+//   1. 初始满血 3 格, 命数 3
+//   2. 前 2 次受击只掉血, 不死亡、不扣命
+//   3. 第 3 次受击血空 -> 扣 1 条命并死亡
+//   4. 复活后血量重置为满血, 命数保持
+//   5. HUD 绘制 HP 长条血条 (3 格) 与命数
+//   6. 第二关地雷 (瓦片 9) 存在且为危险物 (非实体障碍), 踩到扣血
+//
+// 用法: node scripts/check-hp.mjs
+
+import { installBrowserMock, makeCanvas } from './snapshot/harness.mjs'
+
+let failures = 0
+let checks = 0
+function check(name, condition, detail = '') {
+  checks++
+  if (condition) console.log(`  [PASS] ${name}`)
+  else { failures++; console.error(`  [FAIL] ${name}${detail ? ' -> ' + detail : ''}`) }
+}
+
+async function main() {
+  installBrowserMock()
+  const store = new Map()
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)) },
+    removeItem: (k) => { store.delete(k) },
+    clear: () => { store.clear() }
+  }
+
+  const { Game } = await import('../src/game/engine/Game.js')
+  const platform = (await import('../src/platform/index.js')).default
+  const webAdapter = await import('../src/platform/web.js')
+  platform.registerPlatform('web', webAdapter)
+  platform.selectPlatform('web')
+  const { Level } = await import('../src/game/engine/Level.js')
+  const { PLAYER_MAX_HP } = await import('../src/game/constants.js')
+
+  const NOOP = new Proxy({}, { get: () => () => {} })
+  const canvas = makeCanvas(1024, 768)
+  const g = new Game(canvas)
+  g.start(); g.startGame()
+  for (let i = 0; i < 25; i++) g.update()
+  const p = g.player
+
+  console.log('=== A. 初始状态 ===')
+  check(`初始满血 ${PLAYER_MAX_HP} 格`, p.hp === PLAYER_MAX_HP, `${p.hp}`)
+  check('初始命数 3', p.lives === 3, `${p.lives}`)
+  check('maxHp 与 PLAYER_MAX_HP 一致', p.maxHp === PLAYER_MAX_HP, `${p.maxHp}`)
+
+  console.log('\n=== B. 挨 3 枪才死 ===')
+  // 开局有 110 帧无敌, 先清掉才能逐枪验证
+  p.invuln = 0
+  check('第 1 枪: 掉血不死, 不扣命', (() => {
+    const d = p.takeHit(NOOP); p.invuln = 0
+    return d === false && p.hp === 2 && p.lives === 3 && p.alive
+  })(), `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
+  check('第 2 枪: 掉血不死, 不扣命', (() => {
+    const d = p.takeHit(NOOP); p.invuln = 0
+    return d === false && p.hp === 1 && p.lives === 3 && p.alive
+  })(), `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
+  check('第 3 枪: 血空 -> 扣 1 命并死亡', (() => {
+    const d = p.takeHit(NOOP)
+    return d === true && p.hp === 0 && p.lives === 2 && !p.alive
+  })(), `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
+
+  console.log('\n=== C. 复活重置血量 ===')
+  {
+    const p2 = g.player
+    p2.lives = 3
+    p2.reset(100, 186)
+    check('复活后血量满', p2.hp === PLAYER_MAX_HP, `${p2.hp}`)
+    check('复活后命数保留 (未因 reset 归零)', p2.lives === 3, `${p2.lives}`)
+    check('复活后存活', p2.alive === true)
+  }
+
+  console.log('\n=== D. HUD 绘制血条 ===')
+  {
+    g.player.hp = 2
+    canvas._ops.length = 0
+    g.render()
+    const texts = canvas._ops.filter(o => o.op === 'fillText').map(o => o.a[0])
+    check('HUD 显示血量数值 2/3', texts.includes('2/3'), JSON.stringify(texts.filter(t => t.includes('/'))))
+    const rects = canvas._ops.filter(o => o.op === 'fillRect')
+    check('HUD 绘制血条格子 (>=4 个矩形)', rects.length >= 4, `${rects.length} 个`)
+  }
+
+  console.log('\n=== E. 第二关地雷 ===')
+  {
+    const level = Level.createLevel2()
+    let mine = null
+    for (let r = 0; r < level.rows && !mine; r++) {
+      for (let c = 0; c < level.cols; c++) {
+        if (level.getTileAt(c * 16, r * 16) === 9) { mine = { c, r }; break }
+      }
+    }
+    check('第二关存在地雷 (瓦片 9)', !!mine)
+    check('地雷为危险物而非实体障碍', level.isSolid(9) === false)
+    const hazards = level.getHazardTiles(mine.c * 16, mine.r * 16, 14, 22)
+    check('地雷有刺伤判定区', hazards.length > 0, `${hazards.length} 个`)
+    check('地雷判定区不与背景混淆 (有明确矩形)', hazards.length > 0 && hazards[0].w > 0 && hazards[0].h > 0)
+  }
+
+  g.stop()
+  console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)
+  if (failures > 0) {
+    console.error(`[check-hp] ${failures} 项失败`)
+    process.exit(1)
+  }
+  console.log('[check-hp] 全部通过')
+}
+
+main().catch((e) => { console.error(e); process.exit(1) })
