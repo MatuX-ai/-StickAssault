@@ -46,7 +46,6 @@ src/
 │   ├── douyin.js               # 抖音小游戏适配器：tt.* 同构实现（⚠️ 未真机验证）
 │   ├── ViewTransform.js        # 统一视图变换：逻辑 512x288 ↔ 屏幕（contain 缩放 + 竖屏旋转）
 │   └── Query.js                # 轻量查询参数封装（各平台统一 get/has）
-├── components/                 # 早期 Vue 组件（当前渲染链未引用，保留待清理）
 └── game/
     ├── bootstrap.js            # 浏览器/小游戏共用的启动引导
     ├── constants.js            # 游戏常量（分辨率、物理参数、调色板、武器配置）
@@ -257,7 +256,7 @@ Boss 按弱点状态机逐部位破坏，可击打部位带脉动描边；每关
 - 路径全部相对化（`vite.config.js` 的 `base: './'`、manifest 与 Service Worker 均用 `./`），
   部署在域名根目录或子路径（如 `https://example.com/game/`）都能正常加载与离线缓存。
 - Service Worker 采用「网络优先 + 缓存兜底」，缓存名见 `public/sw.js` 的 `CACHE_NAME`。
-  **发布新版本时递增该值**（当前 `stick-assault-v3`），否则旧缓存会继续供应旧 JS，
+  **发布新版本时递增该值**（当前 `stick-assault-v7`），否则旧缓存会继续供应旧 JS，
   表现为「代码已更新但页面行为没变」。
 - PWA 资源：`public/manifest.json`、`public/sw.js`、`public/icon-192.png`。
 

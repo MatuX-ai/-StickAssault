@@ -9,6 +9,7 @@ minigame/                     # 工程壳模板 (源)
 ├── game.js                   # 小游戏入口 (加载 game.jsbundle)
 ├── game.json                 # 小游戏配置 (横屏)
 ├── project.config.json       # 微信开发者工具工程配置
+├── assets/audio/             # 离线预渲染的音效与 BGM (14 音效 + 1 BGM)
 └── README.md                 # 本文件
 ```
 
@@ -19,11 +20,13 @@ dist-minigame/
 ├── game.js                   # 从 minigame/ 拷贝
 ├── game.jsbundle             # Vite 打包的全部业务代码 (单文件)
 ├── game.json                 # 从 minigame/ 拷贝
-└── project.config.json       # 从 minigame/ 拷贝
+├── project.config.json       # 从 minigame/ 拷贝
+└── assets/audio/*.wav        # 从 minigame/assets/ 拷贝 (15 个 WAV)
 ```
 
-> **注意**：产物目录内**没有** PNG / 音频资源。所有角色、敌人、瓦片、特效均由 Canvas 路径代码实时绘制
-> (见 `src/game/engine/Sprites.js`)，音频为程序化合成（浏览器端），小游戏端音频留待阶段 3B。
+> **注意**：产物目录内**没有** PNG 图片资源。所有角色、敌人、瓦片、特效均由 Canvas 路径代码实时绘制
+> (见 `src/game/engine/Sprites.js`)。音频则分两端：浏览器端为实时程序化合成，小游戏端为
+> 离线预渲染的 WAV 资源（见下方「阶段 3B 音频」）。
 
 ## 构建命令
 
@@ -63,12 +66,23 @@ npm run build:minigame
 
 在微信开发者工具中可通过"编译模式 → 自定义编译条件 → 启动参数"填入 `level=2&god=1`。
 
-## 阶段 3A 未完成项（留待后续阶段）
+## 阶段进度与遗留项
 
-- **音频**：小游戏的 `AudioSystem` 目前走安全静默占位（`createAudio()` 返回 `ctx = null`，所有发声调用被跳过）。
-  真实音频方案与资源清单见阶段 3B。
-- **抖音小游戏**：`src/platform/douyin.js` 目前是安全空壳（不实现 `tt.*` 玩法逻辑），真机验证见阶段 3C。
-- **`game.js` 的加载方式**：当前 `game.js` 用 `require('./game.jsbundle')`。若目标基础库要求
-  CommonJS 风格，需要把 `vite.config.minigame.js` 的 `output.format` 改为 `'cjs'` 并在
-  `game.jsbundle` 末尾补 `module.exports = ...`。当前产物为 ES 格式，已被 Vite 内联为单文件，
-  无 import/export 残留。
+> 本节已于阶段 3B / 3C 更新，现状如下。
+
+- **音频（阶段 3B 已完成）**：小游戏的 `AudioSystem` 走**资源播放**分支 ——
+  `createAudio()` 返回 `ctx = null`（小游戏没有 Web Audio，无法实时合成），
+  但 `playSfx()` / `playMusic()` 会用 `wx.createInnerAudioContext()` 播放
+  `assets/audio/*.wav`（由 `scripts/render-audio.mjs` 从同一份 `AudioDefs.js` 离线预渲染）。
+  音效走 8 实例池轮转复用，BGM 用独立上下文 `loop=true` 循环播放，
+  设备不支持或播放出错时静默降级，绝不抛错打断游戏。
+  资源清单与 `AudioDefs.js` 的一致性由 `npm run test:wechat` / `npm run test:douyin` 校验。
+- **抖音小游戏（阶段 3C 未真机验证）**：`src/platform/douyin.js` 的**音频与生命周期**已与
+  `wechat.js` 同构实现（`tt.createInnerAudioContext` / `tt.onShow` / `tt.onHide`，
+  并做了多名称兜底探测），但**画布、触摸、存储仍是空实现**，无法真机运行。
+  `tt.*` 的实际 API 名称需按抖音文档确认后再补齐（该文件是唯一允许出现 `tt.*` 的地方）。
+- **`game.js` 的加载方式**：当前 `game.js` 用 `require('./game.jsbundle')`，产物为 ES 格式但
+  Vite 已把全部 import/export 内联为单文件，**bundle 内无任何 import/export/require 残留**
+  （`grep -c "import\|export" dist-minigame/game.jsbundle` 结果为 0），可直接被小游戏基础库加载。
+  若目标基础库要求严格 CommonJS，需要把 `vite.config.minigame.js` 的 `output.format` 改为 `'cjs'`
+  并在 `game.jsbundle` 末尾补 `module.exports = ...`。
