@@ -14,6 +14,7 @@
 // 用法: node scripts/check-web-flow.mjs
 
 import { installBrowserMock, makeCanvas } from './snapshot/harness.mjs'
+import { GAME_WIDTH } from '../src/game/constants.js'
 
 let failures = 0
 let checks = 0
@@ -312,12 +313,12 @@ async function main() {
         String(g.level.data.checkpoints.length))
     }
 
-    // 原版 HP 公式验证 (第 6 关 64+8*GUN, 第 8 关 55+16F+16G / 4+2F+G / 24+2F+2G)
+    // Boss HP 公式验证 (第 6 关平衡后 45+6*GUN, 第 8 关原版 55+16F+16G / 4+2F+G / 24+2F+2G)
     g.loadLevel(6, { fresh: true })
     g.player.weapon = 'S' // GUN=4
     g.player.x = g.bosses[0].spawnX - 200
     g.update()
-    check('L6 Boss HP = 64+8*GUN (S: 96)', g.bosses[0].hp === 96 && g.bosses[0].maxHp === 96,
+    check('L6 Boss HP = 45+6*GUN (S: 69)', g.bosses[0].hp === 69 && g.bosses[0].maxHp === 69,
       `${g.bosses[0].hp}/${g.bosses[0].maxHp}`)
 
     g.finished = 1
@@ -379,7 +380,7 @@ async function main() {
     check('无手动切枪 (S 保持不变)', g.player.weapon === 'S', g.player.weapon)
     g.player.die(NOOP_AUDIO)
     for (let i = 0; i < 92; i++) g.update()
-    check('死亡复活武器退回 N', g.player.weapon === 'N', g.player.weapon)
+    check('死亡复活保留已获得武器 S', g.player.weapon === 'S', g.player.weapon)
     g.stop()
   }
 
@@ -397,7 +398,7 @@ async function main() {
     g.player.die(NOOP_AUDIO)
     for (let i = 0; i < 92; i++) g.update()
     check('死亡从检查点复活', g.player.x === cp.x, `${g.player.x} vs ${cp.x}`)
-    check('复活武器退回 N', g.player.weapon === 'N', g.player.weapon)
+    check('检查点复活保留已获得武器 S', g.player.weapon === 'S', g.player.weapon)
 
     g.player.lives = 1
     g.player.die(NOOP_AUDIO)
@@ -511,6 +512,43 @@ async function main() {
     g.update()
     check('松开 ↓ 恢复站立', p.state === 'stand' && p.h === PLAYER_H,
       `state=${p.state} h=${p.h}`)
+    g.stop()
+  }
+
+  console.log('\n=== K. P0/P1 平衡调整固化 ===')
+  {
+    const g = mk()
+    g.startGame()
+    // L3 敌人密度: 由 6/屏降至 3-4/屏
+    g.startAtLevel(3)
+    const perScreen = {}
+    for (const e of g.level.data.enemies) {
+      const s = Math.floor(e.x / GAME_WIDTH)
+      perScreen[s] = (perScreen[s] || 0) + 1
+    }
+    const maxDensity = Math.max(...Object.values(perScreen))
+    check(`L3 敌人总数 ${g.level.data.enemies.length} ≤ 22`, g.level.data.enemies.length <= 22,
+      String(g.level.data.enemies.length))
+    check(`L3 每屏敌人最多 ${maxDensity} ≤ 4 (原 6/屏)`, maxDensity <= 4, JSON.stringify(perScreen))
+
+    // Boss HP 曲线平顺: L6 45, L7 27
+    g.startAtLevel(6)
+    check('L6 Boss HP = 45 (原 64)', g.bosses[0].maxHp === 45, `${g.bosses[0].maxHp}`)
+    g.startAtLevel(7)
+    check('L7 Boss HP = 27 (原 18)', g.bosses[0].maxHp === 27, `${g.bosses[0].maxHp}`)
+
+    // 首关首个 M 武器箱贴地, 一路向右即可拾取
+    g.startAtLevel(1)
+    const first = g.level.data.powerUps.find(p => p.letter === 'M')
+    check('首关首个 M 武器箱贴地 (y ≥ 190)', first && first.y >= 190, String(first && first.y))
+    g.input.state.right = true
+    g.input.state.shoot = true
+    let picked = false
+    for (let i = 0; i < 180; i++) {
+      g.update()
+      if (g.player.weapon !== 'N') { picked = true; break }
+    }
+    check('一路向右 + 射击可拿到 M (无需刻意跳跃)', picked && g.player.weapon === 'M', g.player.weapon)
     g.stop()
   }
 

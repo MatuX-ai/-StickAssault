@@ -604,11 +604,15 @@ export class Game {
       b.life--
     }
 
-    // 玩家死亡处理: 从最近检查点复活 (原版检查点重开), 武器退回 Normal
+    // 玩家死亡处理: 从最近检查点复活, **保留已获得的武器**
+    // (原版检查点重开会退回 Normal, 但高血量 Boss 战一旦阵亡就失去升级,
+    //  重打时挫败感过强; 保留武器可显著降低连续阵亡惩罚)
     if (!this.player.alive && this.player.deathTimer > 90) {
       if (this.player.lives > 0) {
         const cp = this.checkpoint
+        const keepWeapon = this.player.weapon
         this.player.reset(cp.x, cp.y)
+        this.player.weapon = keepWeapon
         this.audio.voice('hereICome') // 复活从上方落下: "我来啦！"
         this.bullets = this.bullets.filter(b => b.fromPlayer && !b.dead)
         this.emit()

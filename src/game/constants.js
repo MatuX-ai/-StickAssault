@@ -146,4 +146,4 @@ export const CONTINUES_MAX = 3
 export function bossHpStage8Main(finished, gun) { return 55 + 16 * finished + 16 * gun }
 export function bossHpStage8Mouth(finished, gun) { return 4 + 2 * finished + gun }
 export function bossHpStage8Pods(finished, gun) { return 24 + 2 * finished + 2 * gun }
-export function bossHpStage6(gun) { return 64 + 8 * gun }
+export function bossHpStage6(gun) { return 45 + 6 * gun } // 由 64+8*gun 下调, 平顺 4-8 关 Boss 难度曲线

@@ -1154,10 +1154,14 @@ export function drawTile(ctx, sx, sy, type, isTopLeft = true, frame = 0, crateHp
       strokeLine(ctx, sx + 14, sy + 5, sx + 2, sy + 14)
       break
     case 12: // 流沙坑（致命，非实体）
-      fillBlock(ctx, sx, sy, 16, 16, COLORS.sandDark)
-      strokeStyle(ctx, COLORS.dune, 1.5)
-      strokeWave(ctx, sx + 0.75, sx + 15.25, sy + 4.5, 1.5, 5, 0)
-      strokeWave(ctx, sx + 0.75, sx + 15.25, sy + 11.5, 1.5, 5, 2.5)
+      // 深褐底 + 警示斜纹 + 红色危险边, 与浅沙地面明显区分 (原色与沙地太接近, 易误踩)
+      fillBlock(ctx, sx, sy, 16, 16, '#7a4e20')
+      strokeStyle(ctx, '#4a2e10', 2)
+      strokeLine(ctx, sx + 1, sy + 15, sx + 9, sy + 1)
+      strokeLine(ctx, sx + 7, sy + 15, sx + 15, sy + 1)
+      strokeStyle(ctx, COLORS.enemy, 1.5)
+      strokeLine(ctx, sx + 0.75, sy + 1, sx + 15.25, sy + 1)
+      strokeWave(ctx, sx + 0.75, sx + 15.25, sy + 11, 1.5, 5, 0)
       break
     case 13: // 珊瑚礁地面（实体，可站）
       fillBlock(ctx, sx, sy, 16, 16, COLORS.coral)

@@ -101,7 +101,8 @@ export const LEVEL1 = {
   ],
   // 道具 (拾取替换当前武器; 无手动切枪)
   powerUps: [
-    { x: 21 * TILE, y: 9 * TILE, letter: 'M' },
+    // 首个武器箱贴地放置 (y=198 = 地面线 208 - 箱高 10), 新手一路向右即可拿到 M 机枪
+    { x: 21 * TILE, y: 198, letter: 'M' },
     { x: 57 * TILE, y: 9 * TILE, letter: 'S' },
     { x: 103 * TILE, y: 9 * TILE, letter: 'L' },
     { x: 131 * TILE, y: 9 * TILE, letter: 'F' },

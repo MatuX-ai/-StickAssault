@@ -138,7 +138,7 @@
     "powerUps": [
       {
         "x": 336,
-        "y": 150,
+        "y": 198,
         "dead": false,
         "letter": "M"
       },
@@ -295,7 +295,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 136.56,
+            "y": 190.56,
             "dead": false,
             "letter": "M"
           },
@@ -334,7 +334,7 @@
         "bubbles": 0
       },
       "ops": 5260,
-      "opsHash": "8a86f12e4fcae641d7822a098dd29b39"
+      "opsHash": "5697063c42382f78282a384e2dcb892b"
     },
     {
       "frame": 60,
@@ -453,7 +453,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 142.86,
+            "y": 196.86,
             "dead": false,
             "letter": "M"
           },
@@ -492,7 +492,7 @@
         "bubbles": 0
       },
       "ops": 5088,
-      "opsHash": "94265eee5170ce0792d526b473648cd7"
+      "opsHash": "01dcce37ec9f01dd6f6a95ac023c1f9c"
     },
     {
       "frame": 90,
@@ -625,7 +625,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -664,7 +664,7 @@
         "bubbles": 0
       },
       "ops": 5299,
-      "opsHash": "1b69584ebc9eebed1bb739d9a3976cec"
+      "opsHash": "babdd48e9a528a91fb2b201e5ffaf39a"
     },
     {
       "frame": 120,
@@ -790,7 +790,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -829,7 +829,7 @@
         "bubbles": 0
       },
       "ops": 5277,
-      "opsHash": "be526c547ac211e7eb5fa1725dcb90ab"
+      "opsHash": "b233aa12f919bfc585b3cdcc071fddd3"
     },
     {
       "frame": 150,
@@ -948,7 +948,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -987,7 +987,7 @@
         "bubbles": 0
       },
       "ops": 5260,
-      "opsHash": "c70b7d6f95a93e520bc4d4b7ab1d9552"
+      "opsHash": "b2bba86b16107928bbf30726f01a0fa1"
     },
     {
       "frame": 180,
@@ -1113,7 +1113,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -1152,7 +1152,7 @@
         "bubbles": 0
       },
       "ops": 5219,
-      "opsHash": "48a11bbdd539c4ba1e6e0e15c644d1cc"
+      "opsHash": "e4b4cf93c7860a636b3186d69ce5a4ea"
     },
     {
       "frame": 210,
@@ -1285,7 +1285,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -1324,7 +1324,7 @@
         "bubbles": 0
       },
       "ops": 5236,
-      "opsHash": "bb57cf01bdc08cda8e1bbbd3471ebe32"
+      "opsHash": "f84cbe2d8965ad9c8e6a83e88bbaa632"
     },
     {
       "frame": 240,
@@ -1457,7 +1457,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -1496,7 +1496,7 @@
         "bubbles": 0
       },
       "ops": 5250,
-      "opsHash": "f62892979854ccc6f7142a34431f3e1b"
+      "opsHash": "33d072df66b2f78ad405630c62e02af6"
     }
   ],
   "pointerCheck": {
@@ -1520,5 +1520,5 @@
     "e": 0,
     "f": 96
   },
-  "hash": "83ed528c9b5638ff51f6eccbfb3d9660"
+  "hash": "6443cc625a229b50e8b40b476d37820f"
 }

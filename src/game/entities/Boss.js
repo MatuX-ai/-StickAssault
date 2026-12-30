@@ -113,9 +113,9 @@ export class Boss {
       // 能量核循环开启, 击中全部核后 Wall 崩塌
       this.parts = [
         makePart('wall', 'Wall', x, y + 8, 96, 96, 1, 'wall', COLORS.rockDark, { countHp: false }),
-        makePart('core0', '能量核', x + 38, y + 18, 20, 22, 6, 'core', COLORS.player),
-        makePart('core1', '能量核', x + 38, y + 44, 20, 24, 6, 'core', COLORS.player),
-        makePart('core2', '能量核', x + 38, y + 78, 20, 22, 6, 'core', COLORS.player)
+        makePart('core0', '能量核', x + 38, y + 18, 20, 22, 9, 'core', COLORS.player),
+        makePart('core1', '能量核', x + 38, y + 44, 20, 24, 9, 'core', COLORS.player),
+        makePart('core2', '能量核', x + 38, y + 78, 20, 22, 9, 'core', COLORS.player)
       ]
     } else if (s === '8a') {
       // 中 Boss 加瓦: 先荚舱(24+2F+2G), 再嘴部(4+2F+G), 最后本体(55+16F+16G), 击败开墙

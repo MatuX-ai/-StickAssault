@@ -130,38 +130,30 @@ export const LEVEL3 = {
     // === 段2 (cols 30-44, 深水区) ===
     { x: 33 * TILE, y: 5 * TILE, type: 'jellyfish', opts: {} },
     { x: 37 * TILE, y: 10 * TILE, type: 'mine', opts: {} },
-    { x: 41 * TILE, y: 3 * TILE, type: 'jellyfish', opts: {} },
 
     // === 段3 (cols 45-74, 平台区) ===
     { x: 48 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 40, fireInterval: 110, fireDelay: 20 } },
     { x: 57 * TILE, y: 9 * TILE, type: 'octopus', opts: { fireInterval: 100, fireDelay: 40 } },
-    { x: 62 * TILE, y: 212, type: 'mine', opts: {} },
     { x: 68 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 36, fireInterval: 100, fireDelay: 0 } },
 
     // === 段4 (cols 75-94, 深水区, 最长) ===
-    { x: 77 * TILE, y: 4 * TILE, type: 'jellyfish', opts: {} },
     { x: 80 * TILE, y: 8 * TILE, type: 'torpedo', opts: { dir: -1, speed: 4.0 } },
     { x: 83 * TILE, y: 196, type: 'mine', opts: {} },
     { x: 87 * TILE, y: 3 * TILE, type: 'jellyfish', opts: {} },
-    { x: 91 * TILE, y: 9 * TILE, type: 'torpedo', opts: { dir: -1, speed: 4.0 } },
 
     // === 段5 (cols 95-124, 平台区) ===
     { x: 98 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 40, fireInterval: 100, fireDelay: 20 } },
     { x: 105 * TILE, y: 9 * TILE, type: 'octopus', opts: { fireInterval: 95, fireDelay: 30 } },
-    { x: 112 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 36, fireInterval: 95, fireDelay: 0 } },
     { x: 120 * TILE, y: 212, type: 'mine', opts: {} },
-    { x: 122 * TILE, y: 9 * TILE, type: 'octopus', opts: { fireInterval: 90, fireDelay: 50 } },
 
     // === 段6 (cols 125-144, 深水区, 最难) ===
     { x: 127 * TILE, y: 4 * TILE, type: 'jellyfish', opts: {} },
     { x: 131 * TILE, y: 7 * TILE, type: 'torpedo', opts: { dir: -1, speed: 4.5 } },
     { x: 135 * TILE, y: 10 * TILE, type: 'mine', opts: {} },
-    { x: 139 * TILE, y: 5 * TILE, type: 'jellyfish', opts: {} },
     { x: 143 * TILE, y: 8 * TILE, type: 'torpedo', opts: { dir: 1, speed: 4.5 } },
 
     // === 段7 (cols 145-174, 平台区, 精英) ===
     { x: 148 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 40, fireInterval: 90, fireDelay: 20 } },
-    { x: 155 * TILE, y: 9 * TILE, type: 'octopus', opts: { fireInterval: 85, fireDelay: 30 } },
     { x: 162 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 36, fireInterval: 85, fireDelay: 0 } },
     { x: 168 * TILE, y: 212, type: 'mine', opts: {} },
 

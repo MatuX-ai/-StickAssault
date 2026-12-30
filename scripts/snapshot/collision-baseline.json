@@ -4,7 +4,7 @@
     "seed": 20240601,
     "purpose": "visual-upgrade collision equivalence"
   },
-  "stateHash": "6f11f80cdfa41a8d9d8cee42f284e02b",
+  "stateHash": "20c6ca5adeae932f3e0fbda219f52a04",
   "balance": {
     "depth": 0,
     "maxDepth": 4,
@@ -128,7 +128,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -276,7 +276,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -424,7 +424,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -572,7 +572,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -720,7 +720,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -868,7 +868,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -1016,7 +1016,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -1164,7 +1164,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -1312,7 +1312,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -1460,7 +1460,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -1608,7 +1608,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -1756,7 +1756,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -1904,7 +1904,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -2052,7 +2052,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -2200,7 +2200,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -2348,7 +2348,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -2496,7 +2496,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -2644,7 +2644,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -2792,7 +2792,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -2940,7 +2940,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -3088,7 +3088,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -3236,7 +3236,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -3384,7 +3384,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 142.86,
+            "y": 196.86,
             "dead": false,
             "letter": "M"
           },
@@ -3532,7 +3532,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 141.78,
+            "y": 195.78,
             "dead": false,
             "letter": "M"
           },
@@ -3680,7 +3680,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 140.76,
+            "y": 194.76,
             "dead": false,
             "letter": "M"
           },
@@ -3828,7 +3828,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 139.8,
+            "y": 193.8,
             "dead": false,
             "letter": "M"
           },
@@ -3976,7 +3976,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 138.9,
+            "y": 192.9,
             "dead": false,
             "letter": "M"
           },
@@ -4124,7 +4124,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 138.06,
+            "y": 192.06,
             "dead": false,
             "letter": "M"
           },
@@ -4272,7 +4272,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 137.28,
+            "y": 191.28,
             "dead": false,
             "letter": "M"
           },
@@ -4428,7 +4428,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 136.56,
+            "y": 190.56,
             "dead": false,
             "letter": "M"
           },
@@ -4584,7 +4584,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 135.9,
+            "y": 189.9,
             "dead": false,
             "letter": "M"
           },
@@ -4740,7 +4740,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 135.3,
+            "y": 189.3,
             "dead": false,
             "letter": "M"
           },
@@ -4896,7 +4896,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 134.76,
+            "y": 188.76,
             "dead": false,
             "letter": "M"
           },
@@ -5052,7 +5052,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 134.28,
+            "y": 188.28,
             "dead": false,
             "letter": "M"
           },
@@ -5208,7 +5208,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 133.86,
+            "y": 187.86,
             "dead": false,
             "letter": "M"
           },
@@ -5364,7 +5364,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 133.5,
+            "y": 187.5,
             "dead": false,
             "letter": "M"
           },
@@ -5520,7 +5520,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 133.2,
+            "y": 187.2,
             "dead": false,
             "letter": "M"
           },
@@ -5676,7 +5676,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 132.96,
+            "y": 186.96,
             "dead": false,
             "letter": "M"
           },
@@ -5832,7 +5832,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 132.78,
+            "y": 186.78,
             "dead": false,
             "letter": "M"
           },
@@ -5988,7 +5988,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 132.66,
+            "y": 186.66,
             "dead": false,
             "letter": "M"
           },
@@ -6144,7 +6144,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 132.6,
+            "y": 186.6,
             "dead": false,
             "letter": "M"
           },
@@ -6300,7 +6300,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 132.6,
+            "y": 186.6,
             "dead": false,
             "letter": "M"
           },
@@ -6456,7 +6456,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 132.66,
+            "y": 186.66,
             "dead": false,
             "letter": "M"
           },
@@ -6612,7 +6612,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 132.78,
+            "y": 186.78,
             "dead": false,
             "letter": "M"
           },
@@ -6768,7 +6768,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 132.96,
+            "y": 186.96,
             "dead": false,
             "letter": "M"
           },
@@ -6924,7 +6924,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 133.2,
+            "y": 187.2,
             "dead": false,
             "letter": "M"
           },
@@ -7080,7 +7080,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 133.5,
+            "y": 187.5,
             "dead": false,
             "letter": "M"
           },
@@ -7236,7 +7236,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 133.86,
+            "y": 187.86,
             "dead": false,
             "letter": "M"
           },
@@ -7392,7 +7392,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 134.28,
+            "y": 188.28,
             "dead": false,
             "letter": "M"
           },
@@ -7548,7 +7548,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 134.76,
+            "y": 188.76,
             "dead": false,
             "letter": "M"
           },
@@ -7704,7 +7704,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 135.3,
+            "y": 189.3,
             "dead": false,
             "letter": "M"
           },
@@ -7860,7 +7860,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 135.9,
+            "y": 189.9,
             "dead": false,
             "letter": "M"
           },
@@ -8016,7 +8016,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 136.56,
+            "y": 190.56,
             "dead": false,
             "letter": "M"
           },
@@ -8172,7 +8172,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 137.28,
+            "y": 191.28,
             "dead": false,
             "letter": "M"
           },
@@ -8328,7 +8328,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 138.06,
+            "y": 192.06,
             "dead": false,
             "letter": "M"
           },
@@ -8484,7 +8484,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 138.9,
+            "y": 192.9,
             "dead": false,
             "letter": "M"
           },
@@ -8640,7 +8640,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 139.8,
+            "y": 193.8,
             "dead": false,
             "letter": "M"
           },
@@ -8796,7 +8796,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 140.76,
+            "y": 194.76,
             "dead": false,
             "letter": "M"
           },
@@ -8952,7 +8952,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 141.78,
+            "y": 195.78,
             "dead": false,
             "letter": "M"
           },
@@ -9108,7 +9108,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 142.86,
+            "y": 196.86,
             "dead": false,
             "letter": "M"
           },
@@ -9264,7 +9264,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 144,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -9420,7 +9420,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 145.2,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -9576,7 +9576,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 146.46,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -9732,7 +9732,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 147.78,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -9895,7 +9895,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 149.16,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -10058,7 +10058,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -10221,7 +10221,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -10384,7 +10384,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -10547,7 +10547,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -10710,7 +10710,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -10873,7 +10873,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -11036,7 +11036,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -11199,7 +11199,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -11362,7 +11362,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -11525,7 +11525,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -11688,7 +11688,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -11851,7 +11851,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -12014,7 +12014,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -12177,7 +12177,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -12347,7 +12347,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -12517,7 +12517,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -12687,7 +12687,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -12857,7 +12857,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -13027,7 +13027,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -13197,7 +13197,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -13367,7 +13367,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -13537,7 +13537,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -13707,7 +13707,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -13877,7 +13877,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -14047,7 +14047,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -14217,7 +14217,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -14387,7 +14387,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -14557,7 +14557,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -14727,7 +14727,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -14897,7 +14897,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -15067,7 +15067,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -15237,7 +15237,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -15407,7 +15407,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -15577,7 +15577,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -15747,7 +15747,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -15917,7 +15917,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -16087,7 +16087,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -16257,7 +16257,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -16427,7 +16427,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -16597,7 +16597,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -16767,7 +16767,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -16937,7 +16937,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -17107,7 +17107,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -17277,7 +17277,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -17440,7 +17440,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -17603,7 +17603,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -17766,7 +17766,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -17929,7 +17929,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -18092,7 +18092,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -18255,7 +18255,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -18418,7 +18418,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -18581,7 +18581,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -18744,7 +18744,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -18907,7 +18907,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -19070,7 +19070,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -19233,7 +19233,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -19396,7 +19396,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -19559,7 +19559,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -19722,7 +19722,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -19885,7 +19885,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -20048,7 +20048,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -20211,7 +20211,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -20374,7 +20374,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -20537,7 +20537,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -20700,7 +20700,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -20863,7 +20863,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -21026,7 +21026,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -21189,7 +21189,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -21345,7 +21345,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -21501,7 +21501,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -21657,7 +21657,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -21813,7 +21813,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -21969,7 +21969,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -22125,7 +22125,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -22281,7 +22281,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -22437,7 +22437,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -22593,7 +22593,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -22749,7 +22749,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -22905,7 +22905,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -23061,7 +23061,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -23217,7 +23217,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -23373,7 +23373,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -23529,7 +23529,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -23685,7 +23685,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -23841,7 +23841,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -23997,7 +23997,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -24153,7 +24153,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -24309,7 +24309,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -24465,7 +24465,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -24621,7 +24621,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -24777,7 +24777,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -24933,7 +24933,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -25089,7 +25089,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -25245,7 +25245,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -25401,7 +25401,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -25557,7 +25557,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -25713,7 +25713,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -25876,7 +25876,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -26039,7 +26039,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -26202,7 +26202,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -26365,7 +26365,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -26528,7 +26528,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -26691,7 +26691,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -26854,7 +26854,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -27017,7 +27017,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -27180,7 +27180,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -27343,7 +27343,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -27506,7 +27506,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -27669,7 +27669,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -27832,7 +27832,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -27995,7 +27995,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -28158,7 +28158,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -28321,7 +28321,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -28484,7 +28484,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -28647,7 +28647,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -28810,7 +28810,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -28973,7 +28973,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -29136,7 +29136,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -29299,7 +29299,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -29462,7 +29462,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -29625,7 +29625,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -29788,7 +29788,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -29951,7 +29951,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -30114,7 +30114,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -30277,7 +30277,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -30440,7 +30440,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -30603,7 +30603,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -30766,7 +30766,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -30929,7 +30929,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -31092,7 +31092,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -31255,7 +31255,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -31418,7 +31418,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -31581,7 +31581,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -31744,7 +31744,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -31914,7 +31914,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -32084,7 +32084,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -32254,7 +32254,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -32424,7 +32424,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -32594,7 +32594,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -32764,7 +32764,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -32934,7 +32934,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -33104,7 +33104,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -33274,7 +33274,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -33444,7 +33444,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -33614,7 +33614,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -33784,7 +33784,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -33961,7 +33961,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -34138,7 +34138,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -34315,7 +34315,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -34492,7 +34492,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -34669,7 +34669,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -34846,7 +34846,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -35023,7 +35023,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -35200,7 +35200,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -35377,7 +35377,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -35554,7 +35554,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -35731,7 +35731,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -35908,7 +35908,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -36085,7 +36085,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -36262,7 +36262,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -36439,7 +36439,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -36616,7 +36616,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -36793,7 +36793,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -36970,7 +36970,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -37147,7 +37147,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -37324,7 +37324,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -37501,7 +37501,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -37678,7 +37678,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -37855,7 +37855,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -38032,7 +38032,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -38202,7 +38202,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -38372,7 +38372,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -38542,7 +38542,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -38712,7 +38712,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -38882,7 +38882,7 @@
         "powerUps": [
           {
             "x": 336,
-            "y": 150,
+            "y": 198,
             "dead": false,
             "letter": "M"
           },
@@ -38922,5 +38922,5 @@
       }
     }
   ],
-  "hash": "dfdc3f2eeff84a45e13074cc502305e2"
+  "hash": "9a9ffe505e635de97b51e898768960a1"
 }
