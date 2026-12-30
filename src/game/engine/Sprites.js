@@ -1039,31 +1039,37 @@ export function drawTile(ctx, sx, sy, type, isTopLeft = true, frame = 0) {
       // 深色半圆雷体 + 顶部尖刺 + 引信 + 闪烁红灯
       // —— 与背景装饰明显区分: 背景是**淡化剪影**, 地雷是**实心深色 + 红灯**,
       //    一眼能判断"这个要避开"。
+      //
+      // 地雷坐在**格子底部** (半圆弧心 = 格底 = 地面线), 像放在地面上,
+      // 而不是浮在格子中间 (之前弧心在 sy+13, 只露 8px, 看着像飘在空中)。
+      const mBase = sy + 16   // 格底 = 地面线
+      const mR = 6            // 雷体半径
+      const mCx = sx + 8      // 水平中心
       ctx.fillStyle = COLORS.mineBody
       ctx.beginPath()
-      ctx.arc(sx + 8, sy + 13, 5.2, Math.PI, 0)
+      ctx.arc(mCx, mBase, mR, Math.PI, 0)
       ctx.closePath()
       ctx.fill()
-      strokeStyle(ctx, COLORS.mineJoint, 1)
+      strokeStyle(ctx, COLORS.mechJoint, 1)
       ctx.beginPath()
-      ctx.arc(sx + 8, sy + 13, 5.2, Math.PI, 0)
+      ctx.arc(mCx, mBase, mR, Math.PI, 0)
       ctx.stroke()
-      // 尖刺 (向外放射)
-      strokeStyle(ctx, COLORS.mineJoint, 1.2)
-      strokeLine(ctx, sx + 3, sy + 13, sx + 1.5, sy + 10.5)
-      strokeLine(ctx, sx + 13, sy + 13, sx + 14.5, sy + 10.5)
-      strokeLine(ctx, sx + 8, sy + 8, sx + 8, sy + 5.5)
-      // 引信 (上翘的小线)
-      strokeStyle(ctx, COLORS.mineJoint, 1.2)
+      // 尖刺 (沿地面向外放射)
+      strokeStyle(ctx, COLORS.mechJoint, 1.2)
+      strokeLine(ctx, mCx - mR + 1, mBase, mCx - mR - 1.5, mBase - 2.5)
+      strokeLine(ctx, mCx + mR - 1, mBase, mCx + mR + 1.5, mBase - 2.5)
+      strokeLine(ctx, mCx, mBase - mR, mCx, mBase - mR - 2.5)
+      // 引信 (从雷体顶部上翘)
+      strokeStyle(ctx, COLORS.mechJoint, 1.2)
       ctx.beginPath()
-      ctx.moveTo(sx + 8, sy + 7.8)
-      ctx.quadraticCurveTo(sx + 10.5, sy + 5, sx + 12, sy + 6)
+      ctx.moveTo(mCx, mBase - mR)
+      ctx.quadraticCurveTo(mCx + 2.5, mBase - mR - 2.8, mCx + 4, mBase - mR - 1.8)
       ctx.stroke()
       // 闪烁红灯 (提示危险)
       const blink = (frame % 20) < 12
       ctx.fillStyle = blink ? COLORS.explosion : COLORS.mechJoint
       ctx.beginPath()
-      ctx.arc(sx + 12, sy + 6, 1.7, 0, Math.PI * 2)
+      ctx.arc(mCx + 4, mBase - mR - 1.8, 1.7, 0, Math.PI * 2)
       ctx.fill()
       break
     case 10: // 弹药箱（实体障碍, 占 2x2 格 = 32x32px, 可跳上顶）

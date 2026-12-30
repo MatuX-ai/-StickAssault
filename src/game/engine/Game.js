@@ -563,16 +563,16 @@ export class Game {
     // 地雷: 踩到即爆炸扣血 (与敌人接触伤害一致, 受无敌帧保护)
     if (this.player.alive) {
       const cacti = this.level.getHazardTiles(this.player.x, this.player.y, this.player.w, this.player.h)
-      if (cacti.some(t => this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, t.x, t.y, t.w, t.h))) {
+      const hit = cacti.find(t => this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, t.x, t.y, t.w, t.h))
+      if (hit) {
         // 踩到地雷: 无论是否致死都爆一次 (受伤也应有即时反馈)
+        // 爆炸发生在**地雷位置** (而非玩家位置), 视觉上才是"地雷炸了"
+        const bx = hit.x + hit.w / 2
+        const by = hit.y + hit.h / 2
         const hitRes = this.player.takeHit(this.audio, 'oops')
-        if (hitRes !== false) {
-          this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
-          this.shake = 12
-          this.emit()
-        } else if (this.player.hp < PLAYER_MAX_HP) {
-          this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, false))
-          this.shake = 8
+        if (hitRes === 'dead' || hitRes === 'hit') {
+          this.explosions.push(new Explosion(bx, by, true))
+          this.shake = hitRes === 'dead' ? 12 : 9
           this.emit()
         }
       }
@@ -643,12 +643,12 @@ export class Game {
           const dx = this.player.x + this.player.w / 2 - (e.x + e.w / 2)
           const dy = this.player.y + this.player.h / 2 - (e.y + e.h / 2)
           if (dx * dx + dy * dy < 40 * 40) {
-            const dead = this.player.takeHit(this.audio)
-            if (dead) {
+            const res = this.player.takeHit(this.audio)
+            if (res === 'dead') {
               this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
               this.shake = 12
               this.emit()
-            } else if (this.player.hp < PLAYER_MAX_HP) {
+            } else if (res === 'hit') {
               this.shake = 5
               this.emit()
             }
@@ -715,12 +715,12 @@ export class Game {
       if (this.aabb(b.x, b.y, b.w, b.h, this.player.x, this.player.y, this.player.w, this.player.h)) {
         b.dead = true
         // 受击: 掉血但没死时也给轻微反馈, 致死才播大爆炸
-        const dead = this.player.takeHit(this.audio)
-        if (dead) {
+        const res = this.player.takeHit(this.audio)
+        if (res === 'dead') {
           this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
           this.shake = 12
           this.emit()
-        } else if (this.player.hp < PLAYER_MAX_HP) {
+        } else if (res === 'hit') {
           this.shake = 5
           this.emit()
         }
@@ -734,12 +734,12 @@ export class Game {
         ? e.getRects().some(r => this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, r.x, r.y, r.w, r.h))
         : this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, e.x, e.y, e.w, e.h)
       if (touching) {
-        const dead = this.player.takeHit(this.audio)
-        if (dead) {
+        const res = this.player.takeHit(this.audio)
+        if (res === 'dead') {
           this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
           this.shake = 12
           this.emit()
-        } else if (this.player.hp < PLAYER_MAX_HP) {
+        } else if (res === 'hit') {
           this.shake = 5
           this.emit()
         }

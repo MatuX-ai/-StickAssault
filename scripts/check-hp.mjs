@@ -58,16 +58,24 @@ async function main() {
   p.invuln = 0
   check('第 1 枪: 掉血不死, 不扣命', (() => {
     const d = p.takeHit(NOOP); p.invuln = 0
-    return d === false && p.hp === 2 && p.lives === 3 && p.alive
+    return d === 'hit' && p.hp === 2 && p.lives === 3 && p.alive
   })(), `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
   check('第 2 枪: 掉血不死, 不扣命', (() => {
     const d = p.takeHit(NOOP); p.invuln = 0
-    return d === false && p.hp === 1 && p.lives === 3 && p.alive
+    return d === 'hit' && p.hp === 1 && p.lives === 3 && p.alive
   })(), `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
   check('第 3 枪: 血空 -> 扣 1 命并死亡', (() => {
     const d = p.takeHit(NOOP)
-    return d === true && p.hp === 0 && p.lives === 2 && !p.alive
+    return d === 'dead' && p.hp === 0 && p.lives === 2 && !p.alive
   })(), `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
+  check('无敌帧内受击返回 null (不扣血, 调用方不应有反馈)', (() => {
+    p.invuln = 60
+    const before = p.hp
+    const d = p.takeHit(NOOP)
+    const ok = d === null && p.hp === before
+    p.invuln = 0
+    return ok
+  })(), '未生效时应返回 null')
 
   console.log('\n=== C. 复活重置血量 ===')
   {
@@ -104,6 +112,46 @@ async function main() {
     const hazards = level.getHazardTiles(mine.c * 16, mine.r * 16, 14, 22)
     check('地雷有刺伤判定区', hazards.length > 0, `${hazards.length} 个`)
     check('地雷判定区不与背景混淆 (有明确矩形)', hazards.length > 0 && hazards[0].w > 0 && hazards[0].h > 0)
+    // 地雷必须坐在**地面**上 (判定区底边 = 地面线 208), 不能飘在格子中间
+    const GROUND_Y = 13 * 16
+    const hz = hazards[0]
+    check(`地雷判定区底边贴地面线 ${GROUND_Y}px (不悬空)`,
+      Math.abs((hz.y + hz.h) - GROUND_Y) < 1.5, `${(hz.y + hz.h).toFixed(1)} vs ${GROUND_Y}`)
+  }
+
+  console.log('\n=== F. 踩到地雷会爆炸 ===')
+  {
+    const { Game } = await import('../src/game/engine/Game.js')
+    const platform = (await import('../src/platform/index.js')).default
+    const webAdapter = await import('../src/platform/web.js')
+    platform.registerPlatform('web', webAdapter)
+    platform.selectPlatform('web')
+    const { makeCanvas } = await import('./snapshot/harness.mjs')
+    const g2 = new Game(makeCanvas(1024, 768))
+    g2.start()
+    g2.startAtLevel(2)
+    for (let i = 0; i < 5; i++) g2.update()
+    const pl = g2.player
+    pl.x = 12 * 16 - 40
+    pl.y = 186
+    pl.invuln = 0
+    pl.hp = 3
+    const key = (k, d) => globalThis.window.dispatch(d ? 'keydown' : 'keyup', { key: k, preventDefault() {} })
+    key('ArrowRight', true)
+    let boom = null
+    for (let i = 0; i < 120; i++) {
+      g2.update()
+      const alive = g2.explosions.filter(e => !e.dead)
+      if (alive.length) { boom = alive[0]; break }
+    }
+    key('ArrowRight', false)
+    check('走过地雷产生爆炸特效', boom !== null)
+    check('地雷扣 1 格血但不扣命', pl.hp === 2 && pl.lives === 3, `hp=${pl.hp} lives=${pl.lives}`)
+    if (boom) {
+      check('爆炸发生在地雷位置 (x=200 附近)', Math.abs(boom.x - 200) < 3, `x=${boom.x.toFixed(1)}`)
+      check('爆炸为大特效 (maxFrame 36)', boom.maxFrame === 36, `${boom.maxFrame}`)
+    }
+    g2.stop()
   }
 
   g.stop()

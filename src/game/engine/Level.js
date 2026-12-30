@@ -111,8 +111,9 @@ export class Level {
       for (let c = c0; c <= c1; c++) {
         if (c < 0 || c >= this.cols || r < 0 || r >= this.rows) continue
         if (this.tiles[r][c] === 9) {
-          // 地雷雷体: 半圆 + 尖刺, 判定区取雷体主体 (不含引信与尖刺)
-          result.push({ x: c * TILE + 2.8, y: r * TILE + 6, w: 10.4, h: 9, type: 9 })
+          // 地雷雷体: 半圆坐在格底 (地面线), 判定区取雷体主体 (不含引信与尖刺)
+          // —— 与绘制一致: 弧心在格底, 半径 6
+          result.push({ x: c * TILE + 2, y: r * TILE + 10, w: 12, h: 6, type: 9 })
         }
       }
     }

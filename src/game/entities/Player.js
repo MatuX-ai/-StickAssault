@@ -420,8 +420,13 @@ export class Player {
   // 命数 (lives): 剩余几条命, 血量耗尽才扣 1 条
   // 血量 (hp)   : 当前这条命的血格, 满血 PLAYER_MAX_HP (3)
   // 命中普通伤害 -> hp--, hp>0 时只受伤不死; hp==0 才死亡并 lives--
+  //
+  // 返回值 (显式状态, 避免布尔二义性):
+  //   'hit'  扣血但未死 (需要播受击反馈)
+  //   'dead' 致死 (需要播死亡特效)
+  //   null   未生效 (无敌帧 / 已死亡), 调用方不应有任何反馈
   takeHit(audio, voiceName = null, damage = 1) {
-    if (this.invuln > 0 || !this.alive) return false
+    if (this.invuln > 0 || !this.alive) return null
     this.hp = Math.max(0, this.hp - damage)
     this.hitFlash = 6 // 受击闪红 (仅视觉)
     if (this.hp > 0) {
@@ -429,10 +434,10 @@ export class Player {
       this.invuln = Math.max(this.invuln, HIT_INVULN_FRAMES)
       audio.hit()
       if (voiceName && typeof audio.voice === 'function') audio.voice(voiceName)
-      return false
+      return 'hit'
     }
     this.die(audio, voiceName)
-    return true
+    return 'dead'
   }
 
   die(audio, voiceName = null) {
