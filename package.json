@@ -17,6 +17,7 @@
     "test:flip": "node scripts/check-flip.mjs",
     "test:audio": "node scripts/check-audio.mjs",
     "test:combo": "node scripts/check-combo.mjs",
+    "test:crate": "node scripts/check-crate.mjs",
     "test:autofire": "node scripts/check-autofire.mjs",
     "test:runpose": "node scripts/check-run-pose.mjs",
     "test:collision": "node scripts/check-collision-equivalence.mjs --check",

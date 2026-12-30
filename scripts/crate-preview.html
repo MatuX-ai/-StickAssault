@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>弹药箱预览 — STICK ASSAULT</title>
+<style>
+  body { background: #0b1020; color: #fcfcfc; font: 11px/1.4 monospace; margin: 0; padding: 12px; }
+  canvas { image-rendering: pixelated; display: block; margin-bottom: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(3, max-content); gap: 12px; }
+  .t { color: #28e8fc; }
+</style>
+</head>
+<body>
+<div id="out" class="grid"></div>
+<script type="module">
+import { drawTile, drawPlayer } from '../src/game/engine/Sprites.js'
+import { PLAYER_W, PLAYER_H, COLORS } from '../src/game/constants.js'
+
+const Z = 6
+const out = document.getElementById('out')
+
+function cell(label, drawFn) {
+  const c = document.createElement('canvas')
+  c.width = 60 * Z; c.height = 60 * Z
+  const ctx = c.getContext('2d')
+  ctx.imageSmoothingEnabled = false
+  ctx.fillStyle = COLORS.desertSky
+  ctx.fillRect(0, 0, c.width, c.height)
+  ctx.fillStyle = COLORS.sand
+  ctx.fillRect(0, 48 * Z, c.width, 12 * Z)
+  ctx.save(); ctx.scale(Z, Z); drawFn(ctx); ctx.restore()
+  const div = document.createElement('div')
+  const t = document.createElement('div'); t.className = 't'; t.textContent = label
+  div.appendChild(t); div.appendChild(c); out.appendChild(div)
+}
+
+// 弹药箱 (占 2 格高: 行11 行12, 地面行13)
+// 箱顶格 (行11) isTop=true 画完整箱体; 下格 (行12) isTop=false 不重复画
+cell('弹药箱 2格高', (ctx) => {
+  drawTile(ctx, 20, 32, 10, true)
+  drawTile(ctx, 20, 48, 10, false)
+})
+cell('主角对照', (ctx) => {
+  drawTile(ctx, 20, 32, 10, true)
+  drawTile(ctx, 20, 48, 10, false)
+  drawPlayer(ctx, 24, 26, PLAYER_W, PLAYER_H, 1, 'stand', 0, 0, 'S', 0, null, 'red')
+})
+cell('站箱顶', (ctx) => {
+  drawTile(ctx, 20, 32, 10, true)
+  drawTile(ctx, 20, 48, 10, false)
+  drawPlayer(ctx, 20, 10, PLAYER_W, PLAYER_H, 1, 'stand', 0, 0, 'S', 0, null, 'red')
+})
+</script>
+</body>
+</html>

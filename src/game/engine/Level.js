@@ -54,7 +54,7 @@ export class Level {
 
   // 判断瓦片是否实体 (可碰撞)
   // 丛林: 1草 2泥 3岩 4草平台 6木板
-  // 沙漠: 7沙土 8沙丘 9仙人掌 10油罐 11金属平台 (12流沙为致命, 非实体)
+  // 沙漠: 7沙土 8沙丘 9仙人掌 10弹药箱(占2格高) 11金属平台 (12流沙为致命, 非实体)
   // 水下: 13珊瑚礁 14锈蚀金属 15海藻平台 16石柱 (17深海沟为致命, 非实体)
   isSolid(tileType) {
     // 9 仙人掌为刺伤危险物(非实体), 触碰扣命而非挡路
@@ -68,7 +68,7 @@ export class Level {
     return tileType === 4 || tileType === 6 || tileType === 11 || tileType === 15
   }
 
-  // 查询与矩形相交的所有实体瓦片 (油罐按细长桶身收窄碰撞盒)
+  // 查询与矩形相交的所有实体瓦片
   // ignoreDropThrough=true 时忽略薄平台, 供玩家 ↓+跳 下穿使用
   getSolidTiles(x, y, w, h, ignoreDropThrough = false) {
     const result = []
@@ -81,11 +81,7 @@ export class Level {
         if (c < 0 || c >= this.cols || r < 0 || r >= this.rows) continue
         const t = this.tiles[r][c]
         if (this.isSolid(t) && !(ignoreDropThrough && this.isDropThrough(t))) {
-          if (t === 10) {
-            result.push({ x: c * TILE + 3.5, y: r * TILE + 1, w: 9, h: TILE - 1, type: t })
-          } else {
-            result.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE, type: t })
-          }
+          result.push({ x: c * TILE, y: r * TILE, w: TILE, h: TILE, type: t })
         }
       }
     }
@@ -140,7 +136,9 @@ export class Level {
         if (c < 0 || c >= this.cols) continue
         const t = this.tiles[r][c]
         if (t !== 0) {
-          drawTile(ctx, c * TILE - camera.x, r * TILE - camera.y, t)
+          // 纵向堆叠结构 (弹药箱) 只有顶格绘制完整形体
+          const isTop = r === 0 || this.tiles[r - 1][c] !== t
+          drawTile(ctx, c * TILE - camera.x, r * TILE - camera.y, t, isTop)
         }
       }
     }

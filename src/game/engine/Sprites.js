@@ -952,7 +952,9 @@ function strokeWave(ctx, x0, x1, y, amp, period, phase) {
   ctx.stroke()
 }
 
-export function drawTile(ctx, sx, sy, type) {
+// isTop: 标记该瓦片是否为其纵向堆叠结构的**顶格**
+//        (弹药箱横跨 2 格, 只有顶格负责画完整箱体, 避免重复绘制)
+export function drawTile(ctx, sx, sy, type, isTop = true) {
   ctx.save()
   switch (type) {
     case 1: // 草地地面（实体）
@@ -1043,19 +1045,45 @@ export function drawTile(ctx, sx, sy, type) {
       strokeLine(ctx, sx + 8, sy + 5, sx + 9.5, sy + 5)
       strokeLine(ctx, sx + 8, sy + 13, sx + 6.5, sy + 13)
       break
-    case 10: // 油罐（竖长方形实体障碍）
-      fillBlock(ctx, sx + 3.5, sy + 1, 9, 15, COLORS.oilTank)
-      fillBlock(ctx, sx + 3.5, sy + 1, 9, 2, COLORS.oilTankDark)
-      strokeStyle(ctx, COLORS.oilTankDark, 1.5)
-      ctx.strokeRect(sx + 3.5, sy + 1, 9, 15)
-      strokeLine(ctx, sx + 3.5, sy + 6, sx + 12.5, sy + 6)
-      strokeLine(ctx, sx + 3.5, sy + 12, sx + 12.5, sy + 12)
-      strokeLine(ctx, sx + 8, sy + 1, sx + 8, sy - 1)
-      strokeLine(ctx, sx + 6, sy - 1, sx + 10, sy - 1)
-      strokeStyle(ctx, '#fcfc28', 1.5)
-      ctx.beginPath()
-      ctx.arc(sx + 8, sy + 9, 1.4, 0, Math.PI * 2)
-      ctx.stroke()
+    case 10: // 弹药箱（实体障碍, 占 2 格高 32px, 可跳上顶）
+      // 横向长方体: 宽度占满整格 (16px), 高度 2 格 (32px)
+      // —— 高度为主角视觉高 44px 的 73%, 与敌人同量级, 视觉比例合理;
+      //    宽度占满整格 -> 碰撞盒无缝隙, 玩家能自然走过并落到地面。
+      //
+      // 注意: 箱子横跨 2 个格子, 每个格子都会被绘制一次, 因此**只画上半格**
+      // (sy 为该格顶部), 由上方那一格负责画下半部分 —— 否则会出现重复的
+      // 中缝与包角。这里以 "本格是箱顶" (即上方不是箱子) 为准画完整箱体。
+      if (isTop) {
+        // 本格是箱顶: 画出完整 32px 箱体
+        fillBlock(ctx, sx, sy, 16, 32, COLORS.ammoCrate)
+        // 顶盖 (略亮)
+        fillBlock(ctx, sx, sy, 16, 3, COLORS.ammoCrateTop)
+        // 箱体描边
+        strokeStyle(ctx, COLORS.ammoCrateDark, 1.5)
+        ctx.strokeRect(sx + 0.5, sy + 0.5, 15, 31)
+        // 金属包角 (四角)
+        strokeStyle(ctx, COLORS.ammoCrateDark, 2)
+        strokeLine(ctx, sx + 0.5, sy + 0.5, sx + 4, sy + 0.5)
+        strokeLine(ctx, sx + 12, sy + 0.5, sx + 15.5, sy + 0.5)
+        strokeLine(ctx, sx + 0.5, sy + 31.5, sx + 4, sy + 31.5)
+        strokeLine(ctx, sx + 12, sy + 31.5, sx + 15.5, sy + 31.5)
+        // 斜撑木条 (木箱感)
+        strokeStyle(ctx, COLORS.ammoCrateDark, 1.5)
+        strokeLine(ctx, sx + 2, sy + 14, sx + 7, sy + 19)
+        strokeLine(ctx, sx + 14, sy + 14, sx + 9, sy + 19)
+        // 弹药标识: 黄色三发弹壳
+        strokeStyle(ctx, '#fcfc28', 1.5)
+        for (let i = 0; i < 3; i++) {
+          const bx = sx + 4.5 + i * 3.5
+          ctx.beginPath()
+          ctx.moveTo(bx, sy + 27)
+          ctx.lineTo(bx, sy + 22)
+          ctx.stroke()
+          ctx.beginPath()
+          ctx.arc(bx, sy + 21, 1.1, 0, Math.PI * 2)
+          ctx.stroke()
+        }
+      }
       break
     case 11: // 金属平台（实体，可站）
       fillBlock(ctx, sx, sy, 16, 16, COLORS.metalPlatformDark)

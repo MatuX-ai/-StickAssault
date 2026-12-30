@@ -65,6 +65,10 @@ export const COLORS = {
   dune: '#d89838',
   cactus: '#3c7818',
   cactusDark: '#244c10',
+  // 弹药箱 (沙漠关障碍, 占 2 格高 32px, 可跳上顶)
+  ammoCrate: '#8a6a3c',
+  ammoCrateTop: '#a8834a',
+  ammoCrateDark: '#4a3620',
   oilTank: '#686868',
   oilTankDark: '#383838',
   metalPlatform: '#888888',
