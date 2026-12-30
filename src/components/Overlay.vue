@@ -66,11 +66,11 @@ defineEmits(['start'])
   font-size: 48px;
   font-weight: bold;
   letter-spacing: 4px;
-  text-shadow: 3px 3px 0 #000, 6px 6px 0 rgba(0,0,0,0.4), 0 0 20px rgba(252,40,72,0.4);
+  text-shadow: 3px 3px 0 #000, 6px 6px 0 rgba(0,0,0,0.4), 0 0 20px rgba(244,48,24,0.4);
   margin-bottom: 8px;
 }
 
-.title.red { color: #fc2848; }
+.title.red { color: #f43018; }
 .title.cyan { color: #fc8c38; }
 
 .subtitle {
@@ -106,7 +106,7 @@ defineEmits(['start'])
 .start-btn {
   background: rgba(10, 14, 24, 0.95);
   color: #fcfcfc;
-  border: 2px solid #fc2848;
+  border: 2px solid #f43018;
   padding: 12px 36px;
   font-size: 16px;
   font-weight: bold;
@@ -127,7 +127,7 @@ defineEmits(['start'])
   margin-top: 28px;
   text-align: left;
   display: inline-block;
-  color: #c8b0b0;
+  color: #d8c2a0;
   font-size: 13px;
   line-height: 1.9;
 }
@@ -152,5 +152,5 @@ defineEmits(['start'])
   margin-top: 8px;
   font-size: 12px;
 }
-.mobile-ins { color: #fc2848; }
+.mobile-ins { color: #f43018; }
 </style>

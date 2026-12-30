@@ -1147,12 +1147,12 @@ export class Game {
     for (const dir of dirs) {
       const edge = dir < 0 ? 0 : GAME_WIDTH
       const grad = ctx.createLinearGradient(edge, 0, edge - dir * 64, 0)
-      grad.addColorStop(0, `rgba(252,40,72,${alpha.toFixed(3)})`)
-      grad.addColorStop(1, 'rgba(252,40,72,0)')
+      grad.addColorStop(0, `rgba(244,48,24,${alpha.toFixed(3)})`)
+      grad.addColorStop(1, 'rgba(244,48,24,0)')
       ctx.fillStyle = grad
       ctx.fillRect(dir < 0 ? 0 : GAME_WIDTH - 64, 0, 64, GAME_HEIGHT)
       // 边缘细红线强化方向辨识
-      ctx.fillStyle = `rgba(252,40,72,${Math.min(1, alpha * 1.6).toFixed(3)})`
+      ctx.fillStyle = `rgba(244,48,24,${Math.min(1, alpha * 1.6).toFixed(3)})`
       ctx.fillRect(dir < 0 ? 0 : GAME_WIDTH - 3, 0, 3, GAME_HEIGHT)
     }
   }

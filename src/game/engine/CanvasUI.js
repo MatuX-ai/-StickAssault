@@ -8,7 +8,7 @@ import { drawPlayer } from './Sprites.js'
 // 视觉规范 (本轮 UI 重做):
 //   蒙版   全屏 rgba(14,6,8,0.78)  —— 先压暗游戏画面
 //   面板   rgba(26,12,14,0.92) + 切角细双线边框 (禁止粗红大框)
-//   文字   主 #fcfcfc / 强调红 #fc2848 / 辅助暖橙 #fc8c38 / 次要 #c8b0b0
+//   文字   主 #fcfcfc / 战火红 #f43018 / 辅助暖橙 #fc8c38 / 次要暖沙灰 #d8c2a0
 //   按钮   深色底 + 红/白描边 + 白字 (或红底白字), 160x30 逻辑像素, 文字居中
 //   字体   统一粗体 sans-serif / monospace, 层级: 标题 > 分数 > 按钮 > 提示
 //
@@ -18,14 +18,14 @@ import { drawPlayer } from './Sprites.js'
 const UI = {
   // 颜色 (只用 COLORS 里已有的, 或这里明确给出的这四个)
   primary: '#fcfcfc',              // 主文字
-  accentRed: '#fc2848',           // 强调红
+  accentRed: '#f43018',           // 战火红 (R244 G48 B24, 零蓝偏; 原 #fc2848 带蓝呈玫红/紫红)
   cyan: '#fc8c38',                // 辅助暖橙 (原辅助青 #28e8fc)
-  muted: '#c8b0b0',               // 次要文字 (原淡紫灰 #a8b0c8)
+  muted: '#d8c2a0',               // 次要文字暖沙灰 (原灰粉 #c8b0b0 / 淡紫灰 #a8b0c8)
   // 底色
-  scrim: 'rgba(14,6,8,0.78)',     // 全屏暗色蒙版
-  panel: 'rgba(26,12,14,0.92)',   // 面板底色
-  buttonFace: 'rgba(22,10,12,0.95)', // 按钮底色
-  hudFace: 'rgba(34,10,14,0.78)', // HUD 小面板底色 (不透明度足以压住蓝天, 不泛蓝紫)
+  scrim: 'rgba(16,6,6,0.78)',     // 全屏暗色蒙版
+  panel: 'rgba(30,12,10,0.94)',   // 面板底色
+  buttonFace: 'rgba(26,10,8,0.95)', // 按钮底色
+  hudFace: 'rgba(38,12,10,0.78)', // HUD 小面板底色 (暖棕炭, B<=G, 不泛紫)
   // 字体层级: 标题 > 分数 > 按钮 > 提示
   fontTitle: 'bold 30px sans-serif',
   fontTitleSmall: 'bold 22px sans-serif',
@@ -118,7 +118,7 @@ function cutPanel(ctx, x, y, w, h, opts = {}) {
   ctx.lineJoin = 'miter'
   cutRectPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, cut)
   ctx.stroke()
-  ctx.strokeStyle = opts.inner || 'rgba(252,252,252,0.22)'
+  ctx.strokeStyle = opts.inner || 'rgba(244,180,120,0.22)'
   cutRectPath(ctx, x + 4.5, y + 4.5, w - 9, h - 9, Math.max(2, cut - 3))
   ctx.stroke()
   ctx.restore()
@@ -333,7 +333,7 @@ export class CanvasUI {
     const hp = game.player ? Math.max(0, game.player.hp) : 0
     const maxHp = game.player && game.player.maxHp ? game.player.maxHp : 3
     const hpX = 11, hpY = 26, hpW = 84, hpH = 7
-    ctx.fillStyle = 'rgba(18,8,10,0.85)'
+    ctx.fillStyle = 'rgba(20,8,8,0.85)'
     ctx.fillRect(hpX, hpY, hpW, hpH)
     const cellW = hpW / maxHp
     for (let i = 0; i < maxHp; i++) {
@@ -431,7 +431,7 @@ export class CanvasUI {
     const x = 326, y = 4, w = 124, h = 18
     ctx.save()
     ctx.globalAlpha = fade
-    ctx.fillStyle = 'rgba(18,8,10,0.8)'
+    ctx.fillStyle = 'rgba(20,8,8,0.8)'
     ctx.fillRect(x, y, w, h)
     ctx.strokeStyle = pulse ? UI.cyan : 'rgba(252,252,252,0.26)'
     ctx.lineWidth = 1
@@ -504,9 +504,9 @@ export class CanvasUI {
     ctx.save()
     // 背景: 深炭红夜色渐变 (压暗, 不抢前景, 无冷紫/冷蓝倾向)
     const grad = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT)
-    grad.addColorStop(0, '#240c10')
-    grad.addColorStop(0.55, '#160709')
-    grad.addColorStop(1, '#0a0405')
+    grad.addColorStop(0, '#280c0a')
+    grad.addColorStop(0.55, '#180706')
+    grad.addColorStop(1, '#0c0403')
     ctx.fillStyle = grad
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT)
 
@@ -615,7 +615,7 @@ export class CanvasUI {
     ctx.save()
     // 柔和聚光: 跟随头带配色 (1P 红 / 2P 蓝)
     const blue = game.playerVariant === 'blue'
-    const glowRGB = blue ? '40,96,200' : '252,40,72'
+    const glowRGB = blue ? '40,96,200' : '244,48,24'
     const glow = ctx.createRadialGradient(cx, 198, 4, cx, 198, 44)
     glow.addColorStop(0, `rgba(${glowRGB},0.16)`)
     glow.addColorStop(0.45, `rgba(${glowRGB},0.07)`)
@@ -678,7 +678,7 @@ export class CanvasUI {
     ctx.lineTo(x + 7 * f, neckY + 5)
     ctx.stroke()
     // 枪 (深色粗管) —— 长度与手臂相当, 才像"步枪"而不是"短棍"
-    ctx.strokeStyle = 'rgba(18,8,10,0.85)'
+    ctx.strokeStyle = 'rgba(20,8,8,0.85)'
     ctx.lineWidth = 2.2
     ctx.beginPath()
     ctx.moveTo(x + 3 * f, neckY + 5)
@@ -885,13 +885,13 @@ export class CanvasUI {
     const pressed = this.pressed === 'keyguide-close'
     ctx.save()
     // 底板: 深色半透明条 + 细线 (与 HUD 同一套视觉)
-    ctx.fillStyle = 'rgba(18,8,10,0.72)'
+    ctx.fillStyle = 'rgba(20,8,8,0.72)'
     ctx.fillRect(g.x, g.y, g.w, g.h)
     ctx.strokeStyle = 'rgba(252,252,252,0.20)'
     ctx.lineWidth = 1
     ctx.strokeRect(g.x + 0.5, g.y + 0.5, g.w - 1, g.h - 1)
     // 顶部细分隔线 (强调红, 细)
-    ctx.strokeStyle = 'rgba(252,40,72,0.55)'
+    ctx.strokeStyle = 'rgba(244,48,24,0.55)'
     ctx.beginPath()
     ctx.moveTo(g.x + 1, g.y + 0.5)
     ctx.lineTo(g.x + g.w - 1, g.y + 0.5)
@@ -923,9 +923,9 @@ export class CanvasUI {
     // 右侧关闭按钮: [×] 不再显示
     const c = g.close
     const dy = pressed ? 1 : 0
-    ctx.fillStyle = pressed ? 'rgba(252,40,72,0.30)' : 'rgba(252,40,72,0.14)'
+    ctx.fillStyle = pressed ? 'rgba(244,48,24,0.30)' : 'rgba(244,48,24,0.14)'
     ctx.fillRect(c.x, c.y + dy, c.w, c.h)
-    ctx.strokeStyle = 'rgba(252,40,72,0.75)'
+    ctx.strokeStyle = 'rgba(244,48,24,0.75)'
     ctx.lineWidth = 1
     ctx.strokeRect(c.x + 0.5, c.y + 0.5 + dy, c.w - 1, c.h - 1)
     // × 图标 (简笔线条)
@@ -968,7 +968,7 @@ export class CanvasUI {
       const r = RECT[action]
       const on = pressed(action)
       ctx.globalAlpha = on ? 0.9 : 0.65
-      ctx.fillStyle = on ? 'rgba(252,40,72,0.6)' : UI.hudFace
+      ctx.fillStyle = on ? 'rgba(244,48,24,0.6)' : UI.hudFace
       ctx.fillRect(r.x, r.y, r.w, r.h)
       ctx.globalAlpha = 1
       ctx.strokeStyle = on ? UI.primary : 'rgba(252,252,252,0.45)'
