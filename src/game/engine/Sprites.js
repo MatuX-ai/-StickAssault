@@ -245,12 +245,50 @@ export function drawPlayer(ctx, x, y, w, h, dir, state, aim, frame, weapon, deat
   // 红/蓝头带 + 脑后飘带 (1P 红 / 2P 蓝)
   drawHeadband(ctx, pts, { motion: state, color: bandColor, frame })
 
-  // 枪管: 从主手末端画到枪口 (局部坐标, 与 ctx 镜像一致)
+  // 枪: 主手握住枪身中部, 枪管向前延伸到枪口, 枪身向后延伸出枪托。
+  // 这样整把枪的视觉长度 ≈ 手臂长度 (FC 原版步枪比例),
+  // 且**枪口锚点不变** —— 子弹生成点与碰撞判定完全不受影响。
+  const anc = rig.anchor
+  const bLen = anc.barrelLen
+  // 枪身从枪托延伸到枪口, 主手握在中部; 枪托向后延伸, 使整枪长度 ≈ 手臂长度
+  const stockLen = bLen * 1.5
+  const stockX = pts.handR.x - anc.ax * stockLen
+  const stockY = pts.handR.y - anc.ay * stockLen
+  const muzzleX = rig.muzzleLocalX
+  const muzzleY = rig.muzzleLocalY
   ctx.strokeStyle = gunColor
-  ctx.lineWidth = lw * 0.6
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  // 枪管: 细长一段 (从主手前方到枪口)
+  ctx.lineWidth = lw * 0.42
   ctx.beginPath()
   ctx.moveTo(pts.handR.x, pts.handR.y)
-  ctx.lineTo(rig.muzzleLocalX, rig.muzzleLocalY)
+  ctx.lineTo(muzzleX, muzzleY)
+  ctx.stroke()
+  // 枪身 (主手后方): 略粗, 体现机匣
+  ctx.lineWidth = lw * 0.58
+  ctx.beginPath()
+  ctx.moveTo(stockX, stockY)
+  ctx.lineTo(pts.handR.x, pts.handR.y)
+  ctx.stroke()
+  // 枪托: 末端向后下方折出 (与菜单剪影同一语言)
+  ctx.lineWidth = lw * 0.5
+  ctx.beginPath()
+  ctx.moveTo(stockX, stockY)
+  ctx.lineTo(stockX - anc.ax * lw * 0.9 - anc.ay * lw * 0.5, stockY - anc.ay * lw * 0.9 + anc.ax * lw * 0.5)
+  ctx.stroke()
+  // 弹匣: 主手下方一小段竖直枪管
+  ctx.lineWidth = lw * 0.42
+  ctx.beginPath()
+  ctx.moveTo(pts.handR.x + anc.ax * lw * 0.25, pts.handR.y + anc.ay * lw * 0.25)
+  ctx.lineTo(pts.handR.x + anc.ax * lw * 0.25 - anc.ay * lw * 0.85,
+            pts.handR.y + anc.ay * lw * 0.25 + anc.ax * lw * 0.85)
+  ctx.stroke()
+  // 枪口闪光/准星: 枪口一小段深色
+  ctx.lineWidth = lw * 0.34
+  ctx.beginPath()
+  ctx.moveTo(muzzleX - anc.ax * lw * 0.2, muzzleY - anc.ay * lw * 0.2)
+  ctx.lineTo(muzzleX, muzzleY)
   ctx.stroke()
 
   ctx.restore()
@@ -322,11 +360,17 @@ export function drawSoldier(ctx, x, y, w, h, dir, frame, color = COLORS.playerHa
   ctx.moveTo(cx - w * 0.12, shoulderY + 1)
   ctx.lineTo(cx + w * 0.30, shoulderY + 1.5)
   ctx.stroke()
-  // 步枪 (深色粗管)
+  // 步枪 (深色粗管) —— 枪身 + 枪托, 长度与手臂相当
   strokeStyle(ctx, COLORS.mineBody, Math.max(2, lw * 0.55))
   ctx.beginPath()
-  ctx.moveTo(cx + w * 0.18, shoulderY + 1.5)
-  ctx.lineTo(cx + w * 0.78, shoulderY + 1.5)
+  ctx.moveTo(cx - w * 0.10, shoulderY + 1.5)   // 枪托端 (向后伸出)
+  ctx.lineTo(cx + w * 0.86, shoulderY + 1.5)   // 枪口端
+  ctx.stroke()
+  // 枪托下折
+  ctx.lineWidth = Math.max(1.6, lw * 0.42)
+  ctx.beginPath()
+  ctx.moveTo(cx - w * 0.10, shoulderY + 1.5)
+  ctx.lineTo(cx - w * 0.16, shoulderY + 5)
   ctx.stroke()
   ctx.restore()
 }
@@ -366,8 +410,8 @@ export function drawTurret(ctx, x, y, w, h, aimAngle) {
   ctx.rotate(aimAngle)
   strokeStyle(ctx, COLORS.mineBody, lw * 1.2)
   ctx.beginPath()
-  ctx.moveTo(0, 0)
-  ctx.lineTo(w * 0.62, 0)
+  ctx.moveTo(-w * 0.18, 0)   // 炮身后端
+  ctx.lineTo(w * 0.78, 0)     // 炮口端
   ctx.stroke()
   ctx.restore()
 }
@@ -433,10 +477,10 @@ export function drawMech(ctx, x, y, w, h, dir, frame, aimAngle = 0) {
   ctx.moveTo(cx - w * 0.16, shoulderY + 1)
   ctx.lineTo(cx + w * 0.34, shoulderY + 2)
   ctx.stroke()
-  strokeStyle(ctx, COLORS.mechWeapon, lw * 1.3)
+  strokeStyle(ctx, COLORS.mineBody, lw * 1.0)
   ctx.beginPath()
-  ctx.moveTo(cx + w * 0.28, shoulderY + 2)
-  ctx.lineTo(cx + w * 0.82, shoulderY + 2)
+  ctx.moveTo(cx + w * 0.04, shoulderY + 2)   // 炮身后端
+  ctx.lineTo(cx + w * 0.72, shoulderY + 2)   // 炮口端
   ctx.stroke()
   ctx.restore()
 }
@@ -488,8 +532,14 @@ export function drawFrogman(ctx, x, y, w, h, dir, frame, color = COLORS.seaweed)
   ctx.stroke()
   strokeStyle(ctx, COLORS.mineBody, Math.max(2, lw * 0.55))
   ctx.beginPath()
-  ctx.moveTo(cx + w * 0.16, shoulderY + 1.5)
-  ctx.lineTo(cx + w * 0.82, shoulderY + 1.5)
+  ctx.moveTo(cx - w * 0.12, shoulderY + 1.5)   // 枪托端
+  ctx.lineTo(cx + w * 0.88, shoulderY + 1.5)   // 枪口端 (鱼叉)
+  ctx.stroke()
+  // 枪托下折
+  ctx.lineWidth = Math.max(1.6, lw * 0.42)
+  ctx.beginPath()
+  ctx.moveTo(cx - w * 0.12, shoulderY + 1.5)
+  ctx.lineTo(cx - w * 0.18, shoulderY + 5)
   ctx.stroke()
   ctx.restore()
 }
@@ -701,10 +751,10 @@ export function drawDeepMech(ctx, x, y, w, h, dir, frame, aimAngle = 0) {
   ctx.moveTo(cx - w * 0.18, shoulderY + 1)
   ctx.lineTo(cx + w * 0.32, shoulderY + 3)
   ctx.stroke()
-  strokeStyle(ctx, COLORS.mechWeapon, lw * 1.3)
+  strokeStyle(ctx, COLORS.mineBody, lw * 1.0)
   ctx.beginPath()
-  ctx.moveTo(cx + w * 0.26, shoulderY + 3)
-  ctx.lineTo(cx + w * 0.78, shoulderY + 3)
+  ctx.moveTo(cx + w * 0.04, shoulderY + 3)   // 炮身后端
+  ctx.lineTo(cx + w * 0.70, shoulderY + 3)   // 炮口端
   ctx.stroke()
   // 推进器尾焰（frame/3）
   if (flame) {

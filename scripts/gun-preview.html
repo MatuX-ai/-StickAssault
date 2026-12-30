@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>枪械比例对比 — STICK ASSAULT</title>
+<style>
+  body { background: #0b1020; color: #fcfcfc; font: 11px/1.4 monospace; margin: 0; padding: 12px; }
+  canvas { image-rendering: pixelated; display: block; background: #4a86e8; margin-bottom: 2px; }
+  .t { color: #28e8fc; }
+  .grid { display: grid; grid-template-columns: repeat(4, max-content); gap: 10px; }
+</style>
+</head>
+<body>
+<div id="out" class="grid"></div>
+<script type="module">
+import { drawPlayer, drawSoldier, drawTurret, drawMech, drawFrogman, drawDeepMech } from '../src/game/engine/Sprites.js'
+import { Enemy } from '../src/game/entities/Enemy.js'
+import { PLAYER_W, PLAYER_H, PLAYER_H_CROUCH, COLORS } from '../src/game/constants.js'
+
+const Z = 4
+const out = document.getElementById('out')
+const G = 58  // 逻辑地面线
+
+function cell(label, drawFn) {
+  const c = document.createElement('canvas')
+  c.width = 56 * Z; c.height = 72 * Z
+  const ctx = c.getContext('2d')
+  ctx.imageSmoothingEnabled = false
+  ctx.fillStyle = COLORS.sky
+  ctx.fillRect(0, 0, c.width, c.height)
+  ctx.fillStyle = '#3c7818'
+  ctx.fillRect(0, G * Z, c.width, 2 * Z)
+  ctx.fillStyle = '#6b4420'
+  ctx.fillRect(0, (G + 2) * Z, c.width, c.height)
+  ctx.save(); ctx.scale(Z, Z); drawFn(ctx); ctx.restore()
+  const div = document.createElement('div')
+  const t = document.createElement('div'); t.className = 't'; t.textContent = label
+  div.appendChild(t); div.appendChild(c); out.appendChild(div)
+}
+
+const X = 8
+cell('主角 站立', (ctx) => drawPlayer(ctx, X, G - PLAYER_H, PLAYER_W, PLAYER_H, 1, 'stand', 0, 0, 'S', 0, null, 'red'))
+cell('主角 蹲', (ctx) => drawPlayer(ctx, X, G - PLAYER_H_CROUCH, PLAYER_W, PLAYER_H_CROUCH, 1, 'crouch', 0, 0, 'S', 0, null, 'red'))
+cell('主角 斜上瞄准', (ctx) => drawPlayer(ctx, X, G - PLAYER_H, PLAYER_W, PLAYER_H, 1, 'stand', -0.75, 0, 'S', 0, null, 'red'))
+for (const t of ['soldier', 'frogman', 'mech', 'deepmech', 'turret']) {
+  const e = new Enemy(0, G, t)
+  cell(`${t} ${e.w}x${e.h}`, (ctx) => {
+    const top = e.y
+    if (t === 'soldier') drawSoldier(ctx, X, top, e.w, e.h, -1, 0)
+    else if (t === 'frogman') drawFrogman(ctx, X, top, e.w, e.h, -1, 0)
+    else if (t === 'turret') drawTurret(ctx, X, top, e.w, e.h, 0)
+    else if (t === 'mech') drawMech(ctx, X, top, e.w, e.h, -1, 0, 0)
+    else drawDeepMech(ctx, X, top, e.w, e.h, -1, 0, 0)
+  })
+}
+</script>
+</body>
+</html>
