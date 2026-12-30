@@ -38,13 +38,15 @@ export class AudioSystem {
       this.ctx = this.backend.ctx
       this.master = this.backend.master
       if (this.ctx && this.master) {
+        // master 增益以 MIX 为单一真源 (平台层的初值只是兜底, 避免两处定义漂移)
+        if (this.master.gain) this.master.gain.value = MIX.master
         // 建立独立总线 (若平台未提供 master, 直接用 destination)
         const dest = this.master
         this.sfxBus = this.ctx.createGain()
         this.sfxBus.gain.value = MIX.sfxBus
         this.sfxBus.connect(dest)
         this.musicBus = this.ctx.createGain()
-        this.musicBus.gain.value = MIX.musicBus // BGM 压低, 保证音效清晰可辨
+        this.musicBus.gain.value = MIX.musicBus // 音乐与音效同总线音量, 由各声部 vol 自行平衡
         this.musicBus.connect(dest)
       }
     } catch (e) {

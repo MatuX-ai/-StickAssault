@@ -110,15 +110,15 @@ export const MUSIC_DEF = {
   bass: [110, 165, 110, 165, 131, 196, 110, 165],
   stepDur: 0.13,
   melodyType: 'square',
-  melodyVol: 0.13,
+  melodyVol: 0.2,
   melodyDurFactor: 0.85,
   bassType: 'triangle',
-  bassVol: 0.24,
+  bassVol: 0.34,
   bassDurFactor: 1.6,
   bassEvery: 4,
   drumEvery: 2,
   drumDur: 0.03,
-  drumVol: 0.13,
+  drumVol: 0.2,
   drumFilter: 900
 }
 
@@ -255,11 +255,14 @@ export const VOICE_DEFS = {
 
 // 音量基准 (与 Audio.js 的总线设置一致)
 //   master gain = 0.35 (web.js createAudio)
-//   sfxBus gain = 1.0, musicBus gain = 0.55
+//   sfxBus gain = 1.0, musicBus gain = 1.0
+//
+// musicBus 从 0.55 提到 1.0: 原来 BGM 总输出峰值只有 0.046, 比枪声 (0.09)
+// 还轻 2 倍, 实际听不见; 现在音乐与音效同总线音量, 由各声部 vol 自行平衡。
 export const MIX = {
   master: 0.35,
   sfxBus: 1.0,
-  musicBus: 0.55
+  musicBus: 1.0
 }
 
 // 音效名清单 (小游戏端需要逐个预渲染)

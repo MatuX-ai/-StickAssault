@@ -155,9 +155,20 @@ async function main() {
   check('sfxBus 与 musicBus 是不同节点', audio.sfxBus !== audio.musicBus)
   check('音效总线音量 = 1.0', audio.sfxBus && audio.sfxBus.gain.value === 1.0,
     String(audio.sfxBus && audio.sfxBus.gain.value))
-  check('音乐总线音量 < 音效总线 (BGM 不盖音效)',
-    audio.musicBus.gain.value < audio.sfxBus.gain.value,
-    `music=${audio.musicBus.gain.value} sfx=${audio.sfxBus.gain.value}`)
+  // BGM 与音效同总线音量 (原 musicBus=0.55 使 BGM 总输出比枪声还轻 2 倍, 听不见),
+  // 改由各声部 vol 自行平衡, 这里断言"BGM 峰值不盖过枪声"。
+  check('音乐总线音量 = 1.0 (BGM 提升到可听)',
+    audio.musicBus.gain.value === 1.0,
+    String(audio.musicBus && audio.musicBus.gain.value))
+  {
+    const { MUSIC_DEF, MIX } = await import('../src/game/engine/AudioDefs.js')
+    const musicGain = MIX.master * MIX.musicBus
+    const musicPeak = Math.max(MUSIC_DEF.melodyVol, MUSIC_DEF.bassVol, MUSIC_DEF.drumVol) * musicGain
+    const sfxPeak = 0.26 * MIX.master * MIX.sfxBus // shoot 的峰值
+    check(`BGM 峰值 ${musicPeak.toFixed(3)} 与枪声 ${sfxPeak.toFixed(3)} 同量级 (0.5x~2x)`,
+      musicPeak > sfxPeak * 0.5 && musicPeak < sfxPeak * 2,
+      `${musicPeak.toFixed(4)} vs ${sfxPeak.toFixed(4)}`)
+  }
 
   console.log('\n=== B. 各武器音效的合成签名 ===')
   const WEAPON_SFX = ['shoot', 'machineGun', 'spread', 'laser', 'fireball', 'flash']

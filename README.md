@@ -514,14 +514,30 @@ npm run audio:check    # 校验资源齐全
 
 | 资源 | 体积 | 时长 | 资源 | 体积 | 时长 |
 |---|---|---|---|---|---|
-| shoot.wav | 5.6 KB | 0.13s | explosion.wav | 17.3 KB | 0.40s |
-| machineGun.wav | 3.7 KB | 0.09s | powerUp.wav | 16.8 KB | 0.39s |
-| spread.wav | 6.1 KB | 0.14s | swapWeapon.wav | 7.8 KB | 0.18s |
-| laser.wav | 7.8 KB | 0.18s | playerDie.wav | 34.1 KB | 0.79s |
-| fireball.wav | 9.1 KB | 0.21s | enemyDie.wav | 9.9 KB | 0.23s |
-| flash.wav | 11.7 KB | 0.27s | jump.wav | 9.9 KB | 0.23s |
-| splash.wav | 9.9 KB | 0.23s | hit.wav | 7.4 KB | 0.17s |
-| **bgm_loop.wav** | **222.7 KB** | **5.17s** | **合计** | **379.9 KB** | — |
+| shoot.wav | 4.6 KB | 0.11s | explosion.wav | 21.6 KB | 0.50s |
+| machineGun.wav | 3.5 KB | 0.08s | powerUp.wav | 14.3 KB | 0.33s |
+| spread.wav | 5.6 KB | 0.13s | swapWeapon.wav | 6.3 KB | 0.15s |
+| laser.wav | 8.2 KB | 0.19s | playerDie.wav | 28.9 KB | 0.67s |
+| fireball.wav | 9.9 KB | 0.23s | enemyDie.wav | 6.9 KB | 0.16s |
+| flash.wav | 9.1 KB | 0.21s | jump.wav | 7.4 KB | 0.17s |
+| splash.wav | 9.1 KB | 0.21s | hit.wav | 4.6 KB | 0.11s |
+| **bgm_loop.wav** | **181.4 KB** | **4.21s** | **合计** | **321.3 KB** | — |
+
+### 音量设计
+
+音频总线链：`声部 vol → sfxBus / musicBus → master → destination`，增益单一真源在
+`src/game/engine/AudioDefs.js` 的 `MIX`（`Audio.js` 初始化时用它覆盖平台层初值，避免两处定义漂移）。
+
+| 项 | 值 | 说明 |
+|---|---|---|
+| `MIX.master` | 0.35 | 总输出 |
+| `MIX.sfxBus` | 1.0 | 武器/爆炸/拾取等一次性音效 |
+| `MIX.musicBus` | 1.0 | BGM（**原为 0.55**） |
+
+> **为什么把 musicBus 从 0.55 提到 1.0**：原来 BGM 总输出峰值只有 **0.046**，
+> 比枪声（0.09）还轻 2 倍、比爆炸（0.175）轻近 4 倍，实际几乎听不见。
+> 现在音乐与音效同总线音量，由各声部 `melodyVol / bassVol / drumVol` 自行平衡：
+> 旋律 0.07 / 低音 0.119 / 鼓点 0.07，与枪声（0.09）同量级。
 
 BGM 渲染为**整段循环**单文件（32 步 × 0.13s），平台层用 `loop=true` 循环播放，
 不依赖 `setTimeout` 音序链（避免后台失控）。
@@ -563,8 +579,8 @@ BGM 渲染为**整段循环**单文件（32 步 × 0.13s），平台层用 `loop
 | 产物 | 体积 | 说明 |
 |---|---|---|
 | `dist/`（浏览器） | 228.6 KB | index.html + css + js + PWA 图标 |
-| `dist-minigame/`（小游戏） | 498.6 KB | 代码 118.8 KB + 音频 379.9 KB |
-| `dist-minigame/assets/audio/` | 379.9 KB / 15 文件 | 预渲染 WAV |
+| `dist-minigame/`（小游戏） | 440.0 KB | 代码 118.8 KB + 音频 321.3 KB |
+| `dist-minigame/assets/audio/` | 321.3 KB / 15 文件 | 预渲染 WAV |
 
 两个包体内**均无战斗 PNG**（所有角色与瓦片由 Canvas 代码绘制）。
 `src/assets/sprites/*.png` 为历史遗留、未被任何代码引用，也不进包。
