@@ -534,7 +534,7 @@ export class CanvasUI {
     ctx.lineTo(GAME_WIDTH, 236.5)
     ctx.stroke()
 
-    // 主视觉: 玩家实心红色火柴人站在最左、面向右 + 右侧 3 个敌人剪影 (面向左对峙)
+    // 主视觉: 玩家实心红色火柴人站在**最左**、面向右 + 右侧 3 个敌人剪影 (面向左对峙)
     this.drawMenuHero(ctx, game)
     this.drawMenuSilhouette(ctx, 394, 236, 'visor', COLORS.explosion, -1)
     this.drawMenuSilhouette(ctx, 422, 236, 'cap', UI.cyan, -1)
@@ -584,8 +584,9 @@ export class CanvasUI {
   }
 
   // 菜单主视觉: 复用玩家骨架绘制 (红头带 / 站姿持枪), 不改动玩家绘制逻辑
+  // 站位: **画面最左侧**, 面向右 (敌人剪影在右侧, 与之对峙)
   drawMenuHero(ctx, game) {
-    const boxX = 352
+    const boxX = 62
     const footY = 236
     const boxY = footY - PLAYER_H
     const cx = boxX + PLAYER_W / 2
