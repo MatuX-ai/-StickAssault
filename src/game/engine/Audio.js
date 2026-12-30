@@ -274,7 +274,7 @@ export class AudioSystem {
   enemyDie() { this.playVoice('enemyDie') }
 
   // 简单背景音乐 (循环旋律, 经典进行曲风格)
-  // 走独立的 musicBus, 音量压低, 不与武器音效抢频段
+  // 走独立的 musicBus, 与武器音效分轨
   //
   // 两种运行模式:
   //   - 浏览器端 (ctx 存在): 递归 setTimeout 音序 (browser 端时基精确)
@@ -288,25 +288,42 @@ export class AudioSystem {
       return
     }
     this.stopMusic()
-    const { melody, bass, stepDur } = MUSIC_DEF
+    const M = MUSIC_DEF
+    const { melody, bass, stepDur } = M
     this.musicStep = 0
 
     const playStep = () => {
       if (!this.ctx || !this.musicEnabled) return
-      const i = this.musicStep % melody.length
-      const note = melody[i]
-      // 旋律用短促脉冲波 (音量压低, 给武器音效留出辨识空间)
-      this.tone(note, stepDur * MUSIC_DEF.melodyDurFactor, MUSIC_DEF.melodyType,
-        MUSIC_DEF.melodyVol, 0, this.musicOut)
-      // 低音每四拍 (三角波, 更低沉)
-      if (this.musicStep % MUSIC_DEF.bassEvery === 0) {
-        const b = bass[(this.musicStep / MUSIC_DEF.bassEvery) % bass.length]
-        this.tone(b, stepDur * MUSIC_DEF.bassDurFactor, MUSIC_DEF.bassType,
-          MUSIC_DEF.bassVol, 0, this.musicOut)
+      const step = this.musicStep
+      const i = step % melody.length
+      // 主旋律: 锯齿波短促连打 (E 弗里几亚战斗 riff)
+      this.tone(melody[i], stepDur * M.melodyDurFactor, M.melodyType,
+        M.melodyVol, 0, this.musicOut)
+      // 低八度方波叠层, 让 riff 更厚更有压迫感
+      this.tone(melody[i] / M.harmonyDiv, stepDur * M.melodyDurFactor, M.harmonyType,
+        M.harmonyVol, 0, this.musicOut)
+      // 八分低音: 每 2 步一次, 三角波保持低沉推进
+      if (step % M.bassEvery === M.bassOffset) {
+        const b = bass[Math.floor(step / M.bassEvery) % bass.length]
+        this.tone(b, stepDur * M.bassDurFactor, M.bassType,
+          M.bassVol, 0, this.musicOut)
       }
-      // 鼓点 (噪声, 走音乐总线)
-      if (this.musicStep % MUSIC_DEF.drumEvery === 0) {
-        this.noise(MUSIC_DEF.drumDur, MUSIC_DEF.drumVol, MUSIC_DEF.drumFilter, this.musicOut)
+      // 持续低频底噪: 每 8 步换根音, 撑起战争压迫感
+      if (step % M.droneEvery === M.droneOffset) {
+        const d = M.droneNotes[Math.floor(step / M.droneEvery) % M.droneNotes.length]
+        this.tone(d, stepDur * M.droneDurFactor, M.droneType, M.droneVol, 0, this.musicOut)
+      }
+      // 底鼓: 低频扫频, 每 4 步一次, 提供战争推进力
+      if (step % M.kickEvery === 0) {
+        this.sweep(M.kickFrom, M.kickTo, M.kickDur, M.kickType, M.kickVol, this.musicOut)
+      }
+      // 军鼓: 中频噪声, 打在反拍
+      if (step % M.snareEvery === M.snareOffset) {
+        this.noise(M.snareDur, M.snareVol, M.snareFilter, this.musicOut)
+      }
+      // 踩镲: 高频短噪声, 保持速度感与紧张度
+      if (step % M.hatEvery === M.hatOffset) {
+        this.noise(M.hatDur, M.hatVol, M.hatFilter, this.musicOut)
       }
       this.musicStep++
       this.musicTimer = this.backend.setTimer(playStep, stepDur * 1000)

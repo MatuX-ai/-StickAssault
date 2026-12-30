@@ -109,7 +109,11 @@ function createMockCtx() {
       const f = {
         get type() { return rec.type },
         set type(v) { rec.type = v },
-        frequency: { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {} },
+        frequency: {
+          get value() { return rec.freq },
+          set value(v) { rec.freq = v },
+          setValueAtTime() {}, linearRampToValueAtTime() {}
+        },
         Q: { value: 1 },
         connect(dst) { rec.out = dst; return dst }
       }
@@ -163,7 +167,10 @@ async function main() {
   {
     const { MUSIC_DEF, MIX } = await import('../src/game/engine/AudioDefs.js')
     const musicGain = MIX.master * MIX.musicBus
-    const musicPeak = Math.max(MUSIC_DEF.melodyVol, MUSIC_DEF.bassVol, MUSIC_DEF.drumVol) * musicGain
+    const musicPeak = Math.max(
+      MUSIC_DEF.melodyVol, MUSIC_DEF.bassVol,
+      MUSIC_DEF.kickVol, MUSIC_DEF.snareVol, MUSIC_DEF.hatVol
+    ) * musicGain
     const sfxPeak = 0.26 * MIX.master * MIX.sfxBus // shoot 的峰值
     check(`BGM 峰值 ${musicPeak.toFixed(3)} 与枪声 ${sfxPeak.toFixed(3)} 同量级 (0.5x~2x)`,
       musicPeak > sfxPeak * 0.5 && musicPeak < sfxPeak * 2,
@@ -275,6 +282,39 @@ async function main() {
     log.length = 0
     audio.voice('unknown')
     check('未知台词名安全忽略', log.length === 0)
+  }
+
+  console.log('\n=== G. 战斗 BGM 结构设计 ===')
+  {
+    const { MUSIC_DEF } = await import('../src/game/engine/AudioDefs.js')
+    const M = MUSIC_DEF
+    check(`节奏提速 stepDur=${M.stepDur}s ≤ 0.11 (原 0.13)`, M.stepDur <= 0.11)
+    check('主旋律为锯齿波 + 低八度方波叠层', M.melodyType === 'sawtooth' && M.harmonyType === 'square')
+    check('E 弗里几亚半音冲突 (同时含 E4=330 与 F4=349)',
+      M.melody.includes(330) && M.melody.includes(349))
+    check('八分低音每 2 步一次且与底鼓错拍', M.bassEvery === 2 && M.bassOffset === 1)
+    check('三层战鼓: 底鼓 / 军鼓 / 踩镲齐备',
+      M.kickEvery === 4 && M.snareEvery === 4 && M.snareOffset === 2 &&
+      M.hatEvery === 2 && M.hatOffset === 1)
+    check('持续低频底噪支撑紧张感', M.droneEvery === 8 && M.droneNotes.length === 4)
+    // 实测一步实际合成的声部数 (旋律 + 叠层 + 低音/底鼓/军鼓/踩镲/底噪)
+    log.length = 0; nodes.gain.length = 0; nodes.filter.length = 0
+    audio.startMusic()
+    // 跑 3 步 (0.105s x 3 ≈ 0.32s), 覆盖第 1 步踩镲与第 2 步军鼓
+    await new Promise(resolve => setTimeout(resolve, 360))
+    const musicOscs = log.filter(r => r.kind === 'osc' && r.gainRec && r.gainRec.out === audio.musicBus)
+    // noise 链: bufferSource -> filter -> gain -> musicBus
+    const musicNoise = nodes.filter.filter(f => f.out && f.out.__gainRec && f.out.__gainRec.out === audio.musicBus)
+    check('BGM 含锯齿主音 + 方波叠层 + 三角低音',
+      musicOscs.some(r => r.type === 'sawtooth') &&
+      musicOscs.some(r => r.type === 'square') &&
+      musicOscs.some(r => r.type === 'triangle'))
+    check('BGM 底鼓为低频扫频 (150 -> 48 Hz)',
+      musicOscs.some(r => r.type === 'triangle' && r.freqParam.events.some(e => e.type === 'exp' && e.v <= 50)))
+    check('BGM 军鼓/踩镲滤波器走 musicBus (1800 / 6500 Hz)',
+      musicNoise.some(f => Math.round(f.freq) === 1800) &&
+      musicNoise.some(f => Math.round(f.freq) === 6500))
+    audio.stopMusic()
   }
 
   console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)

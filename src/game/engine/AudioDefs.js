@@ -100,26 +100,40 @@ export const SFX_DEFS = {
 
 // BGM 音序 (原创 A 和声小调进行曲: 脉冲主旋律 + 三角波低音 + 噪声军鼓)
 // 32 步 × 0.13s = 4.16s 整段循环, 短促断奏与导音 G# (415Hz) 营造推进感
+// 战斗 BGM (E 弗里几亚调式: E-F 半音冲突制造紧张压迫感, 32 步循环)
+//   - 主旋律: 锯齿波短促连打 + 八度跳进 (火爆冲锋感, 原为大调欢快方波)
+//   - 低音:   八分音符推进 (每 2 步一次, 原每 4 步), E2/F2 半音拉扯
+//   - 战鼓:   底鼓(低频扫频) + 军鼓(中频噪声) + 反拍踩镲(高频噪声) 三层
 export const MUSIC_DEF = {
   melody: [
-    440, 440, 440, 523, 587, 523, 494, 415,
-    440, 440, 523, 587, 659, 587, 523, 494,
-    523, 523, 587, 659, 698, 659, 587, 523,
-    494, 523, 440, 415, 440, 523, 440, 440
+    330, 330, 349, 330, 392, 349, 330, 294,
+    330, 330, 349, 330, 440, 392, 349, 330,
+    494, 494, 523, 494, 587, 523, 494, 440,
+    392, 440, 494, 523, 494, 440, 349, 330
   ],
-  bass: [110, 165, 110, 165, 131, 196, 110, 165],
-  stepDur: 0.13,
-  melodyType: 'square',
-  melodyVol: 0.2,
-  melodyDurFactor: 0.85,
-  bassType: 'triangle',
-  bassVol: 0.34,
-  bassDurFactor: 1.6,
-  bassEvery: 4,
-  drumEvery: 2,
-  drumDur: 0.03,
-  drumVol: 0.2,
-  drumFilter: 900
+  bass: [
+    82, 82, 87, 82, 82, 82, 87, 73,
+    82, 82, 87, 82, 98, 87, 82, 73
+  ],
+  stepDur: 0.105,            // 由 0.13 提速到 0.105s, 更紧迫
+  melodyType: 'sawtooth',    // 原 square -> 锯齿波更有冲劲
+  melodyVol: 0.38,
+  melodyDurFactor: 0.90,     // 更短促, 留出鼓点空隙
+  // 主旋律低八度方波叠层: 厚度与饱满度 (方波 RMS 高于锯齿, 撑起火爆质感)
+  harmonyType: 'square', harmonyDiv: 2, harmonyVol: 0.30,
+  bassType: 'triangle',      // 保持三角波低音 (低沉不浑浊)
+  bassVol: 0.44,
+  bassDurFactor: 1.60,       // 原 1.6 拖尾 -> 短促推进
+  bassEvery: 2, bassOffset: 1, // 原每 4 步 -> 每 2 步的反拍低音 (与底鼓错开, 不叠瞬态)
+  // 底鼓: 低频扫频 (150 -> 48 Hz), 每 4 步一次
+  kickEvery: 4, kickFrom: 150, kickTo: 48, kickDur: 0.10, kickVol: 0.26, kickType: 'triangle',
+  // 军鼓: 中频噪声, 在反拍 (步 2, 6, 10...)
+  snareEvery: 4, snareOffset: 2, snareDur: 0.11, snareVol: 0.26, snareFilter: 1800,
+  // 踩镲: 高频短噪声, 每 2 步的反拍 (步 1, 3, 5...) 维持推进速度
+  hatEvery: 2, hatOffset: 1, hatDur: 0.035, hatVol: 0.14, hatFilter: 6500,
+  // 持续低频战争底噪: 每 8 步换一次根音 (E2-F2-E2-D2), 撑起紧张压迫感与平均响度
+  droneEvery: 8, droneOffset: 2, droneNotes: [82, 87, 82, 73], droneType: 'triangle',
+  droneVol: 0.28, droneDurFactor: 7.6
 }
 
 // 主角台词 (程序化共振峰合成, 纯代码无采样; 当前仅 web 端实时合成)

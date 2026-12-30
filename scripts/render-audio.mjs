@@ -168,26 +168,41 @@ function applyGain(samples, gain) {
 
 // ---------------------------------------------------------------- BGM 渲染
 function renderMusic() {
-  const { melody, bass, stepDur } = MUSIC_DEF
+  const M = MUSIC_DEF
+  const { melody, bass, stepDur } = M
   const totalSteps = melody.length
   const totalDur = totalSteps * stepDur
   const buf = new Float32Array(Math.ceil((totalDur + 0.05) * SAMPLE_RATE))
-  const stepSamples = Math.round(stepDur * SAMPLE_RATE)
 
   for (let s = 0; s < totalSteps; s++) {
     const at = s * stepDur
-    // 旋律
-    renderOsc(buf, 0, stepDur * MUSIC_DEF.melodyDurFactor, MUSIC_DEF.melodyType,
-      melody[s], melody[s], MUSIC_DEF.melodyVol, at)
-    // 低音
-    if (s % MUSIC_DEF.bassEvery === 0) {
-      const b = bass[(s / MUSIC_DEF.bassEvery) % bass.length]
-      renderOsc(buf, 0, stepDur * MUSIC_DEF.bassDurFactor, MUSIC_DEF.bassType,
-        b, b, MUSIC_DEF.bassVol, at)
+    // 主旋律: 锯齿波短促连打
+    renderOsc(buf, 0, stepDur * M.melodyDurFactor, M.melodyType,
+      melody[s], melody[s], M.melodyVol, at)
+    renderOsc(buf, 0, stepDur * M.melodyDurFactor, M.harmonyType,
+      melody[s] / M.harmonyDiv, melody[s] / M.harmonyDiv, M.harmonyVol, at)
+    // 八分低音
+    if (s % M.bassEvery === M.bassOffset) {
+      const b = bass[Math.floor(s / M.bassEvery) % bass.length]
+      renderOsc(buf, 0, stepDur * M.bassDurFactor, M.bassType,
+        b, b, M.bassVol, at)
     }
-    // 鼓点
-    if (s % MUSIC_DEF.drumEvery === 0) {
-      renderNoise(buf, MUSIC_DEF.drumDur, MUSIC_DEF.drumVol, MUSIC_DEF.drumFilter, at, 999 + s)
+    // 持续低频底噪
+    if (s % M.droneEvery === M.droneOffset) {
+      const d = M.droneNotes[Math.floor(s / M.droneEvery) % M.droneNotes.length]
+      renderOsc(buf, 0, stepDur * M.droneDurFactor, M.droneType, d, d, M.droneVol, at)
+    }
+    // 底鼓: 低频扫频 (150 -> 48 Hz)
+    if (s % M.kickEvery === 0) {
+      renderOsc(buf, 0, M.kickDur, M.kickType, M.kickFrom, M.kickTo, M.kickVol, at)
+    }
+    // 军鼓: 中频噪声反拍
+    if (s % M.snareEvery === M.snareOffset) {
+      renderNoise(buf, M.snareDur, M.snareVol, M.snareFilter, at, 1000 + s)
+    }
+    // 踩镲: 高频短噪声
+    if (s % M.hatEvery === M.hatOffset) {
+      renderNoise(buf, M.hatDur, M.hatVol, M.hatFilter, at, 2000 + s)
     }
   }
   return buf
