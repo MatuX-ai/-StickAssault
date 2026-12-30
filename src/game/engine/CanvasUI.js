@@ -6,23 +6,26 @@ import { drawPlayer } from './Sprites.js'
 // 所有交互均经 platform.onInput 透传，不直接访问 DOM
 //
 // 视觉规范 (本轮 UI 重做):
-//   蒙版   全屏 rgba(8,10,18,0.78)  —— 先压暗游戏画面
-//   面板   rgba(14,18,30,0.92) + 切角细双线边框 (禁止粗红大框)
-//   文字   主 #fcfcfc / 强调红 #fc2848 / 辅助青 #28e8fc / 次要 #a8b0c8
+//   蒙版   全屏 rgba(14,6,8,0.78)  —— 先压暗游戏画面
+//   面板   rgba(26,12,14,0.92) + 切角细双线边框 (禁止粗红大框)
+//   文字   主 #fcfcfc / 强调红 #fc2848 / 辅助暖橙 #fc8c38 / 次要 #c8b0b0
 //   按钮   深色底 + 红/白描边 + 白字 (或红底白字), 160x30 逻辑像素, 文字居中
 //   字体   统一粗体 sans-serif / monospace, 层级: 标题 > 分数 > 按钮 > 提示
+//
+//   整体为**暖红 / 深炭红**硬朗军事色调, 不使用冷紫、冷蓝、粉色调 UI。
+//   游戏世界内的实体/武器颜色 (激光青弹、2P 蓝) 不受影响, 保证辨识度。
 
 const UI = {
   // 颜色 (只用 COLORS 里已有的, 或这里明确给出的这四个)
   primary: '#fcfcfc',              // 主文字
   accentRed: '#fc2848',           // 强调红
-  cyan: '#28e8fc',                // 辅助青
-  muted: '#a8b0c8',               // 次要文字
+  cyan: '#fc8c38',                // 辅助暖橙 (原辅助青 #28e8fc)
+  muted: '#c8b0b0',               // 次要文字 (原淡紫灰 #a8b0c8)
   // 底色
-  scrim: 'rgba(8,10,18,0.78)',    // 全屏暗色蒙版
-  panel: 'rgba(14,18,30,0.92)',   // 面板底色
-  buttonFace: 'rgba(10,14,24,0.95)', // 按钮底色
-  hudFace: 'rgba(8,10,18,0.58)',  // HUD 小面板底色
+  scrim: 'rgba(14,6,8,0.78)',     // 全屏暗色蒙版
+  panel: 'rgba(26,12,14,0.92)',   // 面板底色
+  buttonFace: 'rgba(22,10,12,0.95)', // 按钮底色
+  hudFace: 'rgba(34,10,14,0.78)', // HUD 小面板底色 (不透明度足以压住蓝天, 不泛蓝紫)
   // 字体层级: 标题 > 分数 > 按钮 > 提示
   fontTitle: 'bold 30px sans-serif',
   fontTitleSmall: 'bold 22px sans-serif',
@@ -330,7 +333,7 @@ export class CanvasUI {
     const hp = game.player ? Math.max(0, game.player.hp) : 0
     const maxHp = game.player && game.player.maxHp ? game.player.maxHp : 3
     const hpX = 11, hpY = 26, hpW = 84, hpH = 7
-    ctx.fillStyle = 'rgba(8,10,18,0.85)'
+    ctx.fillStyle = 'rgba(18,8,10,0.85)'
     ctx.fillRect(hpX, hpY, hpW, hpH)
     const cellW = hpW / maxHp
     for (let i = 0; i < maxHp; i++) {
@@ -428,7 +431,7 @@ export class CanvasUI {
     const x = 326, y = 4, w = 124, h = 18
     ctx.save()
     ctx.globalAlpha = fade
-    ctx.fillStyle = 'rgba(8,10,18,0.8)'
+    ctx.fillStyle = 'rgba(18,8,10,0.8)'
     ctx.fillRect(x, y, w, h)
     ctx.strokeStyle = pulse ? UI.cyan : 'rgba(252,252,252,0.26)'
     ctx.lineWidth = 1
@@ -499,11 +502,11 @@ export class CanvasUI {
   // === 启动 / 菜单画面 ===
   renderMenu(ctx, game) {
     ctx.save()
-    // 背景: 暗色夜色渐变 (压暗, 不抢前景)
+    // 背景: 深炭红夜色渐变 (压暗, 不抢前景, 无冷紫/冷蓝倾向)
     const grad = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT)
-    grad.addColorStop(0, '#101828')
-    grad.addColorStop(0.55, '#0b1020')
-    grad.addColorStop(1, '#060810')
+    grad.addColorStop(0, '#240c10')
+    grad.addColorStop(0.55, '#160709')
+    grad.addColorStop(1, '#0a0405')
     ctx.fillStyle = grad
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT)
 
@@ -675,7 +678,7 @@ export class CanvasUI {
     ctx.lineTo(x + 7 * f, neckY + 5)
     ctx.stroke()
     // 枪 (深色粗管) —— 长度与手臂相当, 才像"步枪"而不是"短棍"
-    ctx.strokeStyle = 'rgba(8,10,18,0.85)'
+    ctx.strokeStyle = 'rgba(18,8,10,0.85)'
     ctx.lineWidth = 2.2
     ctx.beginPath()
     ctx.moveTo(x + 3 * f, neckY + 5)
@@ -882,7 +885,7 @@ export class CanvasUI {
     const pressed = this.pressed === 'keyguide-close'
     ctx.save()
     // 底板: 深色半透明条 + 细线 (与 HUD 同一套视觉)
-    ctx.fillStyle = 'rgba(8,10,18,0.72)'
+    ctx.fillStyle = 'rgba(18,8,10,0.72)'
     ctx.fillRect(g.x, g.y, g.w, g.h)
     ctx.strokeStyle = 'rgba(252,252,252,0.20)'
     ctx.lineWidth = 1

@@ -125,7 +125,7 @@ defineExpose({ releaseAll })
   position: absolute;
   width: 50px;
   height: 50px;
-  background: rgba(30, 20, 40, 0.65);
+  background: rgba(38, 16, 20, 0.65);
   border: 2px solid rgba(252, 176, 104, 0.4);
   color: #fcb068;
   font-size: 18px;
@@ -141,7 +141,7 @@ defineExpose({ releaseAll })
 .dpad-btn.active {
   background: rgba(252, 176, 104, 0.7);
   border-color: #fcd898;
-  color: #1a0a2a;
+  color: #2a0a10;
   box-shadow: 0 0 16px rgba(252,176,104,0.5), 0 2px 8px rgba(0,0,0,0.3);
   transform: scale(0.95);
 }
@@ -157,7 +157,7 @@ defineExpose({ releaseAll })
   left: 50px;
   width: 50px;
   height: 50px;
-  background: rgba(20, 10, 30, 0.5);
+  background: rgba(28, 10, 14, 0.5);
   border: 2px solid rgba(252, 176, 104, 0.2);
   border-radius: 10px;
 }
@@ -209,13 +209,13 @@ defineExpose({ releaseAll })
 }
 
 .action-btn.swap {
-  background: rgba(120, 40, 160, 0.6);
+  background: rgba(180, 48, 40, 0.6);
   text-shadow: 0 1px 2px rgba(0,0,0,0.5);
 }
 .action-btn.swap:active {
-  background: rgba(180, 80, 252, 0.9);
+  background: rgba(240, 96, 64, 0.9);
   border-color: #fcd898;
-  box-shadow: 0 0 20px rgba(180,80,252,0.6), 0 2px 12px rgba(0,0,0,0.3);
+  box-shadow: 0 0 20px rgba(240,96,64,0.6), 0 2px 12px rgba(0,0,0,0.3);
   transform: scale(0.92);
 }
 </style>

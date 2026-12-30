@@ -57,7 +57,7 @@ const weaponName = computed(() => WEAPONS[props.weapon]?.name || 'SPREAD')
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: rgba(20, 10, 30, 0.5);
+  background: rgba(28, 10, 14, 0.5);
   padding: 6px 10px;
   border-radius: 6px;
   border: 1px solid rgba(252, 176, 104, 0.2);
@@ -65,7 +65,7 @@ const weaponName = computed(() => WEAPONS[props.weapon]?.name || 'SPREAD')
 }
 
 .hud-center {
-  background: rgba(20, 10, 30, 0.5);
+  background: rgba(28, 10, 14, 0.5);
   padding: 6px 12px;
   border-radius: 6px;
   border: 1px solid rgba(252, 176, 104, 0.2);
@@ -101,7 +101,7 @@ const weaponName = computed(() => WEAPONS[props.weapon]?.name || 'SPREAD')
 }
 
 .icon-btn {
-  background: rgba(20, 10, 30, 0.6);
+  background: rgba(28, 10, 14, 0.6);
   border: 1px solid rgba(252, 176, 104, 0.3);
   color: #fcb068;
   width: 28px;

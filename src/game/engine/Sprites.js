@@ -1441,9 +1441,9 @@ export function drawMenuPortrait(ctx, ox, oy) {
   const cx = ox + 28
   const headY = oy + 28
   ctx.save()
-  // 浅粉光晕托底，提升深色长发与深紫菜单背景的对比度
+  // 暖红光晕托底，提升深色长发与深炭红菜单背景的对比度
   ctx.globalAlpha = 0.22
-  ctx.fillStyle = COLORS.playerAccent
+  ctx.fillStyle = COLORS.explosion
   ctx.beginPath()
   ctx.arc(cx, headY + 6, 22, 0, Math.PI * 2)
   ctx.fill()
