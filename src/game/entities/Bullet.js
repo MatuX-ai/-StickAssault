@@ -1,3 +1,4 @@
+import { TILE } from '../constants.js'
 import { drawBullet } from '../engine/Sprites.js'
 
 // 子弹 - 玩家或敌人发射
@@ -18,6 +19,7 @@ export class Bullet {
     this.h = type === 'laser' ? 3 : type === 'fireball' ? 6 : type === 'flash' ? 8 : 3
     this.damage = 1
     this.weaponKey = extra.weaponKey || null // 用于按武器统计同屏弹数上限
+    this.hitCrateTile = null // 撞到的弹药箱格 { c, r }, 由 Game 层结算 1 点耐久
     // 激光/喷火: 同一发对同一敌人只结算一次 (跨帧有效, 存活期内不重复扣血)
     this.hitOnce = new Set()
     // 激光光束: 任意方向的单位向量 + 长度 (由Player计算, Game按方向截断并绘制)
@@ -63,6 +65,10 @@ export class Bullet {
     // 撞地形
     const tiles = level.getSolidTiles(this.x, this.y, this.w, this.h)
     if (tiles.length > 0) {
+      // 弹药箱 (瓦片 10) 可被打爆: 子弹记录命中格后消失 (一发扣 1 点耐久),
+      // 由 Game 层结算耐久与炸裂; 其余地形直接消失。
+      const crate = tiles.find(t => t.type === 10)
+      if (crate) this.hitCrateTile = { c: Math.floor(crate.x / TILE), r: Math.floor(crate.y / TILE) }
       this.dead = true
     }
   }

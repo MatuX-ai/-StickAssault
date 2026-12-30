@@ -1,4 +1,4 @@
-import { TILE } from '../constants.js'
+import { TILE, CRATE_MAX_HP } from '../constants.js'
 import { LEVEL1 } from '../levels/level1.js'
 import { LEVEL2 } from '../levels/level2.js'
 import { LEVEL3 } from '../levels/level3.js'
@@ -19,6 +19,8 @@ export class Level {
     this.width = data.width
     this.height = data.height
     this.theme = data.theme || 'jungle'
+    // 弹药箱耐久: key = "列,行" -> 剩余 HP (归零则该箱被打爆移除)
+    this.crateHp = new Map()
   }
 
   static createLevel1() {
@@ -66,6 +68,60 @@ export class Level {
   // 可站立薄平台 (浮空平台): ↓+跳 可向下穿过, 实心地面不可穿
   isDropThrough(tileType) {
     return tileType === 4 || tileType === 6 || tileType === 11 || tileType === 15
+  }
+
+  // === 弹药箱 (瓦片 10, 占 2x2 格) ===
+  //
+  // 弹药箱可被子弹打爆: 每箱 3 点耐久, 打满后整箱消失 (瓦片清空, 不再挡路)。
+  // 耐久按"左上角格"记录, 2x2 的 4 格共享同一份 HP。
+
+  // 取弹药箱左上角格 (给定任一格, 返回其所属箱的左上角坐标)
+  getCrateOrigin(c, r) {
+    for (let dr = 0; dr < 2; dr++) {
+      for (let dc = 0; dc < 2; dc++) {
+        const cc = c - dc
+        const rr = r - dr
+        if (cc < 0 || rr < 0 || cc >= this.cols || rr >= this.rows) continue
+        if (this.tiles[rr][cc] !== 10) continue
+        // 确认 (cc,rr) 是左上角: 上方与左方都不是弹药箱
+        const above = rr > 0 ? this.tiles[rr - 1][cc] === 10 : false
+        const left = cc > 0 ? this.tiles[rr][cc - 1] === 10 : false
+        if (!above && !left) return { c: cc, r: rr }
+      }
+    }
+    return null
+  }
+
+  // 弹药箱剩余耐久 (未受损时返回满值)
+  getCrateHp(c, r) {
+    const o = this.getCrateOrigin(c, r)
+    if (!o) return 0
+    const key = o.c + ',' + o.r
+    const v = this.crateHp.get(key)
+    return v === undefined ? CRATE_MAX_HP : v
+  }
+
+  // 弹药箱受损: 返回 { destroyed, origin } (destroyed=true 表示这一发打爆了它)
+  damageCrate(c, r, dmg = 1) {
+    const o = this.getCrateOrigin(c, r)
+    if (!o) return { destroyed: false, origin: null }
+    const key = o.c + ',' + o.r
+    const cur = this.crateHp.has(key) ? this.crateHp.get(key) : CRATE_MAX_HP
+    const next = Math.max(0, cur - dmg)
+    this.crateHp.set(key, next)
+    if (next > 0) return { destroyed: false, origin: o }
+    // 归零: 移除该箱占用的全部 4 格
+    for (let dr = 0; dr < 2; dr++) {
+      for (let dc = 0; dc < 2; dc++) {
+        const cc = o.c + dc
+        const rr = o.r + dr
+        if (cc >= 0 && rr >= 0 && cc < this.cols && rr < this.rows && this.tiles[rr][cc] === 10) {
+          this.tiles[rr][cc] = 0
+        }
+      }
+    }
+    this.crateHp.delete(key)
+    return { destroyed: true, origin: o }
   }
 
   // 查询与矩形相交的所有实体瓦片
@@ -141,7 +197,8 @@ export class Level {
           // 堆叠结构 (弹药箱 2x2) 只有左上角格绘制完整形体
           const isTopLeft = (r === 0 || this.tiles[r - 1][c] !== t) &&
             (c === 0 || this.tiles[r][c - 1] !== t)
-          drawTile(ctx, c * TILE - camera.x, r * TILE - camera.y, t, isTopLeft, frame)
+          drawTile(ctx, c * TILE - camera.x, r * TILE - camera.y, t, isTopLeft, frame,
+            t === 10 ? this.getCrateHp(c, r) : CRATE_MAX_HP)
         }
       }
     }

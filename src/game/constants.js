@@ -22,6 +22,8 @@ export const INVULN_FRAMES = 110 // 开局 / 复活无敌帧 (约 1.83 秒)
 // 生命值 (与命数分离): 每条命 3 格血, 血空才扣 1 条命
 export const PLAYER_MAX_HP = 3
 export const HIT_INVULN_FRAMES = 45 // 受击后的短暂无敌帧 (约 0.75 秒), 避免连续掉血过快
+// 弹药箱耐久: 打满后整箱爆碎消失 (瓦片清空, 不再挡路)
+export const CRATE_MAX_HP = 3
 export const DROP_THROUGH_FRAMES = 12 // ↓+跳 下穿薄平台时的穿透窗口
 // 游泳 (水下关卡)
 export const SWIM_SPEED = 1.2

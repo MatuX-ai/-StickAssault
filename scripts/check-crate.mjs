@@ -112,6 +112,43 @@ async function main() {
       `y=${p.y} onGround=${p.onGround}`)
   }
 
+  console.log('\n=== E. 射击 3 发打爆弹药箱 ===')
+  {
+    const { Game } = await import('../src/game/engine/Game.js')
+    const { Bullet } = await import('../src/game/entities/Bullet.js')
+    const { CRATE_MAX_HP, TILE } = await import('../src/game/constants.js')
+    const platform = (await import('../src/platform/index.js')).default
+    const webAdapter = await import('../src/platform/web.js')
+    platform.registerPlatform('web', webAdapter)
+    platform.selectPlatform('web')
+    const g = new Game(makeCanvas(1024, 768))
+    g.start()
+    g.startAtLevel(2)
+    for (let i = 0; i < 5; i++) g.update()
+    const o = { c: top.c, r: top.r }
+    const cx = (o.c + 1) * TILE
+    const cy = (o.r + 1) * TILE
+    check('弹药箱初始耐久为 3', g.level.getCrateHp(o.c, o.r) === CRATE_MAX_HP,
+      `${g.level.getCrateHp(o.c, o.r)}`)
+    const hps = []
+    for (let shot = 1; shot <= 3; shot++) {
+      g.bullets.push(new Bullet(o.c * TILE - 8, cy, 6, 0, '#fff', 'normal', true))
+      g.update()
+      hps.push(g.level.getCrateHp(o.c, o.r))
+    }
+    check('每发子弹扣 1 点耐久 (3 -> 2 -> 1 -> 0)', JSON.stringify(hps) === '[2,1,0]',
+      JSON.stringify(hps))
+    const allCleared = [0, 1].every(dr => [0, 1].every(dc =>
+      g.level.getTileAt((o.c + dc) * TILE, (o.r + dr) * TILE) === 0))
+    check('第 3 发后整箱 2x2 共 4 格全部清除', allCleared)
+    check('炸裂时产生大爆炸特效', g.explosions.some(e => !e.dead && e.maxFrame === 36))
+    check('炸裂时产生飞溅木屑', g.debris.length > 0, `${g.debris.length} 片`)
+    // 箱子清除后该位置不再挡路
+    const solid = g.level.getSolidTiles(o.c * TILE, o.r * TILE, TILE, TILE)
+    check('清除后原箱位置不再有实体碰撞', solid.length === 0, `${solid.length} 格`)
+    g.stop()
+  }
+
   console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)
   if (failures > 0) {
     console.error(`[check-crate] ${failures} 项失败`)

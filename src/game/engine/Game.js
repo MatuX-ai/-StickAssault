@@ -1,8 +1,8 @@
 import {
-  GAME_WIDTH, GAME_HEIGHT, COLORS, INVULN_FRAMES, WEAPONS, DEFAULT_WEAPON,
+  GAME_WIDTH, GAME_HEIGHT, TILE, COLORS, INVULN_FRAMES, WEAPONS, DEFAULT_WEAPON,
   FALCON_LETTER, FALCON_MECH_DAMAGE, EXTRA_LIFE_THRESHOLDS, CONTINUES_MAX,
   COMBO_TIMEOUT_FRAMES, COMBO_MULT_STEP, COMBO_MULT_MAX, COMBO_FLASH_FRAMES,
-  PLAYER_MAX_HP
+  PLAYER_MAX_HP, CRATE_MAX_HP
 } from '../constants.js'
 import platform from '../../platform/index.js'
 import { Input } from './Input.js'
@@ -51,6 +51,7 @@ export class Game {
     this.bullets = []
     this.powerUps = []
     this.explosions = []
+    this.debris = [] // 弹药箱炸裂后的木屑碎片
     this.level = null
     this.camera = null
 
@@ -269,6 +270,7 @@ export class Game {
     )
     this.bullets = []
     this.explosions = []
+    this.debris = []
     this.bubbles = []
     const ps = this.level.data.playerStart
     const prevLives = (opts.fresh || !this.player) ? 3 : this.player.lives
@@ -709,6 +711,30 @@ export class Game {
       }
     }
 
+    // 玩家子弹打中弹药箱 (瓦片 10): 每发扣 1 点耐久, 满 3 发炸裂并清除整箱
+    // 放在激光截断之后, 保证激光同一帧命中的耐久也能结算
+    for (const b of this.bullets) {
+      if (!b.fromPlayer || !b.hitCrateTile) continue
+      const { c, r } = b.hitCrateTile
+      const res = this.level.damageCrate(c, r, b.damage)
+      const left = res.destroyed ? 0 : this.level.getCrateHp(res.origin.c, res.origin.r)
+      this.audio.hit()
+      if (res.destroyed) {
+        // 整箱 2x2 共 4 格已清空 -> 在箱体中心爆开 + 木屑飞溅
+        const cx = (res.origin.c + 1) * TILE
+        const cy = (res.origin.r + 1) * TILE
+        this.explosions.push(new Explosion(cx, cy, true))
+        this.spawnCrateDebris(cx, cy)
+        this.shake = Math.max(this.shake, 10)
+        this.audio.explosion()
+        this.addScore(100)
+      } else if (left < CRATE_MAX_HP) {
+        // 受击轻微震动, 提示打中了 (裂纹在 drawTile 中按剩余 HP 绘制)
+        this.shake = Math.max(this.shake, 2)
+      }
+      this.emit()
+    }
+
     // 碰撞: 敌人子弹 vs 玩家
     for (const b of this.bullets) {
       if (b.dead || b.fromPlayer) continue
@@ -760,6 +786,15 @@ export class Game {
 
     // 爆炸更新
     for (const ex of this.explosions) ex.update()
+    // 木屑碎片更新 (带重力, 落地即停)
+    for (const d of this.debris) {
+      d.x += d.vx
+      d.y += d.vy
+      d.vy += 0.28
+      d.rot += d.vr
+      d.life--
+    }
+    this.debris = this.debris.filter(d => d.life > 0)
 
     // 清理
     this.bullets = this.bullets.filter(b => !b.dead)
@@ -882,6 +917,27 @@ export class Game {
   }
 
   // 激光光束: 沿任意方向采样, 遇到实心瓦片或出界则截断, 返回有效长度
+  // 弹药箱炸裂木屑: 从箱体中心向四周飞散的木板碎片
+  spawnCrateDebris(cx, cy) {
+    for (let i = 0; i < 14; i++) {
+      const ang = (i / 14) * Math.PI * 2 + (i % 3) * 0.12
+      const spd = 1.6 + (i % 4) * 0.55
+      this.debris.push({
+        x: cx + Math.cos(ang) * 6,
+        y: cy + Math.sin(ang) * 6,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2.2,
+        rot: ang,
+        vr: (i % 2 ? 1 : -1) * 0.18,
+        w: 5 + (i % 3) * 2,
+        h: 2.5,
+        color: i % 3 === 0 ? COLORS.ammoCrateTop : COLORS.ammoCrate,
+        life: 40 + (i % 5) * 4,
+        maxLife: 40 + (i % 5) * 4
+      })
+    }
+  }
+
   truncateLaser(b) {
     const len = b.length
     const step = 8
@@ -890,7 +946,14 @@ export class Game {
       const px = b.x + b.dirX * d
       const py = b.y + b.dirY * d
       const tiles = this.level.getSolidTiles(px - 2, py - 2, 4, 4)
-      if (tiles.length > 0) return d
+      if (tiles.length > 0) {
+        // 激光打中弹药箱: 记录命中格 (每发只扣 1 点耐久)
+        if (b.fromPlayer && !b.hitCrateTile) {
+          const crate = tiles.find(t => t.type === 10)
+          if (crate) b.hitCrateTile = { c: Math.floor(crate.x / TILE), r: Math.floor(crate.y / TILE) }
+        }
+        return d
+      }
       // 出界截断
       if (px < -8 || px > this.level.width + 8 || py < -8 || py > this.level.height + 8) return d
     }
@@ -979,6 +1042,16 @@ export class Game {
     for (const b of this.bullets) b.draw(ctx, this.camera)
     // 爆炸
     for (const ex of this.explosions) ex.draw(ctx, this.camera)
+    // 弹药箱炸裂木屑
+    for (const d of this.debris) {
+      ctx.save()
+      ctx.globalAlpha = Math.min(1, d.life / 12)
+      ctx.translate(d.x - this.camera.x, d.y - this.camera.y)
+      ctx.rotate(d.rot)
+      ctx.fillStyle = d.color
+      ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h)
+      ctx.restore()
+    }
     // 气泡粒子 (水下关卡)
     for (const b of this.bubbles) {
       const alpha = (b.life / b.maxLife) * 0.5

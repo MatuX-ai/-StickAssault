@@ -1,4 +1,4 @@
-import { COLORS, GAME_WIDTH } from '../constants.js'
+import { COLORS, GAME_WIDTH, CRATE_MAX_HP } from '../constants.js'
 import platform from '../../platform/index.js'
 import {
   computePlayerRig, buildPlayerPose, drawRigFigure, drawHeadband,
@@ -955,7 +955,7 @@ function strokeWave(ctx, x0, x1, y, amp, period, phase) {
 // isTopLeft: 标记该瓦片是否为堆叠结构 (弹药箱 2x2) 的**左上角格**
 //            —— 只有左上角那一格负责画完整形体, 其余格不画, 避免重复描边
 // frame: 用于地雷红灯闪烁等时间相关效果 (Level.draw 每帧传入)
-export function drawTile(ctx, sx, sy, type, isTopLeft = true, frame = 0) {
+export function drawTile(ctx, sx, sy, type, isTopLeft = true, frame = 0, crateHp = CRATE_MAX_HP) {
   ctx.save()
   switch (type) {
     case 1: // 草地地面（实体）
@@ -1111,6 +1111,36 @@ export function drawTile(ctx, sx, sy, type, isTopLeft = true, frame = 0) {
           ctx.beginPath()
           ctx.arc(bx, sy + 20, 1.4, 0, Math.PI * 2)
           ctx.stroke()
+        }
+        // 受损裂纹: 每挨一发多一道裂痕, 3 发后整箱炸裂消失
+        const dmg = CRATE_MAX_HP - crateHp
+        if (dmg >= 1) {
+          strokeStyle(ctx, COLORS.ammoCrateDark, 1.6)
+          ctx.beginPath()
+          ctx.moveTo(sx + 4, sy + 3)
+          ctx.lineTo(sx + 9, sy + 10)
+          ctx.lineTo(sx + 6, sy + 16)
+          ctx.lineTo(sx + 12, sy + 22)
+          ctx.stroke()
+          // 崩掉的木屑缺口 (右上角)
+          ctx.fillStyle = COLORS.ammoCrateDark
+          ctx.fillRect(sx + W - 5, sy + 1, 4, 3)
+        }
+        if (dmg >= 2) {
+          // 第 2 发: 交叉大裂纹 + 整体压暗, 一眼看出快炸了
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.16)'
+          ctx.fillRect(sx + 1, sy + 1, W - 2, H - 2)
+          strokeStyle(ctx, '#2b1c0e', 1.8)
+          ctx.beginPath()
+          ctx.moveTo(sx + W - 3, sy + 5)
+          ctx.lineTo(sx + 20, sy + 13)
+          ctx.lineTo(sx + 25, sy + 20)
+          ctx.lineTo(sx + 18, sy + H - 2)
+          ctx.moveTo(sx + 6, sy + 16)
+          ctx.lineTo(sx + 20, sy + 13)
+          ctx.stroke()
+          ctx.fillStyle = COLORS.ammoCrateDark
+          ctx.fillRect(sx + 1, sy + H - 4, 4, 3)
         }
       }
       break
