@@ -137,9 +137,10 @@ export class Level {
         if (c < 0 || c >= this.cols) continue
         const t = this.tiles[r][c]
         if (t !== 0) {
-          // 纵向堆叠结构 (弹药箱) 只有顶格绘制完整形体
-          const isTop = r === 0 || this.tiles[r - 1][c] !== t
-          drawTile(ctx, c * TILE - camera.x, r * TILE - camera.y, t, isTop, frame)
+          // 堆叠结构 (弹药箱 2x2) 只有左上角格绘制完整形体
+          const isTopLeft = (r === 0 || this.tiles[r - 1][c] !== t) &&
+            (c === 0 || this.tiles[r][c - 1] !== t)
+          drawTile(ctx, c * TILE - camera.x, r * TILE - camera.y, t, isTopLeft, frame)
         }
       }
     }

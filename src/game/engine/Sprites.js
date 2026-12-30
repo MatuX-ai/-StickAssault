@@ -952,10 +952,10 @@ function strokeWave(ctx, x0, x1, y, amp, period, phase) {
   ctx.stroke()
 }
 
-// isTop: 标记该瓦片是否为其纵向堆叠结构的**顶格**
-//        (弹药箱横跨 2 格, 只有顶格负责画完整箱体, 避免重复绘制)
+// isTopLeft: 标记该瓦片是否为堆叠结构 (弹药箱 2x2) 的**左上角格**
+//            —— 只有左上角那一格负责画完整形体, 其余格不画, 避免重复描边
 // frame: 用于地雷红灯闪烁等时间相关效果 (Level.draw 每帧传入)
-export function drawTile(ctx, sx, sy, type, isTop = true, frame = 0) {
+export function drawTile(ctx, sx, sy, type, isTopLeft = true, frame = 0) {
   ctx.save()
   switch (type) {
     case 1: // 草地地面（实体）
@@ -1066,42 +1066,44 @@ export function drawTile(ctx, sx, sy, type, isTop = true, frame = 0) {
       ctx.arc(sx + 12, sy + 6, 1.7, 0, Math.PI * 2)
       ctx.fill()
       break
-    case 10: // 弹药箱（实体障碍, 占 2 格高 32px, 可跳上顶）
-      // 横向长方体: 宽度占满整格 (16px), 高度 2 格 (32px)
-      // —— 高度为主角视觉高 44px 的 73%, 与敌人同量级, 视觉比例合理;
-      //    宽度占满整格 -> 碰撞盒无缝隙, 玩家能自然走过并落到地面。
+    case 10: // 弹药箱（实体障碍, 占 2x2 格 = 32x32px, 可跳上顶）
+      // 正方形箱体: 宽 2 格 (32px) x 高 2 格 (32px)
+      // —— 与主角视觉高 44px 同量级, 横向有分量, 读作"箱子"而非"门框";
+      //    底边与地面线齐平, 不悬空; 占满格子 -> 碰撞盒无缝隙。
       //
-      // 注意: 箱子横跨 2 个格子, 每个格子都会被绘制一次, 因此**只画上半格**
-      // (sy 为该格顶部), 由上方那一格负责画下半部分 —— 否则会出现重复的
-      // 中缝与包角。这里以 "本格是箱顶" (即上方不是箱子) 为准画完整箱体。
-      if (isTop) {
-        // 本格是箱顶: 画出完整 32px 箱体
-        fillBlock(ctx, sx, sy, 16, 32, COLORS.ammoCrate)
+      // 箱子横跨 2x2 共 4 格, 每格都会被绘制一次, 因此**只在左上角那一格**
+      // 画完整箱体 (isTopLeft), 其余 3 格不画, 避免重复描边。
+      if (isTopLeft) {
+        const W = 32, H = 32
+        // 箱体 (木色)
+        fillBlock(ctx, sx, sy, W, H, COLORS.ammoCrate)
         // 顶盖 (略亮)
-        fillBlock(ctx, sx, sy, 16, 3, COLORS.ammoCrateTop)
+        fillBlock(ctx, sx, sy, W, 4, COLORS.ammoCrateTop)
         // 箱体描边
         strokeStyle(ctx, COLORS.ammoCrateDark, 1.5)
-        ctx.strokeRect(sx + 0.5, sy + 0.5, 15, 31)
+        ctx.strokeRect(sx + 0.5, sy + 0.5, W - 1, H - 1)
+        // 中缝 (横向木板分隔)
+        strokeLine(ctx, sx + 1, sy + 16, sx + W - 1, sy + 16)
         // 金属包角 (四角)
         strokeStyle(ctx, COLORS.ammoCrateDark, 2)
-        strokeLine(ctx, sx + 0.5, sy + 0.5, sx + 4, sy + 0.5)
-        strokeLine(ctx, sx + 12, sy + 0.5, sx + 15.5, sy + 0.5)
-        strokeLine(ctx, sx + 0.5, sy + 31.5, sx + 4, sy + 31.5)
-        strokeLine(ctx, sx + 12, sy + 31.5, sx + 15.5, sy + 31.5)
-        // 斜撑木条 (木箱感)
+        strokeLine(ctx, sx + 0.5, sy + 0.5, sx + 5, sy + 0.5)
+        strokeLine(ctx, sx + W - 5, sy + 0.5, sx + W - 0.5, sy + 0.5)
+        strokeLine(ctx, sx + 0.5, sy + H - 0.5, sx + 5, sy + H - 0.5)
+        strokeLine(ctx, sx + W - 5, sy + H - 0.5, sx + W - 0.5, sy + H - 0.5)
+        // 斜撑木条 (木箱感, 左右各一组)
         strokeStyle(ctx, COLORS.ammoCrateDark, 1.5)
-        strokeLine(ctx, sx + 2, sy + 14, sx + 7, sy + 19)
-        strokeLine(ctx, sx + 14, sy + 14, sx + 9, sy + 19)
-        // 弹药标识: 黄色三发弹壳
+        strokeLine(ctx, sx + 3, sy + 12, sx + 11, sy + 20)
+        strokeLine(ctx, sx + W - 3, sy + 12, sx + W - 11, sy + 20)
+        // 弹药标识: 黄色三发弹壳 (居中)
         strokeStyle(ctx, '#fcfc28', 1.5)
         for (let i = 0; i < 3; i++) {
-          const bx = sx + 4.5 + i * 3.5
+          const bx = sx + 11 + i * 5
           ctx.beginPath()
           ctx.moveTo(bx, sy + 27)
-          ctx.lineTo(bx, sy + 22)
+          ctx.lineTo(bx, sy + 21)
           ctx.stroke()
           ctx.beginPath()
-          ctx.arc(bx, sy + 21, 1.1, 0, Math.PI * 2)
+          ctx.arc(bx, sy + 20, 1.4, 0, Math.PI * 2)
           ctx.stroke()
         }
       }

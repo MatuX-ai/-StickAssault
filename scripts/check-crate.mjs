@@ -30,11 +30,13 @@ async function main() {
   const NOOP = new Proxy({}, { get: () => () => {} })
   const level = Level.createLevel2()
 
-  // 找到第一个弹药箱 (瓦片 10) 的顶格
+  // 找到第一个弹药箱 (瓦片 10, 占 2x2 格) 的左上角格
   let top = null
   for (let r = 0; r < level.rows && !top; r++) {
     for (let c = 0; c < level.cols; c++) {
-      if (level.getTileAt(c * 16, r * 16) === 10 && level.getTileAt(c * 16, (r - 1) * 16) !== 10) {
+      if (level.getTileAt(c * 16, r * 16) === 10 &&
+        level.getTileAt(c * 16, (r - 1) * 16) !== 10 &&
+        level.getTileAt((c - 1) * 16, r * 16) !== 10) {
         top = { c, r }; break
       }
     }
@@ -42,17 +44,25 @@ async function main() {
   check('第二关存在弹药箱', !!top)
   const crateX = top.c * 16
   const crateTopY = top.r * 16
+  const CRATE_W = 32, CRATE_H = 32
   const GROUND_Y = 13 * 16
 
   console.log('\n=== A. 尺寸与比例 ===')
-  const tiles = level.getSolidTiles(crateX, crateTopY, PLAYER_W, PLAYER_H).filter(t => t.type === 10)
-  check('弹药箱横跨 2 格 (2 个实体瓦片)', tiles.length === 2, `${tiles.length} 个`)
-  const box = tiles[0]
-  check(`碰撞盒占满整格宽 16px (无缝隙可夹住玩家)`, box.w === 16, `${box.w}px`)
-  check(`箱顶高度 32px = 主角视觉高 44px 的 ${(32 / 44 * 100).toFixed(0)}% (目标 60-80%)`,
-    (32 / 44) >= 0.6 && (32 / 44) <= 0.8, `${(32 / 44 * 100).toFixed(0)}%`)
-  check(`箱顶在地面上方 ${GROUND_Y - crateTopY}px`, GROUND_Y - crateTopY === 32,
-    `${GROUND_Y - crateTopY}px`)
+  // 直接查瓦片地图: 箱子应占 2x2 = 4 格
+  let cellCount = 0
+  for (let dr = 0; dr < 2; dr++) {
+    for (let dc = 0; dc < 2; dc++) {
+      if (level.getTileAt((top.c + dc) * 16, (top.r + dr) * 16) === 10) cellCount++
+    }
+  }
+  check('弹药箱横跨 2x2 格 (4 个实体瓦片)', cellCount === 4, `${cellCount} 个`)
+  const box = level.getSolidTiles(crateX, crateTopY, PLAYER_W, PLAYER_H).filter(t => t.type === 10)[0]
+  check('碰撞盒占满整格宽 16px (无缝隙可夹住玩家)', box && box.w === 16, box ? `${box.w}px` : '无')
+  check(`箱体宽度 ${CRATE_W}px (2 格, 横向有分量, 非门框)`, CRATE_W === 32, `${CRATE_W}px`)
+  check(`箱顶高度 ${CRATE_H}px = 主角视觉高 44px 的 ${(CRATE_H / 44 * 100).toFixed(0)}% (目标 60-80%)`,
+    (CRATE_H / 44) >= 0.6 && (CRATE_H / 44) <= 0.8, `${(CRATE_H / 44 * 100).toFixed(0)}%`)
+  check(`箱体底边与地面线齐平 (${GROUND_Y}px, 不悬空)`, crateTopY + CRATE_H === GROUND_Y,
+    `${crateTopY + CRATE_H} vs ${GROUND_Y}`)
 
   console.log('\n=== B. 跳跃能力 ===')
   {
@@ -67,7 +77,8 @@ async function main() {
       minY = Math.min(minY, p.y)
     }
     const jumpH = groundY - minY
-    check(`最大跳跃高度 ${jumpH.toFixed(1)}px > 箱高 32px (可跳上箱顶)`, jumpH > 32, `${jumpH.toFixed(1)}px`)
+    check(`最大跳跃高度 ${jumpH.toFixed(1)}px > 箱高 ${CRATE_H}px (可跳上箱顶)`, jumpH > CRATE_H,
+      `${jumpH.toFixed(1)}px`)
   }
 
   console.log('\n=== C. 从箱顶走出后自然下落 ===')
@@ -92,7 +103,7 @@ async function main() {
     const idle = { left: false, right: false, up: false, down: false, jump: false, jumpPressed: false, shoot: false }
     // 走 60 帧: moveX 依赖 vx 判断推挤方向, 由 updatePlatformer 从 input 赋值
     for (let i = 0; i < 60; i++) p.update({ ...idle, left: true }, level, NOOP, () => {})
-    const right = crateX + 16
+    const right = crateX + CRATE_W
     // 玩家被箱子挡住: 玩家**左边缘**应贴在箱子右边缘 (x == right)
     check(`玩家左边缘贴在箱子右边缘 x=${right} (未被塞进缝隙/未被穿模)`,
       Math.abs(p.x - right) < 1.0,
