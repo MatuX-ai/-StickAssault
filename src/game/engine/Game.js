@@ -571,15 +571,22 @@ export class Game {
       const cacti = this.level.getHazardTiles(this.player.x, this.player.y, this.player.w, this.player.h)
       const hit = cacti.find(t => this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, t.x, t.y, t.w, t.h))
       if (hit) {
-        // 踩到地雷: 无论是否致死都爆一次 (受伤也应有即时反馈)
+        // 踩到地雷: **无论是否致死都爆一次** (受伤也应有即时反馈)
         // 爆炸发生在**地雷位置** (而非玩家位置), 视觉上才是"地雷炸了"
         const bx = hit.x + hit.w / 2
         const by = hit.y + hit.h / 2
+        // 先清地雷: 引爆后该雷从地图消失 (不再残留雷体, 也不会反复触发)
+        this.level.clearMine(hit.c, hit.r)
+        this.explosions.push(new Explosion(bx, by, true))
+        this.spawnMineDebris(bx, by)
+        this.audio.explosion()
         const hitRes = this.player.takeHit(this.audio, 'oops')
+        this.shake = hitRes === 'dead' ? 12 : 9
         if (hitRes === 'dead' || hitRes === 'hit') {
           this.flashDamageEdge(bx)
-          this.explosions.push(new Explosion(bx, by, true))
-          this.shake = hitRes === 'dead' ? 12 : 9
+          if (hitRes === 'dead') {
+            this.explosions.push(new Explosion(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, true))
+          }
           this.emit()
         }
       }
@@ -980,6 +987,27 @@ export class Game {
     e.x = nx
     // 巡逻型敌人同步平移巡逻中心, 避免下一帧被 AI 拉回重叠位置产生抖动
     if (Math.abs(e.spawnX - oldX) <= e.patrolRange + 1) e.spawnX += push
+  }
+
+  // 地雷引爆时的沙屑飞溅 (深色雷壳碎片 + 火星, 与弹药箱木屑区分)
+  spawnMineDebris(cx, cy) {
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI * 0.9 + (i / 10) * Math.PI * 1.8
+      const spd = 1.8 + (i % 3) * 0.7
+      this.debris.push({
+        x: cx + Math.cos(ang) * 4,
+        y: cy + Math.sin(ang) * 4,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2.4,
+        rot: ang,
+        vr: (i % 2 ? 1 : -1) * 0.26,
+        w: 3 + (i % 2) * 1.5,
+        h: 2,
+        color: i % 3 === 0 ? COLORS.explosion : COLORS.mechJoint,
+        life: 26 + (i % 4) * 4,
+        maxLife: 26 + (i % 4) * 4
+      })
+    }
   }
 
   // 枪口贴墙时的石屑火花

@@ -191,6 +191,62 @@ async function main() {
     g3.stop()
   }
 
+  console.log('\n=== H. 地雷引爆后消失 ===')
+  {
+    const { Game } = await import('../src/game/engine/Game.js')
+    const platform = (await import('../src/platform/index.js')).default
+    platform.registerPlatform('web', await import('../src/platform/web.js'))
+    platform.selectPlatform('web')
+    const { TILE } = await import('../src/game/constants.js')
+    const g4 = new Game(makeCanvas(1024, 768))
+    g4.start()
+    g4.startAtLevel(2)
+    g4.intro = null
+    const p4 = g4.player
+    // 第二关地雷在 row 12, col 12 (世界 x = 192..208)
+    const mineC = 12, mineR = 12
+    const mineX = mineC * TILE
+    check('第二关地雷初始存在于瓦片 9', g4.level.getTileAt(mineX, mineR * TILE) === 9,
+      `${g4.level.getTileAt(mineX, mineR * TILE)}`)
+    p4.x = mineX - 30; p4.y = 186
+    p4.invuln = 0; p4.hp = 3
+    g4.input.state.right = true
+    let boom = null
+    let maxDebris = 0
+    for (let i = 0; i < 120; i++) {
+      g4.update()
+      const alive = g4.explosions.filter(e => !e.dead)
+      if (alive.length) {
+        if (!boom) boom = alive[0]
+        maxDebris = Math.max(maxDebris, g4.debris.length)
+        if (boom.frame > 8) break
+      }
+    }
+    g4.input.state.right = false
+    check('踩到地雷产生爆炸特效', boom !== null)
+    if (boom) {
+      check('爆炸发生在地雷位置 (x=200 附近)', Math.abs(boom.x - 200) < 3, `x=${boom.x.toFixed(1)}`)
+      check('爆炸为大特效 (maxFrame 36)', boom.maxFrame === 36, `${boom.maxFrame}`)
+    }
+    check('引爆产生沙屑飞溅', maxDebris > 0, `${maxDebris} 片`)
+    check('地雷瓦片被清除 (从地图上消失)', g4.level.getTileAt(mineX, mineR * TILE) === 0,
+      `${g4.level.getTileAt(mineX, mineR * TILE)}`)
+    check('地雷危险区随之消失 (不再重复触发)',
+      g4.level.getHazardTiles(mineX, mineR * TILE, 14, 22).length === 0,
+      `${g4.level.getHazardTiles(mineX, mineR * TILE, 14, 22).length} 个`)
+    check('地雷扣 1 格血但不扣命', p4.hp === 2 && p4.lives === 3, `hp=${p4.hp} lives=${p4.lives}`)
+    // 引爆后原地停留不应再被同一颗雷扣血
+    const hpAfter = p4.hp
+    p4.invuln = 999
+    for (let i = 0; i < 60; i++) g4.update()
+    check('引爆后不再被同一颗雷重复扣血', p4.hp === hpAfter, `hp=${p4.hp} (应仍为 ${hpAfter})`)
+    // 重开关卡: 地雷应复原 (Level 必须持有自己的瓦片副本)
+    g4.retryLevel()
+    check('重开关卡后地雷复原', g4.level.getTileAt(mineX, mineR * TILE) === 9,
+      `${g4.level.getTileAt(mineX, mineR * TILE)}`)
+    g4.stop()
+  }
+
   g.stop()
   console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)
   if (failures > 0) {

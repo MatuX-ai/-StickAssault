@@ -13,7 +13,11 @@ import { drawTile, drawBackground, drawDesertBackground, drawUnderwaterBackgroun
 export class Level {
   constructor(data) {
     this.data = data
-    this.tiles = data.tiles
+    // **深拷贝瓦片数组**: 关卡数据 (LEVEL1/LEVEL2/...) 是模块级单例, 多个 Level
+    // 实例若共享同一 tiles 数组, 运行时的破坏 (打爆弹药箱 / 引爆地雷) 会污染
+    // 常量数据 —— 重开关卡后地雷与弹药箱会永久消失 (实测弹药箱重试后仍为 0)。
+    // 每个 Level 实例持有自己的副本, 重建关卡即自动还原。
+    this.tiles = data.tiles.map(row => row.slice())
     this.cols = data.cols
     this.rows = data.rows
     this.width = data.width
@@ -169,11 +173,20 @@ export class Level {
         if (this.tiles[r][c] === 9) {
           // 地雷雷体: 半圆坐在格底 (地面线), 判定区取雷体主体 (不含引信与尖刺)
           // —— 与绘制一致: 弧心在格底, 半径 6
-          result.push({ x: c * TILE + 2, y: r * TILE + 10, w: 12, h: 6, type: 9 })
+          result.push({ x: c * TILE + 2, y: r * TILE + 10, w: 12, h: 6, type: 9, c, r })
         }
       }
     }
     return result
+  }
+
+  // 引爆地雷: 清除该格瓦片, 地雷从地图上消失 (可再次被判定为"无危险")
+  // 返回被清除的格坐标; 若该格已不是地雷则返回 null
+  clearMine(c, r) {
+    if (c < 0 || r < 0 || c >= this.cols || r >= this.rows) return null
+    if (this.tiles[r][c] !== 9) return null
+    this.tiles[r][c] = 0
+    return { c, r }
   }
 
   // 绘制可见瓦片

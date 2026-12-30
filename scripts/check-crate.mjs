@@ -146,6 +146,12 @@ async function main() {
     // 箱子清除后该位置不再挡路
     const solid = g.level.getSolidTiles(o.c * TILE, o.r * TILE, TILE, TILE)
     check('清除后原箱位置不再有实体碰撞', solid.length === 0, `${solid.length} 格`)
+    // 重开关卡: 弹药箱应复原 (Level 必须持有自己的瓦片副本, 不能污染关卡常量)
+    g.retryLevel()
+    check('重开关卡后弹药箱复原', g.level.getTileAt(o.c * TILE, o.r * TILE) === 10,
+      `${g.level.getTileAt(o.c * TILE, o.r * TILE)}`)
+    check('重开关卡后耐久重置为满值', g.level.getCrateHp(o.c, o.r) === CRATE_MAX_HP,
+      `${g.level.getCrateHp(o.c, o.r)}`)
     g.stop()
   }
 
