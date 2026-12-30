@@ -79,6 +79,30 @@ export class Enemy {
     this.burstTimer = 0 // 连发间隔
   }
 
+  // 固定类敌人 (炮台) 按脚下实际地形贴地。
+  //
+  // 为什么需要: 关卡配置里的 y 是按"标准地面"(row 13 顶 = 208) 写的, 但同一列
+  // 可能是沙丘/高地/流沙坑 —— 硬编码 y 会让炮台陷进土里 (只露炮管) 或浮在半空。
+  // 截图现象: 第二关 col112 的炮台沉进沙丘 20px。
+  //
+  // 只处理"贴地固定"的敌人:
+  //   - 炮台: 坐在地面上的固定炮位, 必须贴地;
+  //   - 章鱼炮台: 关卡配置刻意把它挂在半空 (水下浮空炮位), 不贴地;
+  //   - 其他敌人靠重力自行落地, 交给 moveY 处理。
+  snapToGround(level) {
+    if (!level || !this.usesGravity) return
+    if (this.type !== 'turret') return
+    const top = level.getGroundTop(this.x, this.w)
+    if (top == null) return
+    const feet = this.y + this.h
+    // 只在明显错位时校正 (容差 1px, 避免每帧抖动)
+    if (Math.abs(feet - top) > 1) {
+      this.y = top - this.h
+      this.spawnY = this.y
+      this.vy = 0
+    }
+  }
+
   update(level, player, audio, spawnBullet) {
     if (!this.alive) return
     this.frame++

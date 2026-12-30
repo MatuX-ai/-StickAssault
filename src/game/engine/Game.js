@@ -233,9 +233,12 @@ export class Game {
     // 保存"进入本关"快照: 必须在玩家状态被改写之前, 但要在本关 level 构建之后
     this.saveLevelSnapshot()
     this.camera = new Camera(this.level.width)
-    this.enemies = this.level.data.enemies.map(e =>
-      new Enemy(e.x, e.y, e.type, e.opts)
-    )
+    this.enemies = this.level.data.enemies.map(e => {
+      const en = new Enemy(e.x, e.y, e.type, e.opts)
+      // 炮台等固定敌人按脚下实际地形贴地 (配置 y 按标准地面写, 遇沙丘/高地会陷进土里)
+      en.snapToGround(this.level)
+      return en
+    })
     // 多部位 Boss (按原版公式在激活时计算 HP)
     const gun = (opts.fresh || !this.player) ? WEAPONS[DEFAULT_WEAPON].gun : this.player.weaponGun
     this.bosses = (this.level.data.bosses || []).map(b =>
@@ -259,6 +262,7 @@ export class Game {
     if (guardCfg) {
       for (const g of guardCfg.enemies) {
         const e = new Enemy(g.x, g.y, g.type, g.opts)
+        e.snapToGround(this.level)
         e.isGuard = true
         this.enemies.push(e)
         this.guardsTotal++
@@ -894,6 +898,7 @@ export class Game {
       r.spawned = true
       const spawnX = this.camera.x + GAME_WIDTH + 24
       const enemy = new Enemy(spawnX, r.y, r.type, r.opts || {})
+      enemy.snapToGround(this.level)
       this.enemies.push(enemy)
     }
   }

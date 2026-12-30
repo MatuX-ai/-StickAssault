@@ -148,6 +148,28 @@ export class Level {
     return result
   }
 
+  // 查询某列的**地面顶面高度** (脚底应该落到的 y)。
+  // 用于固定类敌人 (炮台/章鱼炮台) 按脚下实际地形贴地:
+  //   关卡配置里的 y 是按"标准地面"写的, 但同一列可能是沙丘/高地/流沙坑,
+  //   硬编码 y 会让炮台陷进土里或浮在半空。
+  // 找不到实体地面时返回 null (交给调用方保留原 y)。
+  getGroundTop(x, w = 0) {
+    const c0 = Math.floor(x / TILE)
+    const c1 = Math.floor((x + Math.max(w, 0.01) - 0.01) / TILE)
+    let top = null
+    for (let c = c0; c <= c1; c++) {
+      if (c < 0 || c >= this.cols) continue
+      for (let r = 0; r < this.rows; r++) {
+        if (this.isSolid(this.tiles[r][c])) {
+          const ty = r * TILE
+          if (top === null || ty < top) top = ty
+          break
+        }
+      }
+    }
+    return top
+  }
+
   // 玩家脚下是否有可下穿的薄平台 (仅检查脚底下一行)
   hasDropThroughUnder(x, y, w, h) {
     const r = Math.floor((y + h + 1) / TILE)
