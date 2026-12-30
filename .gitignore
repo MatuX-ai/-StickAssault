@@ -2,8 +2,18 @@
 node_modules/
 
 # 构建产物
-dist/
+# 注意: 用 dist/* 而非 dist/ —— 后者会排除整个目录, 导致下面的 ! 例外规则失效
+dist/*
 dist-minigame/
+# 例外: 图标等静态资源必须进仓库 (部分平台直接托管 dist/ 而非自行构建,
+# 缺了这些文件会导致 favicon 404 / 站点图标不更新)
+!dist/icon-192.png
+!dist/icon-512.png
+!dist/apple-touch-icon.png
+!dist/manifest.json
+!dist/sw.js
+!dist/index.html
+!dist/assets/
 
 # 本地环境变量
 .env
