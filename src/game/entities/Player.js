@@ -319,6 +319,25 @@ export class Player {
     return (WEAPONS[this.weapon] && WEAPONS[this.weapon].gun) || 0
   }
 
+  // 枪口伸出碰撞盒约 17px; 贴石柱/墙壁时枪口会埋进实体瓦片, 子弹首帧即被地形吞掉,
+  // 表现为"开枪没有反应"。仅当出生点在实体内时沿反方向回退到玩家身前空位;
+  // 空旷处仍严格等于绘制枪口坐标 (与 check-muzzle 一致)。
+  findFreeMuzzle(level, mx, my, boxW, boxH, dirX, dirY) {
+    if (!level || level.getSolidTiles(mx - boxW / 2, my - boxH / 2, boxW, boxH).length === 0) {
+      return { x: mx, y: my, wallClipped: false }
+    }
+    const cx = this.x + this.w / 2
+    for (let step = 1; step <= 24; step++) {
+      const tx = mx - dirX * step
+      const ty = my - dirY * step
+      if (dirX >= 0 ? tx <= cx : tx >= cx) break
+      if (level.getSolidTiles(tx - boxW / 2, ty - boxH / 2, boxW, boxH).length === 0) {
+        return { x: tx, y: ty, wallClipped: true }
+      }
+    }
+    return { x: mx, y: my, wallClipped: true }
+  }
+
   // 返回 true 表示成功发射并应进入武器射击间隔
   // 返回 false 表示被"同屏弹数上限"拒绝 (未产生任何子弹): 此时不播音效
   fire(level, audio, spawnBullet) {
@@ -340,8 +359,9 @@ export class Player {
 
     // 激光: 沿瞄准方向任意角度瞬时延伸, Game 按方向截断 (同屏只保留最新一道)
     if (this.weapon === 'L') {
-      const ok = spawnBullet(muzzleX, muzzleY, 0, 0, w.color, 'laser', true,
-        { dirX, dirY, length: w.length, weaponKey: this.weapon })
+      const m = this.findFreeMuzzle(level, muzzleX, muzzleY, 4, 4, dirX, dirY)
+      const ok = spawnBullet(m.x, m.y, 0, 0, w.color, 'laser', true,
+        { dirX, dirY, length: w.length, weaponKey: this.weapon, wallClipped: m.wallClipped })
       if (ok === false) return false
       audio.laser()
       return true
@@ -365,8 +385,10 @@ export class Player {
     const baseVy = dirY * w.speed
     const bulletW = 5
     const bulletH = 3
-    const bx = muzzleX - bulletW / 2
-    const by = muzzleY - bulletH / 2
+    const m = this.findFreeMuzzle(level, muzzleX, muzzleY, bulletW, bulletH, dirX, dirY)
+    const bx = m.x - bulletW / 2
+    const by = m.y - bulletH / 2
+    const wallClipped = m.wallClipped
     const speed = Math.hypot(baseVx, baseVy) || w.speed
     const baseAngle = Math.atan2(baseVy, baseVx)
 
@@ -375,7 +397,7 @@ export class Player {
       const spreadAngle = w.count > 1 ? (i - (w.count - 1) / 2) * w.spread : 0
       const finalAngle = baseAngle + spreadAngle
       const ok = spawnBullet(bx, by, Math.cos(finalAngle) * speed, Math.sin(finalAngle) * speed,
-        w.color, 'normal', true, { weaponKey: this.weapon })
+        w.color, 'normal', true, { weaponKey: this.weapon, wallClipped })
       if (ok !== false) spawned++
     }
     // 全部被弹数上限拒绝时: 不播音效 (避免"响了一声却没子弹")

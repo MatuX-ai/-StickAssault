@@ -19,6 +19,7 @@ export class Bullet {
     this.h = type === 'laser' ? 3 : type === 'fireball' ? 6 : type === 'flash' ? 8 : 3
     this.damage = 1
     this.weaponKey = extra.weaponKey || null // 用于按武器统计同屏弹数上限
+    this.wallClipped = !!extra.wallClipped // 枪口埋墙后回退出生: 撞墙时补石屑火花
     this.hitCrateTile = null // 撞到的弹药箱格 { c, r }, 由 Game 层结算 1 点耐久
     // 激光/喷火: 同一发对同一敌人只结算一次 (跨帧有效, 存活期内不重复扣血)
     this.hitOnce = new Set()

@@ -673,6 +673,12 @@ export class Game {
 
     // 子弹更新
     for (const b of this.bullets) b.update(this.level)
+    // 枪口贴墙回退后撞墙: 补一点石屑火花, 让"打在墙上"可见 (而非无声消失)
+    for (const b of this.bullets) {
+      if (b.dead && b.fromPlayer && b.wallClipped && !b.hitCrateTile) {
+        this.spawnWallSparks(b.x + b.w / 2, b.y + b.h / 2, b.color)
+      }
+    }
 
     // 碰撞: 玩家子弹 vs 敌人
     // 伤害结算规则 (原版铁律):
@@ -684,7 +690,26 @@ export class Game {
       // 激光: 按方向截断长度 (撞墙/出界), 单帧瞬时判定
       if (b.type === 'laser') {
         b.length = this.truncateLaser(b)
-        if (b.length <= 0) { b.dead = true; continue }
+        if (b.length <= 0) {
+          b.dead = true
+          if (b.wallClipped && !b.hitCrateTile) {
+            this.spawnWallSparks(b.x, b.y, b.color)
+          }
+          continue
+        }
+      }
+      // 贴身重叠补判: 枪口在玩家身前约 18px, 敌人与玩家重叠时其碰撞盒可能
+      // 完全落在子弹出生点之后, 子弹会越过敌人飞走。首帧补一条从玩家身体前缘
+      // 到枪口的扫掠判定, 确保贴身敌人仍能被击中 (中间有实体墙时不穿墙)。
+      let sweep = null
+      if (b.type === 'normal' && b.life <= 1 && this.player && this.player.alive) {
+        const p = this.player
+        const sx = b.vx >= 0 ? p.x + p.w - 2 : Math.min(b.x, p.x - 2)
+        const ex = b.vx >= 0 ? Math.max(b.x + b.w, p.x + p.w + 2) : p.x + 2
+        const sw = ex - sx
+        if (sw > 0 && this.level.getSolidTiles(sx, b.y, sw, b.h).length === 0) {
+          sweep = { x: sx, y: b.y, w: sw, h: b.h }
+        }
       }
       for (const e of this.enemies) {
         if (!e.alive) continue
@@ -708,7 +733,8 @@ export class Game {
           // 未命中当前可击打弱点: 子弹继续飞行 (不穿透 Boss 的实心部位, 可直接穿过空隙)
           continue
         }
-        const hit = testRect(e)
+        const hit = testRect(e) ||
+          (sweep && this.aabb(sweep.x, sweep.y, sweep.w, sweep.h, e.x, e.y, e.w, e.h))
         if (hit) {
           if (b.type === 'laser' || b.type === 'fireball') b.hitOnce.add(e)
           const applied = e.takeHit(b.damage, this.audio, this.frame)
@@ -785,6 +811,8 @@ export class Game {
           this.emit()
         }
       }
+      // 接触伤害结算后再做软分离: 敌人不会与玩家糊成一团、也不会躲在枪口后方
+      if (e.type !== 'boss') this.separatePlayerFromEnemy(e)
     }
 
     // 道具更新 + 拾取
@@ -931,6 +959,43 @@ export class Game {
 
   aabb(x1, y1, w1, h1, x2, y2, w2, h2) {
     return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2
+  }
+
+  // 玩家与敌人软分离: 两者碰撞盒重叠时, 只把敌人沿水平方向推出玩家身外,
+  // 避免"和敌人重在一起"且敌人躲在枪口后方打不到。不推动玩家, 保持跳跃/地形手感。
+  separatePlayerFromEnemy(e) {
+    const p = this.player
+    if (!p || !p.alive || !e.alive) return
+    const overlapX = Math.min(p.x + p.w, e.x + e.w) - Math.max(p.x, e.x)
+    const overlapY = Math.min(p.y + p.h, e.y + e.h) - Math.max(p.y, e.y)
+    if (overlapX <= 0 || overlapY <= 0) return
+    const pCx = p.x + p.w / 2
+    const eCx = e.x + e.w / 2
+    const dir = Math.abs(eCx - pCx) < 1 ? p.dir : (eCx > pCx ? 1 : -1)
+    const push = dir > 0 ? (p.x + p.w + 1 - e.x) : (p.x - 1 - (e.x + e.w))
+    const nx = e.x + push
+    if (nx < 0 || nx + e.w > this.level.width) return
+    if (this.level.getSolidTiles(nx, e.y, e.w, e.h).length > 0) return
+    const oldX = e.x
+    e.x = nx
+    // 巡逻型敌人同步平移巡逻中心, 避免下一帧被 AI 拉回重叠位置产生抖动
+    if (Math.abs(e.spawnX - oldX) <= e.patrolRange + 1) e.spawnX += push
+  }
+
+  // 枪口贴墙时的石屑火花
+  spawnWallSparks(x, y, color) {
+    for (let i = 0; i < 4; i++) {
+      const ang = -Math.PI * 0.85 + i * 0.55
+      this.debris.push({
+        x, y,
+        vx: Math.cos(ang) * (1.4 + i * 0.3),
+        vy: Math.sin(ang) * (1.4 + i * 0.3),
+        rot: ang, vr: 0,
+        w: 2.5, h: 2,
+        color: color || COLORS.bubble,
+        life: 10, maxLife: 10
+      })
+    }
   }
 
   // 激光光束: 沿任意方向采样, 遇到实心瓦片或出界则截断, 返回有效长度

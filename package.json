@@ -19,6 +19,7 @@
     "test:combo": "node scripts/check-combo.mjs",
     "test:crate": "node scripts/check-crate.mjs",
     "test:hp": "node scripts/check-hp.mjs",
+    "test:overlap": "node scripts/check-overlap.mjs",
     "test:scale": "node scripts/check-scale.mjs",
     "test:autofire": "node scripts/check-autofire.mjs",
     "test:runpose": "node scripts/check-run-pose.mjs",
