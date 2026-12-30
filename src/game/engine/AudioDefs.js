@@ -111,29 +111,32 @@ export const MUSIC_DEF = {
     494, 494, 523, 494, 587, 523, 494, 440,
     392, 440, 494, 523, 494, 440, 349, 330
   ],
+  // 贝斯主音 E3/F3/G3/D3 (147-196Hz, 厚实甜区), 低八度由 drone 三角波托底
   bass: [
-    82, 82, 87, 82, 82, 82, 87, 73,
-    82, 82, 87, 82, 98, 87, 82, 73
+    165, 165, 175, 165, 165, 165, 175, 147,
+    165, 165, 175, 165, 196, 175, 165, 147
   ],
   stepDur: 0.105,            // 由 0.13 提速到 0.105s, 更紧迫
   melodyType: 'sawtooth',    // 原 square -> 锯齿波更有冲劲
-  melodyVol: 0.38,
+  melodyVol: 0.24,
   melodyDurFactor: 0.90,     // 更短促, 留出鼓点空隙
   // 主旋律低八度方波叠层: 厚度与饱满度 (方波 RMS 高于锯齿, 撑起火爆质感)
-  harmonyType: 'square', harmonyDiv: 2, harmonyVol: 0.30,
-  bassType: 'triangle',      // 保持三角波低音 (低沉不浑浊)
-  bassVol: 0.44,
-  bassDurFactor: 1.60,       // 原 1.6 拖尾 -> 短促推进
+  harmonyType: 'square', harmonyDiv: 2, harmonyVol: 0.16,
+  bassType: 'square',        // 方波贝斯: 基频强 (1.57x 锯齿) + 3f 低中频体量, 经典 FC 厚重贝斯
+  bassVol: 0.42,        // 方波贝斯 165Hz: 基频厚实 + 3f 体量
+  bassDurFactor: 2.00,       // 延长至接近一整拍, 低音不断气
   bassEvery: 2, bassOffset: 1, // 原每 4 步 -> 每 2 步的反拍低音 (与底鼓错开, 不叠瞬态)
   // 底鼓: 低频扫频 (150 -> 48 Hz), 每 4 步一次
-  kickEvery: 4, kickFrom: 150, kickTo: 48, kickDur: 0.10, kickVol: 0.26, kickType: 'triangle',
+  kickEvery: 4, kickFrom: 150, kickTo: 58, kickDur: 0.10, kickVol: 0.26, kickType: 'triangle',
   // 军鼓: 中频噪声, 在反拍 (步 2, 6, 10...)
-  snareEvery: 4, snareOffset: 2, snareDur: 0.11, snareVol: 0.26, snareFilter: 1800,
+  snareEvery: 4, snareOffset: 2, snareDur: 0.11, snareVol: 0.18, snareFilter: 1800,
   // 踩镲: 高频短噪声, 每 2 步的反拍 (步 1, 3, 5...) 维持推进速度
-  hatEvery: 2, hatOffset: 1, hatDur: 0.035, hatVol: 0.14, hatFilter: 6500,
+  hatEvery: 2, hatOffset: 1, hatDur: 0.035, hatVol: 0.08, hatFilter: 6500,
   // 持续低频战争底噪: 每 8 步换一次根音 (E2-F2-E2-D2), 撑起紧张压迫感与平均响度
   droneEvery: 8, droneOffset: 2, droneNotes: [82, 87, 82, 73], droneType: 'triangle',
-  droneVol: 0.28, droneDurFactor: 7.6
+  droneVol: 0.34, droneDurFactor: 7.9,
+  // 底噪方波叠层: 持续低中频厚度
+  droneLayerType: 'square', droneLayerVol: 0.12
 }
 
 // 主角台词 (程序化共振峰合成, 纯代码无采样; 当前仅 web 端实时合成)

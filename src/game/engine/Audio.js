@@ -307,11 +307,14 @@ export class AudioSystem {
         const b = bass[Math.floor(step / M.bassEvery) % bass.length]
         this.tone(b, stepDur * M.bassDurFactor, M.bassType,
           M.bassVol, 0, this.musicOut)
+
+
       }
       // 持续低频底噪: 每 8 步换根音, 撑起战争压迫感
       if (step % M.droneEvery === M.droneOffset) {
         const d = M.droneNotes[Math.floor(step / M.droneEvery) % M.droneNotes.length]
         this.tone(d, stepDur * M.droneDurFactor, M.droneType, M.droneVol, 0, this.musicOut)
+        this.tone(d, stepDur * M.droneDurFactor, M.droneLayerType, M.droneLayerVol, 0, this.musicOut)
       }
       // 底鼓: 低频扫频, 每 4 步一次, 提供战争推进力
       if (step % M.kickEvery === 0) {

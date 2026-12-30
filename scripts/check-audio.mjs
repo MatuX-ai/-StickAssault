@@ -290,6 +290,11 @@ async function main() {
     const M = MUSIC_DEF
     check(`节奏提速 stepDur=${M.stepDur}s ≤ 0.11 (原 0.13)`, M.stepDur <= 0.11)
     check('主旋律为锯齿波 + 低八度方波叠层', M.melodyType === 'sawtooth' && M.harmonyType === 'square')
+    check('贝斯落在 140-200Hz 厚实甜区 (方波)',
+      M.bassType === 'square' && M.bass.every(f => f >= 140 && f <= 200))
+    check('次低频三角波底噪托底 (60-100Hz) 且持续近似不断气',
+      M.droneType === 'triangle' && M.droneNotes.every(f => f >= 60 && f <= 100) &&
+      M.droneDurFactor >= 7.5 && M.bassDurFactor >= 1.9)
     check('E 弗里几亚半音冲突 (同时含 E4=330 与 F4=349)',
       M.melody.includes(330) && M.melody.includes(349))
     check('八分低音每 2 步一次且与底鼓错拍', M.bassEvery === 2 && M.bassOffset === 1)
@@ -309,8 +314,8 @@ async function main() {
       musicOscs.some(r => r.type === 'sawtooth') &&
       musicOscs.some(r => r.type === 'square') &&
       musicOscs.some(r => r.type === 'triangle'))
-    check('BGM 底鼓为低频扫频 (150 -> 48 Hz)',
-      musicOscs.some(r => r.type === 'triangle' && r.freqParam.events.some(e => e.type === 'exp' && e.v <= 50)))
+    check('BGM 底鼓为低频扫频 (150 -> 58 Hz)',
+      musicOscs.some(r => r.type === 'triangle' && r.freqParam.events.some(e => e.type === 'exp' && e.v <= 60)))
     check('BGM 军鼓/踩镲滤波器走 musicBus (1800 / 6500 Hz)',
       musicNoise.some(f => Math.round(f.freq) === 1800) &&
       musicNoise.some(f => Math.round(f.freq) === 6500))

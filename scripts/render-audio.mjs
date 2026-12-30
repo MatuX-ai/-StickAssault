@@ -186,11 +186,14 @@ function renderMusic() {
       const b = bass[Math.floor(s / M.bassEvery) % bass.length]
       renderOsc(buf, 0, stepDur * M.bassDurFactor, M.bassType,
         b, b, M.bassVol, at)
+
+
     }
     // 持续低频底噪
     if (s % M.droneEvery === M.droneOffset) {
       const d = M.droneNotes[Math.floor(s / M.droneEvery) % M.droneNotes.length]
       renderOsc(buf, 0, stepDur * M.droneDurFactor, M.droneType, d, d, M.droneVol, at)
+      renderOsc(buf, 0, stepDur * M.droneDurFactor, M.droneLayerType, d, d, M.droneLayerVol, at)
     }
     // 底鼓: 低频扫频 (150 -> 48 Hz)
     if (s % M.kickEvery === 0) {
