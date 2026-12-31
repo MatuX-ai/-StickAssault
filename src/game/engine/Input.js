@@ -7,8 +7,10 @@ export class Input {
     this.state = {
       left: false, right: false, up: false, down: false,
       jump: false, shoot: false, start: false,
+      grenade: false,
       retry: false, menu: false,
       jumpPressed: false, shootPressed: false, startPressed: false,
+      grenadePressed: false,
       retryPressed: false, menuPressed: false
     }
     this._prev = {}
@@ -38,10 +40,10 @@ export class Input {
   // 生命周期暂停时释放所有按键 (避免 onShow 后按键仍处于按下状态)
   releaseAll() {
     const s = this.state
-    for (const key of ['left', 'right', 'up', 'down', 'jump', 'shoot', 'start', 'retry', 'menu']) {
+    for (const key of ['left', 'right', 'up', 'down', 'jump', 'shoot', 'start', 'grenade', 'retry', 'menu']) {
       s[key] = false
     }
-    for (const key of ['jumpPressed', 'shootPressed', 'startPressed', 'retryPressed', 'menuPressed']) {
+    for (const key of ['jumpPressed', 'shootPressed', 'startPressed', 'grenadePressed', 'retryPressed', 'menuPressed']) {
       s[key] = false
     }
     this._prev = {}
@@ -58,6 +60,7 @@ export class Input {
       case 'arrowdown': case 's': s.down = val; break
       case ' ': case 'z': case 'k': s.jump = val; break
       case 'x': case 'j': s.shoot = val; break
+      case 'c': case 'v': s.grenade = val; break
       case 'r': s.retry = val; break
       case 'm': s.menu = val; break
       case 'enter': s.start = val; break
@@ -78,11 +81,13 @@ export class Input {
     s.jumpPressed = s.jump && !p.jump
     s.shootPressed = s.shoot && !p.shoot
     s.startPressed = s.start && !p.start
+    s.grenadePressed = s.grenade && !p.grenade
     s.retryPressed = s.retry && !p.retry
     s.menuPressed = s.menu && !p.menu
     p.jump = s.jump
     p.shoot = s.shoot
     p.start = s.start
+    p.grenade = s.grenade
     p.retry = s.retry
     p.menu = s.menu
   }

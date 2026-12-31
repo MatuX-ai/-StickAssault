@@ -211,6 +211,10 @@ export function installDeterministicClock() {
 
 // ---------------------------------------------------------------- 输入脚本
 // [frame, key, isDown]  (frame 从 1 开始)
+//
+// 注意: 'c' 键现在是**投掷手雷** (新增功能), 因此第 130 帧改用 'v'
+//       (另一个手雷键) —— 若沿用 'c', 每次快照都会多出一颗手雷实体,
+//       状态摘要随功能变动而漂移, 就失去了"同一份输入 -> 同一份状态"的性质。
 export const INPUT_SCRIPT = [
   [1, 'Enter', true], [2, 'Enter', false],
   [10, 'ArrowRight', true],
@@ -221,7 +225,7 @@ export const INPUT_SCRIPT = [
   [80, 'x', true], [84, 'x', false],
   [100, 'ArrowUp', false],
   [110, 'ArrowRight', true],
-  [130, 'c', true], [133, 'c', false],
+  [130, 'v', true], [133, 'v', false],
   [140, 'ArrowRight', false],
   [150, 'ArrowLeft', true],
   [165, 'ArrowLeft', false],

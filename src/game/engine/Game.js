@@ -2,7 +2,8 @@ import {
   GAME_WIDTH, GAME_HEIGHT, TILE, COLORS, INVULN_FRAMES, WEAPONS, DEFAULT_WEAPON,
   FALCON_LETTER, FALCON_MECH_DAMAGE, EXTRA_LIFE_THRESHOLDS, CONTINUES_MAX,
   COMBO_TIMEOUT_FRAMES, COMBO_MULT_STEP, COMBO_MULT_MAX, COMBO_FLASH_FRAMES,
-  PLAYER_MAX_HP, CRATE_MAX_HP
+  PLAYER_MAX_HP, CRATE_MAX_HP,
+  GRENADE_RADIUS, GRENADE_DAMAGE
 } from '../constants.js'
 import platform from '../../platform/index.js'
 import { Input } from './Input.js'
@@ -416,6 +417,7 @@ export class Game {
         hp: this.player ? this.player.hp : 0,
         maxHp: PLAYER_MAX_HP,
         weapon: this.player ? this.player.weapon : 'N',
+        grenades: this.player ? this.player.grenades : 0,
         level: this.currentLevel,
         totalLevels: this.totalLevels,
         continuesLeft: this.continuesLeft
@@ -691,13 +693,25 @@ export class Game {
       }
     }
 
+    // 手雷: 引信到期 -> 引爆 (范围伤害 + 排雷 + 炸箱清障)
+    for (const b of this.bullets) {
+      if (b.type !== 'grenade' || b.dead) continue
+      b.fuse--
+      if (b.fuse > 0) continue
+      b.dead = true
+      this.detonateGrenade(b.x + b.w / 2, b.y + b.h / 2)
+    }
+
     // 碰撞: 玩家子弹 vs 敌人
     // 伤害结算规则 (原版铁律):
     //   1) 每个敌人每帧最多受 1 点伤害 (Enemy.lastHitFrame 节流)
     //   2) 单发 laser / fireball 对同一敌人只结算一次 (bullet.hitOnce 跨帧有效)
     //   3) 普通弹一发一目标, 命中即消失
     for (const b of this.bullets) {
-      if (b.dead || !b.fromPlayer) continue
+      // 手雷不是"子弹": 碰到敌人**不应**消失或造成伤害,
+      // 它只由引信到期引爆 (范围伤害在 detonateGrenade 里结算)。
+      // 若不排除, 手雷一碰到敌人就被吃掉, 根本炸不到人。
+      if (b.dead || !b.fromPlayer || b.type === 'grenade') continue
       // 激光: 按方向截断长度 (撞墙/出界), 单帧瞬时判定
       if (b.type === 'laser') {
         b.length = this.truncateLaser(b)
@@ -992,6 +1006,85 @@ export class Game {
     e.x = nx
     // 巡逻型敌人同步平移巡逻中心, 避免下一帧被 AI 拉回重叠位置产生抖动
     if (Math.abs(e.spawnX - oldX) <= e.patrolRange + 1) e.spawnX += push
+  }
+
+  // === 手雷引爆 ===
+  //
+  // 玩家投掷的手雷爆炸时结算三件事:
+  //   1) 范围内敌人受伤 (敌人/Boss 扣血, 死亡走统一结算)
+  //   2) **排雷**: 范围内的地雷被清除 (不再触发踩到即爆)
+  //   3) **炸箱清障**: 范围内的弹药箱整箱炸碎 (瓦片清空)
+  // 玩家自身也受伤 (手雷不分敌我), 但受无敌帧保护。
+  detonateGrenade(cx, cy) {
+    const R = GRENADE_RADIUS
+    this.explosions.push(new Explosion(cx, cy, true))
+    this.spawnMineDebris(cx, cy)
+    this.audio.explosion()
+    this.shake = Math.max(this.shake, 8)
+
+    // 1) 敌人受伤
+    for (const e of this.enemies) {
+      if (!e.alive) continue
+      const ecx = e.x + e.w / 2
+      const ecy = e.y + e.h / 2
+      if (Math.hypot(ecx - cx, ecy - cy) > R) continue
+      if (e.type === 'boss') {
+        const applied = e.takeHit(GRENADE_DAMAGE, this.audio, this.frame, () => true)
+        if (applied && !e.alive) this.handleEnemyKilled(e)
+        continue
+      }
+      const applied = e.takeHit(GRENADE_DAMAGE, this.audio, this.frame)
+      if (!applied) continue
+      if (!e.alive) this.handleEnemyKilled(e)
+    }
+
+    // 2) 排雷: 清除爆炸范围内的地雷 (地雷是瓦片 9, 判定区贴地)
+    for (let r = 0; r < this.level.rows; r++) {
+      for (let c = 0; c < this.level.cols; c++) {
+        if (this.level.getTileAt(c * TILE, r * TILE) !== 9) continue
+        const mx = c * TILE + 8
+        const my = r * TILE + 13
+        if (Math.hypot(mx - cx, my - cy) > R) continue
+        this.level.clearMine(c, r)
+      }
+    }
+
+    // 3) 炸箱清障: 范围内的弹药箱整箱炸碎
+    for (let r = 0; r < this.level.rows; r++) {
+      for (let c = 0; c < this.level.cols; c++) {
+        if (this.level.getTileAt(c * TILE, r * TILE) !== 10) continue
+        const mx = c * TILE + 8
+        const my = r * TILE + 8
+        if (Math.hypot(mx - cx, my - cy) > R) continue
+        const res = this.level.damageCrate(c, r, CRATE_MAX_HP)
+        if (!res.destroyed) continue
+        const bx = (res.origin.c + 1) * TILE
+        const by = (res.origin.r + 1) * TILE
+        this.explosions.push(new Explosion(bx, by, true))
+        this.spawnCrateDebris(bx, by)
+        this.addScore(100)
+      }
+    }
+
+    // 玩家自身也受伤 (手雷不分敌我; 无敌帧内不受影响)
+    if (this.player && this.player.alive) {
+      const pcx = this.player.x + this.player.w / 2
+      const pcy = this.player.y + this.player.h / 2
+      if (Math.hypot(pcx - cx, pcy - cy) <= R) {
+        const res = this.player.takeHit(this.audio)
+        if (res === 'dead' || res === 'hit') {
+          this.flashDamageEdge(cx)
+          if (res === 'dead') {
+            this.explosions.push(new Explosion(pcx, pcy, true))
+            this.shake = 12
+          } else {
+            this.shake = 5
+          }
+          this.emit()
+        }
+      }
+    }
+    this.emit()
   }
 
   // 地雷引爆时的沙屑飞溅 (深色雷壳碎片 + 火星, 与弹药箱木屑区分)

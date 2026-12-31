@@ -265,6 +265,7 @@ export class AudioSystem {
   fireball() { this.playVoice('fireball') }
   flash() { this.playVoice('flash') }
   jump() { this.playVoice('jump') }
+  throwGrenade() { this.playVoice('throwGrenade') }
   splash() { this.playVoice('splash') }
   hit() { this.playVoice('hit') }
   explosion() { this.playVoice('explosion') }

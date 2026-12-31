@@ -386,18 +386,30 @@ function cxFlip(ctx, x, w, dir) {
 }
 
 // === 炮台：简笔底座 + 旋转炮管 ===
+//
+// 底座下沿 = 碰撞盒底边 = 地面线, **不向下溢出**:
+//   旧实现把梯形底边画在 y+h (地面线) 上, 而地面瓦片自身的顶面条 (2px 高亮
+//   + 波浪线) 就画在这条线上, 于是底座下沿被地形"吃掉" 2-4px, 看起来像
+//   炮塔沉进土里。现在底座下沿收到 y+h-1, 并加一条压在地平线上的暗色
+//   "接地阴影", 让炮台明确"坐在"地面上而不是陷进去。
 export function drawTurret(ctx, x, y, w, h, aimAngle) {
   x = Math.floor(x); y = Math.floor(y)
   const lw = Math.max(1.5, Math.min(w, h) * 0.045)
   const cx = x + w / 2
   const cy = y + 6
-  strokeStyle(ctx, COLORS.rock, lw)
-  // 底座梯形
+  // 接地阴影: 地面线上的一条暗色短横 (明确"坐在这上面")
+  strokeStyle(ctx, COLORS.sandDark, lw)
   ctx.beginPath()
-  ctx.moveTo(x + 1, y + h)
-  ctx.lineTo(x + 3, y + 7)
-  ctx.lineTo(x + w - 3, y + 7)
-  ctx.lineTo(x + w - 1, y + h)
+  ctx.moveTo(x + 1, y + h - 0.5)
+  ctx.lineTo(x + w - 1, y + h - 0.5)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.rock, lw)
+  // 底座梯形 (下沿收到 y+h-1, 不越过地面线)
+  ctx.beginPath()
+  ctx.moveTo(x + 2, y + h - 1)
+  ctx.lineTo(x + 4, y + 7)
+  ctx.lineTo(x + w - 4, y + 7)
+  ctx.lineTo(x + w - 2, y + h - 1)
   ctx.closePath()
   ctx.stroke()
   // 炮塔圆座
@@ -864,6 +876,46 @@ export function drawBullet(ctx, x, y, w, h, color, type = 'normal') {
     strokeStyle(ctx, COLORS.torpedoTip, 1.5)
     strokeLine(ctx, x + w - 2, cy - 1.5, x + w, cy)
     strokeLine(ctx, x + w - 2, cy + 1.5, x + w, cy)
+  } else if (type === 'mechball') {
+    // 机甲炮弹: 实心圆弹 + 高光 + 尾焰, 明显区别于玩家的细直线弹
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.arc(cx, cy, Math.max(2, w / 2), 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalAlpha = 0.9
+    strokeStyle(ctx, COLORS.explosion, 1.5)
+    ctx.beginPath()
+    ctx.arc(cx - 1, cy - 1, Math.max(1, w / 4), 0, Math.PI * 2)
+    ctx.stroke()
+  } else if (type === 'grenade') {
+    // 手雷: 深色圆壳 + 顶部引信 + 闪动火花 (自转与剩余引信由 Game 传入 ctx.__grenadeRef)
+    const g = ctx.__grenadeRef
+    const spin = g ? (g.life * 0.5) % (Math.PI * 2) : 0
+    ctx.fillStyle = COLORS.mechJoint
+    ctx.beginPath()
+    ctx.arc(cx, cy, Math.max(2.5, w / 2), 0, Math.PI * 2)
+    ctx.fill()
+    strokeStyle(ctx, COLORS.mineSpike, 1.2)
+    ctx.beginPath()
+    ctx.arc(cx, cy, Math.max(2.5, w / 2), 0, Math.PI * 2)
+    ctx.stroke()
+    // 环状刻纹 (随自转变化, 让玩家看出在滚动)
+    strokeStyle(ctx, COLORS.mineBody, 1)
+    ctx.beginPath()
+    ctx.arc(cx, cy, Math.max(1.2, w / 3.5), spin, spin + 2.2)
+    ctx.stroke()
+    // 引信 (顶部小杆)
+    strokeStyle(ctx, COLORS.mechJoint, 1.2)
+    ctx.beginPath()
+    ctx.moveTo(cx, cy - w / 2)
+    ctx.lineTo(cx + 1.5, cy - w / 2 - 3)
+    ctx.stroke()
+    // 闪动火花 (引信越接近爆炸越亮)
+    const blink = g ? (Math.floor(g.life / 4) % 2 === 0) : true
+    ctx.fillStyle = blink ? COLORS.explosion : COLORS.mechWeapon
+    ctx.beginPath()
+    ctx.arc(cx + 1.5, cy - w / 2 - 3.5, 1.4, 0, Math.PI * 2)
+    ctx.fill()
   } else {
     // normal: 短横线弹丸 + 弹头高光
     strokeLine(ctx, x, cy, x + w, cy)
@@ -871,6 +923,26 @@ export function drawBullet(ctx, x, y, w, h, color, type = 'normal') {
     strokeStyle(ctx, COLORS.text, 1.5)
     strokeLine(ctx, x + w * 0.5, cy, x + w, cy)
   }
+  ctx.restore()
+}
+
+// === 手雷图标 (HUD 用): 小圆壳 + 引信 ===
+export function drawGrenadeIcon(ctx, x, y, r = 3) {
+  ctx.save()
+  ctx.fillStyle = COLORS.mechJoint
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, Math.PI * 2)
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mineSpike, 1)
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, Math.PI * 2)
+  ctx.stroke()
+  // 引信
+  strokeStyle(ctx, COLORS.mechJoint, 1)
+  ctx.beginPath()
+  ctx.moveTo(x, y - r)
+  ctx.lineTo(x + 1, y - r - 2)
+  ctx.stroke()
   ctx.restore()
 }
 

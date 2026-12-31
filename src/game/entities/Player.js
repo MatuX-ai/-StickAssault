@@ -3,7 +3,8 @@ import {
   GRAVITY, MAX_FALL, WEAPONS, DEFAULT_WEAPON, FALCON_LETTER,
   INVULN_FRAMES, DROP_THROUGH_FRAMES, PRONE_HOLD_FRAMES,
   SWIM_SPEED, SWIM_BUOYANCY, SWIM_FRICTION, SWIM_UP_POWER, AIR_SPEED_MULT,
-  FLIP_SPEED, PLAYER_MAX_HP, HIT_INVULN_FRAMES
+  FLIP_SPEED, PLAYER_MAX_HP, HIT_INVULN_FRAMES,
+  PLAYER_GRENADES, GRENADE_SPEED, GRENADE_LIFT, GRENADE_GRAVITY, GRENADE_FUSE
 } from '../constants.js'
 import { drawPlayer, getGunGeometry } from '../engine/Sprites.js'
 
@@ -31,6 +32,9 @@ export class Player {
     this.invuln = 0 // 无敌帧
     this.fireTimer = 0
     this.weapon = DEFAULT_WEAPON // 开局/死亡默认 Normal
+    // 手雷: 出厂配 5 颗 (可炸地雷排雷 / 炸敌人 / 炸弹药箱清障)
+    this.grenades = PLAYER_GRENADES
+    this.maxGrenades = PLAYER_GRENADES
     // 角色配色变体: 'red' = 1P (默认, 红头带), 'blue' = 2P (蓝头带)
     // 只影响头带颜色, 不影响任何逻辑。
     this.variant = 'red'
@@ -60,6 +64,8 @@ export class Player {
     this.alive = true; this.invuln = INVULN_FRAMES
     this.hp = PLAYER_MAX_HP; this.maxHp = PLAYER_MAX_HP; this.hitFlash = 0
     this.fireTimer = 0; this.weapon = DEFAULT_WEAPON
+    // 复活补满手雷 (与血量一样, 复活即回满, 避免复活后无手雷可用)
+    this.grenades = this.maxGrenades
     this.deathTimer = 0; this.respawnTimer = 0
     this.dropThroughTimer = 0
     this.swimming = false
@@ -170,6 +176,11 @@ export class Player {
       if (this.fire(level, audio, spawnBullet)) this.fireTimer = w.interval
     }
 
+    // 投掷手雷 (水下同样可投: 引信照常走, 爆炸伤害照常结算)
+    if (input.grenadePressed) {
+      this.throwGrenade(level, audio, spawnBullet)
+    }
+
     // 物理移动 + 碰撞
     this.moveX(level)
     this.moveY(level)
@@ -270,6 +281,11 @@ export class Player {
       // fire() 返回 false 表示被"同屏弹数上限"拒绝: 不播音效、不进入射击间隔,
       // 下帧继续尝试, 避免出现"音效响了但没有子弹"。
       if (this.fire(level, audio, spawnBullet)) this.fireTimer = w.interval
+    }
+
+    // 投掷手雷 (按键边沿触发, 每次按键只投 1 颗)
+    if (input.grenadePressed) {
+      this.throwGrenade(level, audio, spawnBullet)
     }
 
     this.vy += GRAVITY
@@ -435,6 +451,34 @@ export class Player {
         this.vy = 0
       }
     }
+  }
+
+  // 投掷手雷: 沿当前朝向抛出, 形成抛物线, 落地弹跳后引信到期爆炸。
+  // 用途: 炸掉地雷 (排雷开路) / 炸伤敌人 / 炸毁弹药箱 (清障开路)。
+  // 返回 true 表示已投出 (扣 1 颗手雷); false 表示没有手雷可用。
+  throwGrenade(level, audio, spawnBullet) {
+    if (this.grenades <= 0) return false
+    const dir = this.dir
+    const angle = this.getAimAngle()
+    // 出生点: 身前一步 (避免手雷立刻撞在自己身上), 高度取胸口
+    const sx = this.x + this.w / 2 + dir * 8
+    const sy = this.y + 8
+    const ux = Math.cos(angle) * dir
+    const uy = Math.sin(angle)
+    const mag = Math.hypot(ux, uy) || 1
+    const dirX = ux / mag
+    const dirY = uy / mag
+    // 投掷初速: 水平沿朝向, 垂直固定上抛量 (即使水平瞄准也能抛出弧线)
+    const vx = dirX * GRENADE_SPEED
+    const vy = dirY * GRENADE_SPEED * 0.4 - GRENADE_LIFT
+    const ok = spawnBullet(sx, sy, vx, vy, '#383838', 'grenade', true, {
+      gravity: GRENADE_GRAVITY,
+      fuse: GRENADE_FUSE
+    })
+    if (ok === false) return false
+    this.grenades--
+    audio.throwGrenade()
+    return true
   }
 
   // === 生命值 (与命数分离) ===

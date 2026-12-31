@@ -1,4 +1,4 @@
-import { COLORS } from '../constants.js'
+import { COLORS, TILE } from '../constants.js'
 import {
   drawSoldier, drawTurret, drawMech,
   drawFrogman, drawMine, drawJellyfish, drawTorpedo, drawOctopus, drawDeepMech
@@ -85,6 +85,13 @@ export class Enemy {
   // 可能是沙丘/高地/流沙坑 —— 硬编码 y 会让炮台陷进土里 (只露炮管) 或浮在半空。
   // 截图现象: 第二关 col112 的炮台沉进沙丘 20px。
   //
+  // 关键: 取**炮台中心所在列**的地面高度, 而不是跨越的所有列取最小/最大值。
+  //   旧实现用 getGroundTop(x, w) 覆盖整个底座宽度并取 MIN, 炮台横跨两列
+  //   且两列地面高度不同时 (如 col112 被地雷占据导致地面在 208, col113 是
+  //   沙丘顶在 192) -> 取 MIN=192 会让炮台在 col112 一侧悬空 16px,
+  //   底座又嵌进 col113 的沙丘体 —— 正是"炮塔埋在土里"的现象。
+  //   改为以中心列为准: 炮台要么完整坐在地面上, 要么完整站在沙丘上。
+  //
   // 只处理"贴地固定"的敌人:
   //   - 炮台: 坐在地面上的固定炮位, 必须贴地;
   //   - 章鱼炮台: 关卡配置刻意把它挂在半空 (水下浮空炮位), 不贴地;
@@ -92,7 +99,7 @@ export class Enemy {
   snapToGround(level) {
     if (!level || !this.usesGravity) return
     if (this.type !== 'turret') return
-    const top = level.getGroundTop(this.x, this.w)
+    const top = this.findTurretGroundTop(level)
     if (top == null) return
     const feet = this.y + this.h
     // 只在明显错位时校正 (容差 1px, 避免每帧抖动)
@@ -101,6 +108,23 @@ export class Enemy {
       this.spawnY = this.y
       this.vy = 0
     }
+  }
+
+  // 炮台落脚点: 以中心列为准; 中心列无实体地面 (坑/悬空) 时,
+  // 退而取底座覆盖范围内**离中心最近**的有地面列 (避免炮台整个悬在坑上)。
+  // 只认**真正的地面**, 不认浮空平台 (平台顶面不是落脚地)。
+  findTurretGroundTop(level) {
+    const c0 = Math.floor(this.x / TILE)
+    const c1 = Math.floor((this.x + this.w - 0.01) / TILE)
+    const center = (this.x + this.w / 2) / TILE
+    const cands = []
+    for (let c = c0; c <= c1; c++) {
+      const top = level.getGroundTop(c * TILE, 1, true)
+      if (top != null) cands.push({ c, top, d: Math.abs(c + 0.5 - center) })
+    }
+    if (cands.length === 0) return null
+    cands.sort((a, b) => a.d - b.d)
+    return cands[0].top
   }
 
   update(level, player, audio, spawnBullet) {
@@ -365,7 +389,10 @@ export class Enemy {
         Math.abs(player.y - this.y) < 120) {
       const bx = this.dir > 0 ? this.x + this.w + 4 : this.x - 8
       const by = this.y + 13
-      spawnBullet(bx, by, this.dir * 4, 0, '#fc4c28', 'fireball', false)
+      // 机甲炮弹: **会飞行的实体弹** (type='mechball'), 撞地形消失。
+      // 原实现用 'fireball' —— 那是玩家喷火武器的**瞬时扇形判定** (不移动),
+      // 导致机甲的炮弹原地生成立即消失, 表现为"机器人不打子弹"。
+      spawnBullet(bx, by, this.dir * 4, -0.6, '#fc4c28', 'mechball', false)
       this.fireTimer = this.fireInterval
       audio.fireball()
     }

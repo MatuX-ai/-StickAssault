@@ -12,7 +12,7 @@
   "final": {
     "frame": 239,
     "state": "playing",
-    "score": 0,
+    "score": 100,
     "level": 1,
     "cameraX": 0,
     "shake": 0,
@@ -34,13 +34,6 @@
       "deathTimer": 0
     },
     "enemies": [
-      {
-        "t": "soldier",
-        "x": 279.4,
-        "y": 168,
-        "alive": true,
-        "hp": 1
-      },
       {
         "t": "soldier",
         "x": 608,
@@ -176,7 +169,7 @@
     "explosions": [],
     "bubbles": 0
   },
-  "opsCount": 5250,
+  "opsCount": 5277,
   "checkpoints": [
     {
       "frame": 30,
@@ -333,8 +326,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5260,
-      "opsHash": "7844e6ee362bbd18500f04a1675fac32"
+      "ops": 5315,
+      "opsHash": "5b72b6320b065f123036f5e880e25421"
     },
     {
       "frame": 60,
@@ -491,8 +484,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5088,
-      "opsHash": "33e0cd6397be0dba6c446a0709616c9f"
+      "ops": 5143,
+      "opsHash": "ecfae3e105e89fafdd4ae9707fb816cd"
     },
     {
       "frame": 90,
@@ -663,8 +656,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5299,
-      "opsHash": "a2272f2d04d72ca5033baa2388ff6e0e"
+      "ops": 5354,
+      "opsHash": "6e41cc69dbb9c986e55126ded1fb1b6f"
     },
     {
       "frame": 120,
@@ -828,8 +821,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5277,
-      "opsHash": "11d594c554b8f84931d3957fedb283ae"
+      "ops": 5332,
+      "opsHash": "9f0ef07a8890f720c2993cff2bb23cf6"
     },
     {
       "frame": 150,
@@ -943,6 +936,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 250.7,
+            "y": 199.128,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -986,15 +986,15 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5260,
-      "opsHash": "bac2e50a6b405ee36d02af95f73139ed"
+      "ops": 5349,
+      "opsHash": "71abf7e3aa02f4188d0d04585db3f7f9"
     },
     {
       "frame": 180,
       "state": {
         "frame": 179,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -1016,13 +1016,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -1148,18 +1141,27 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 10
+          },
+          {
+            "dead": false,
+            "frame": 10
+          }
+        ],
         "bubbles": 0
       },
-      "ops": 5219,
-      "opsHash": "81640e2afda878ac1fd1cb9dfdf627c9"
+      "ops": 5418,
+      "opsHash": "88afbd65b1c3466091ca40d114852513"
     },
     {
       "frame": 210,
       "state": {
         "frame": 209,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -1181,13 +1183,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -1323,15 +1318,15 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5236,
-      "opsHash": "a46df3bffac95a2d4697953bdea6cb62"
+      "ops": 5263,
+      "opsHash": "702e965d855974d52c3d5ff5891396b7"
     },
     {
       "frame": 240,
       "state": {
         "frame": 239,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -1353,13 +1348,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -1495,8 +1483,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5250,
-      "opsHash": "1a6c061797f1aa0b558130b0d5da6bd0"
+      "ops": 5277,
+      "opsHash": "41996c532052442c490a9edb15f2598f"
     }
   ],
   "pointerCheck": {
@@ -1520,5 +1508,5 @@
     "e": 0,
     "f": 96
   },
-  "hash": "30967f4f5f24bcb6972a254b2a9568c9"
+  "hash": "99013d9c218728cdf09db6f9b7569491"
 }

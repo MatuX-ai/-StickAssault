@@ -63,6 +63,11 @@ export const SFX_DEFS = {
   jump: [
     { op: 'sweep', from: 360, to: 960, dur: 0.12, type: 'square', vol: 0.24 }
   ],
+  // 投掷手雷: 短促金属抛掷声 (低通噪声 + 上行小跳音), 区别于枪声
+  throwGrenade: [
+    { op: 'noise', dur: 0.07, vol: 0.2, filter: 900 },
+    { op: 'sweep', from: 520, to: 240, dur: 0.09, type: 'triangle', vol: 0.18 }
+  ],
   // 出入水: 噪声水花 + 下行正弦
   splash: [
     { op: 'noise', dur: 0.16, vol: 0.32, filter: 1400 },

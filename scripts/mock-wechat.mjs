@@ -309,7 +309,7 @@ async function main() {
 
     // 资源清单
     const manifest = platform.getAudioResourceManifest()
-    check('资源清单含 14 个音效', manifest.sfx.length === 14, String(manifest.sfx.length))
+    check(`资源清单含 ${manifest.sfx.length} 个音效`, manifest.sfx.length === 15, String(manifest.sfx.length))
     check('资源清单含 BGM', manifest.music === 'bgm_loop.wav', manifest.music)
     check('资源路径为 assets/audio/', manifest.basePath === 'assets/audio/', manifest.basePath)
 
@@ -424,21 +424,22 @@ async function main() {
 
     // 所有音效调用不抛错, 且确实触发了资源播放
     const names = ['shoot', 'machineGun', 'spread', 'laser', 'fireball', 'flash',
-      'jump', 'splash', 'hit', 'explosion', 'powerUp', 'swapWeapon', 'playerDie', 'enemyDie']
+      'jump', 'splash', 'hit', 'explosion', 'powerUp', 'swapWeapon', 'playerDie', 'enemyDie',
+      'throwGrenade']
     let threw = null
     try {
       for (const n of names) audio[n]()
     } catch (e) {
       threw = e
     }
-    check('14 个音效调用均不抛错', threw === null, threw ? threw.message : '')
+    check(`${names.length} 个音效调用均不抛错`, threw === null, threw ? threw.message : '')
     const played = wx.__audioContexts.filter(c => c.srcHistory.some(s => s.startsWith('assets/audio/')))
     check('音效确实走了资源播放', played.length > 0, String(played.length))
     const usedFiles = new Set()
     for (const c of wx.__audioContexts) {
       for (const s of c.srcHistory) if (s.startsWith('assets/audio/')) usedFiles.add(s)
     }
-    check('覆盖全部 14 个音效资源', names.every(n => usedFiles.has(`assets/audio/${n}.wav`)),
+    check('覆盖全部音效资源', names.every(n => usedFiles.has(`assets/audio/${n}.wav`)),
       JSON.stringify([...usedFiles].filter(s => !names.some(n => s === `assets/audio/${n}.wav`))))
 
     // BGM: 走资源, 不使用 setTimeout 音序链

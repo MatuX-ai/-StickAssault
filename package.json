@@ -22,6 +22,7 @@
     "test:overlap": "node scripts/check-overlap.mjs",
     "test:turret": "node scripts/check-turret.mjs",
     "test:minelayout": "node scripts/check-mine-layout.mjs",
+    "test:grenade": "node scripts/check-grenade.mjs",
     "test:scale": "node scripts/check-scale.mjs",
     "test:autofire": "node scripts/check-autofire.mjs",
     "test:runpose": "node scripts/check-run-pose.mjs",

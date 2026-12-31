@@ -43,18 +43,21 @@ async function main() {
   const { TILE } = await import('../src/game/constants.js')
   const NOOP = new Proxy({}, { get: () => () => {} })
 
-  // 取某列的地面顶面 (实体瓦片的最高处)
+  // 取某列的**地面**顶面 (实体瓦片的最高处, 忽略浮空平台)
+  // —— 与 Enemy.findTurretGroundTop 同一语义: 炮台坐在**地面**上,
+  //    不是站在半空的浮空平台顶面。
   function groundTop(level, x, w) {
     const c0 = Math.floor(x / TILE)
     const c1 = Math.floor((x + w - 0.01) / TILE)
     let top = null
     for (let c = c0; c <= c1; c++) {
       for (let r = 0; r < level.rows; r++) {
-        if (level.isSolid(level.getTileAt(c * TILE, r * TILE))) {
-          const ty = r * TILE
-          if (top === null || ty < top) top = ty
-          break
-        }
+        const t = level.getTileAt(c * TILE, r * TILE)
+        if (!level.isSolid(t)) continue
+        if (level.isDropThrough(t)) continue // 浮空平台不是落脚地
+        const ty = r * TILE
+        if (top === null || ty < top) top = ty
+        break
       }
     }
     return top
@@ -75,6 +78,18 @@ async function main() {
         const sink = (e.y + e.h) - top
         if (Math.abs(sink) > 1) {
           bad.push(`L${lv} col${Math.floor(e.x / TILE)} 脚底=${e.y + e.h} 地面=${top} 差=${sink.toFixed(1)}`)
+        }
+        // 逐列检查: 炮台底座覆盖的每一列都必须是同一高度, 否则会出现
+        // "一侧悬空 / 一侧埋进沙丘" 的半埋状态 (截图里的炮塔问题)
+        const c0 = Math.floor(e.x / TILE)
+        const c1 = Math.floor((e.x + e.w - 0.01) / TILE)
+        for (let c = c0; c <= c1; c++) {
+          const ct = groundTop(g.level, c * TILE, 1)
+          if (ct == null) continue
+          const d = (e.y + e.h) - ct
+          if (Math.abs(d) > 1) {
+            bad.push(`L${lv} col${c} 局部错位 脚底=${e.y + e.h} 该列地面=${ct} 差=${d.toFixed(1)}`)
+          }
         }
       }
       g.stop()

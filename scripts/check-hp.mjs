@@ -53,18 +53,18 @@ async function main() {
   check('初始命数 3', p.lives === 3, `${p.lives}`)
   check('maxHp 与 PLAYER_MAX_HP 一致', p.maxHp === PLAYER_MAX_HP, `${p.maxHp}`)
 
-  console.log('\n=== B. 挨 3 枪才死 ===')
+  console.log('\n=== B. 挨满血格数才死 ===')
   // 开局有 110 帧无敌, 先清掉才能逐枪验证
   p.invuln = 0
-  check('第 1 枪: 掉血不死, 不扣命', (() => {
+  // 逐枪挨打: 前 (满血-1) 枪只掉血, 第满血枪血空才扣命
+  for (let i = 1; i < PLAYER_MAX_HP; i++) {
+    const before = p.hp
     const d = p.takeHit(NOOP); p.invuln = 0
-    return d === 'hit' && p.hp === 2 && p.lives === 3 && p.alive
-  })(), `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
-  check('第 2 枪: 掉血不死, 不扣命', (() => {
-    const d = p.takeHit(NOOP); p.invuln = 0
-    return d === 'hit' && p.hp === 1 && p.lives === 3 && p.alive
-  })(), `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
-  check('第 3 枪: 血空 -> 扣 1 命并死亡', (() => {
+    check(`第 ${i} 枪: 掉血不死, 不扣命`,
+      d === 'hit' && p.hp === before - 1 && p.lives === 3 && p.alive,
+      `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
+  }
+  check(`第 ${PLAYER_MAX_HP} 枪: 血空 -> 扣 1 命并死亡`, (() => {
     const d = p.takeHit(NOOP)
     return d === 'dead' && p.hp === 0 && p.lives === 2 && !p.alive
   })(), `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
@@ -89,11 +89,13 @@ async function main() {
 
   console.log('\n=== D. HUD 绘制血条 ===')
   {
-    g.player.hp = 2
+    g.player.hp = PLAYER_MAX_HP - 1
     canvas._ops.length = 0
     g.render()
     const texts = canvas._ops.filter(o => o.op === 'fillText').map(o => o.a[0])
-    check('HUD 显示血量数值 2/3', texts.includes('2/3'), JSON.stringify(texts.filter(t => t.includes('/'))))
+    check(`HUD 显示血量数值 ${PLAYER_MAX_HP - 1}/${PLAYER_MAX_HP}`,
+      texts.includes(`${PLAYER_MAX_HP - 1}/${PLAYER_MAX_HP}`),
+      JSON.stringify(texts.filter(t => t.includes('/'))))
     const rects = canvas._ops.filter(o => o.op === 'fillRect')
     check('HUD 绘制血条格子 (>=4 个矩形)', rects.length >= 4, `${rects.length} 个`)
   }
@@ -135,7 +137,7 @@ async function main() {
     pl.x = 12 * 16 - 40
     pl.y = 186
     pl.invuln = 0
-    pl.hp = 3
+    pl.hp = PLAYER_MAX_HP
     const key = (k, d) => globalThis.window.dispatch(d ? 'keydown' : 'keyup', { key: k, preventDefault() {} })
     key('ArrowRight', true)
     let boom = null
@@ -146,7 +148,7 @@ async function main() {
     }
     key('ArrowRight', false)
     check('走过地雷产生爆炸特效', boom !== null)
-    check('地雷扣 1 格血但不扣命', pl.hp === 2 && pl.lives === 3, `hp=${pl.hp} lives=${pl.lives}`)
+    check('地雷扣 1 格血但不扣命', pl.hp === PLAYER_MAX_HP - 1 && pl.lives === 3, `hp=${pl.hp} lives=${pl.lives}`)
     if (boom) {
       check('爆炸发生在地雷位置 (x=200 附近)', Math.abs(boom.x - 200) < 3, `x=${boom.x.toFixed(1)}`)
       check('爆炸为大特效 (maxFrame 36)', boom.maxFrame === 36, `${boom.maxFrame}`)
@@ -168,12 +170,12 @@ async function main() {
     g3.godMode = false
     for (const [tag, dx, wantDir] of [['右侧来伤', 10, 1], ['左侧来伤', -6, -1]]) {
       const p = g3.player
-      p.x = 200; p.y = 186; p.hp = 3; p.invuln = 0
+      p.x = 200; p.y = 186; p.hp = PLAYER_MAX_HP; p.invuln = 0
       g3.damageFlash = 0; g3.damageFlashDir = 0
       g3.bullets.push(new Bullet(p.x + dx, p.y + 10, dx > 0 ? -3 : 3, 0, '#f00', 'normal', false))
       g3.update()
       check(`${tag} -> 对应侧红闪 (dir=${wantDir})`,
-        p.hp === 2 && g3.damageFlash > 0 && g3.damageFlashDir === wantDir,
+        p.hp === PLAYER_MAX_HP - 1 && g3.damageFlash > 0 && g3.damageFlashDir === wantDir,
         `hp=${p.hp} flash=${g3.damageFlash} dir=${g3.damageFlashDir}`)
     }
     g3.player.invuln = 30
@@ -209,7 +211,7 @@ async function main() {
     check('第二关地雷初始存在于瓦片 9', g4.level.getTileAt(mineX, mineR * TILE) === 9,
       `${g4.level.getTileAt(mineX, mineR * TILE)}`)
     p4.x = mineX - 30; p4.y = 186
-    p4.invuln = 0; p4.hp = 3
+    p4.invuln = 0; p4.hp = PLAYER_MAX_HP
     g4.input.state.right = true
     let boom = null
     let maxDebris = 0
@@ -234,7 +236,7 @@ async function main() {
     check('地雷危险区随之消失 (不再重复触发)',
       g4.level.getHazardTiles(mineX, mineR * TILE, 14, 22).length === 0,
       `${g4.level.getHazardTiles(mineX, mineR * TILE, 14, 22).length} 个`)
-    check('地雷扣 1 格血但不扣命', p4.hp === 2 && p4.lives === 3, `hp=${p4.hp} lives=${p4.lives}`)
+    check('地雷扣 1 格血但不扣命', p4.hp === PLAYER_MAX_HP - 1 && p4.lives === 3, `hp=${p4.hp} lives=${p4.lives}`)
     // 引爆后原地停留不应再被同一颗雷扣血
     const hpAfter = p4.hp
     p4.invuln = 999

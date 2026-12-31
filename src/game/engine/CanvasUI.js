@@ -1,6 +1,6 @@
-import { COLORS, GAME_WIDTH, GAME_HEIGHT, WEAPONS, PLAYER_W, PLAYER_H, CONTINUES_MAX } from '../constants.js'
+import { COLORS, GAME_WIDTH, GAME_HEIGHT, WEAPONS, PLAYER_W, PLAYER_H, PLAYER_MAX_HP, CONTINUES_MAX } from '../constants.js'
 import platform, { currentPlatformName } from '../../platform/index.js'
-import { drawPlayer } from './Sprites.js'
+import { drawPlayer, drawGrenadeIcon } from './Sprites.js'
 
 // Canvas 内 UI：HUD / 菜单 / 结算 / 虚拟按键 + 命中检测
 // 所有交互均经 platform.onInput 透传，不直接访问 DOM
@@ -53,6 +53,7 @@ const KEY_HINTS = [
   { key: '↓', label: '蹲/卧倒' },
   { key: 'Z', label: '跳跃' },
   { key: 'X', label: '射击' },
+  { key: 'C', label: '投弹' },
   { key: 'Enter', label: '暂停' }
 ]
 
@@ -74,10 +75,12 @@ const RECT = {
   left: { x: 10, y: 226, w: 24, h: 24 },
   right: { x: 58, y: 226, w: 24, h: 24 },
   shoot: { x: 442, y: 228, w: 32, h: 32 },
-  jump: { x: 470, y: 192, w: 32, h: 32 }
+  jump: { x: 470, y: 192, w: 32, h: 32 },
+  // 手雷投掷键 (右下角, 与射击/跳跃并列; 放在射击键正上方, 不与跳跃键重叠)
+  grenade: { x: 438, y: 192, w: 32, h: 32 }
 }
 
-const TOUCH_ACTIONS = ['up', 'down', 'left', 'right', 'shoot', 'jump']
+const TOUCH_ACTIONS = ['up', 'down', 'left', 'right', 'shoot', 'jump', 'grenade']
 
 function inRect(px, py, r) {
   return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h
@@ -329,9 +332,9 @@ export class CanvasUI {
     ctx.fillText('SCORE', 11, 13)
     ctx.fillStyle = UI.primary
     ctx.fillText(String(game.score).padStart(6, '0'), 48, 13)
-    // 血条: 长条形, 每格代表 1 点血量 (满血 3 格)
+    // 血条: 长条形, 每格代表 1 点血量 (满血 5 格)
     const hp = game.player ? Math.max(0, game.player.hp) : 0
-    const maxHp = game.player && game.player.maxHp ? game.player.maxHp : 3
+    const maxHp = game.player && game.player.maxHp ? game.player.maxHp : PLAYER_MAX_HP
     const hpX = 11, hpY = 26, hpW = 84, hpH = 7
     ctx.fillStyle = 'rgba(20,8,8,0.85)'
     ctx.fillRect(hpX, hpY, hpW, hpH)
@@ -359,6 +362,11 @@ export class CanvasUI {
     ctx.fillText('CONT', 48, 41)
     ctx.fillStyle = UI.primary
     ctx.fillText(String(game.continuesLeft), 78, 41)
+    // 手雷余量: 图标 + xN (放在 CONT 右侧, 血条下方同一行)
+    const gr = game.player ? Math.max(0, game.player.grenades) : 0
+    drawGrenadeIcon(ctx, 94, 39.5, 3)
+    ctx.fillStyle = gr > 0 ? UI.primary : UI.muted
+    ctx.fillText(`x${gr}`, 100, 41)
     ctx.fillStyle = UI.muted
     ctx.fillText('STAGE', 134, 13)
     ctx.fillStyle = UI.primary
@@ -986,7 +994,8 @@ export class CanvasUI {
     // 动作圆按钮
     const circles = [
       { action: 'shoot', r: RECT.shoot, color: UI.accentRed, label: '射' },
-      { action: 'jump', r: RECT.jump, color: UI.cyan, label: '跳' }
+      { action: 'jump', r: RECT.jump, color: UI.cyan, label: '跳' },
+      { action: 'grenade', r: RECT.grenade, color: '#a8b048', label: '雷' }
     ]
     for (const c of circles) {
       const on = pressed(c.action)

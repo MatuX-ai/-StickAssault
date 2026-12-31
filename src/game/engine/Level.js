@@ -153,18 +153,23 @@ export class Level {
   //   关卡配置里的 y 是按"标准地面"写的, 但同一列可能是沙丘/高地/流沙坑,
   //   硬编码 y 会让炮台陷进土里或浮在半空。
   // 找不到实体地面时返回 null (交给调用方保留原 y)。
-  getGroundTop(x, w = 0) {
+  //
+  // groundOnly=true 时**忽略浮空平台** (可下穿的薄平台 / 金属平台):
+  //   浮空平台不是"地面", 炮台不该站在半空的平台顶面 —— 否则会算出
+  //   一个悬空的落脚点 (第八关 col175 炮台曾因此被算到 160, 悬空 48px)。
+  getGroundTop(x, w = 0, groundOnly = false) {
     const c0 = Math.floor(x / TILE)
     const c1 = Math.floor((x + Math.max(w, 0.01) - 0.01) / TILE)
     let top = null
     for (let c = c0; c <= c1; c++) {
       if (c < 0 || c >= this.cols) continue
       for (let r = 0; r < this.rows; r++) {
-        if (this.isSolid(this.tiles[r][c])) {
-          const ty = r * TILE
-          if (top === null || ty < top) top = ty
-          break
-        }
+        const t = this.tiles[r][c]
+        if (!this.isSolid(t)) continue
+        if (groundOnly && this.isDropThrough(t)) continue
+        const ty = r * TILE
+        if (top === null || ty < top) top = ty
+        break
       }
     }
     return top

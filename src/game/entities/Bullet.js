@@ -1,4 +1,4 @@
-import { TILE } from '../constants.js'
+import { TILE, GRENADE_ROLL_FRICTION } from '../constants.js'
 import { drawBullet } from '../engine/Sprites.js'
 
 // 子弹 - 玩家或敌人发射
@@ -9,14 +9,17 @@ export class Bullet {
     this.vx = vx
     this.vy = vy
     this.color = color
-    this.type = type // normal | laser | fireball | flash
+    // normal | laser | fireball | flash | mechball | grenade
+    this.type = type
     this.fromPlayer = fromPlayer
     this.dead = false
     this.life = 0
     // 火球有重力
     this.gravity = type === 'fireball' ? 0.18 : 0
-    this.w = type === 'laser' ? 12 : type === 'fireball' ? 6 : type === 'flash' ? 8 : 5
-    this.h = type === 'laser' ? 3 : type === 'fireball' ? 6 : type === 'flash' ? 8 : 3
+    this.w = type === 'laser' ? 12 : type === 'fireball' ? 6 : type === 'flash' ? 8
+      : type === 'mechball' ? 7 : type === 'grenade' ? 7 : 5
+    this.h = type === 'laser' ? 3 : type === 'fireball' ? 6 : type === 'flash' ? 8
+      : type === 'mechball' ? 7 : type === 'grenade' ? 7 : 3
     this.damage = 1
     this.weaponKey = extra.weaponKey || null // 用于按武器统计同屏弹数上限
     this.wallClipped = !!extra.wallClipped // 枪口埋墙后回退出生: 撞墙时补石屑火花
@@ -40,6 +43,18 @@ export class Bullet {
     // 激光/喷火: 短寿命 (发出去闪几帧就消失)
     if (type === 'laser') this.maxLife = 8
     if (type === 'fireball') this.maxLife = 6
+    // 机甲炮弹: **会飞行的实体弹** (带重力, 撞地形消失)
+    // —— 原实现复用了 'fireball' (瞬时扇形判定, 不移动), 导致机甲的炮口原地
+    //    闪一下就没有下文, 表现为"机器人不打子弹"。
+    if (type === 'mechball') this.gravity = 0.16
+    // 手雷: 带重力的抛物线, 落地后弹跳, 引信到期由 Game 引爆
+    if (type === 'grenade') {
+      this.gravity = extra.gravity !== undefined ? extra.gravity : 0.26
+      this.fuse = extra.fuse !== undefined ? extra.fuse : 72
+      this.spin = extra.spin !== undefined ? extra.spin : 0.25
+      this.bounces = 0
+      this.rest = false
+    }
   }
 
   update(level) {
@@ -66,6 +81,62 @@ export class Bullet {
     // 撞地形
     const tiles = level.getSolidTiles(this.x, this.y, this.w, this.h)
     if (tiles.length > 0) {
+      // 手雷: **弹跳**而不是消失 —— 落地反弹几次后停在地面, 引信到期引爆。
+      // (与普通子弹"撞墙即消失"不同, 手雷必须能滚到地雷上/敌人旁再炸)
+      //
+      // 碰撞按**轴分别结算**: 同一帧可能同时碰到地面与侧墙, 若逐瓦片处理,
+      // 落到地面后 vy 归零, 下一个瓦片会走进"侧墙"分支把 vx 反向 -> 手雷
+      // 刚落地就被弹回去。这里先解算垂直方向, 再解算水平方向, 互不干扰。
+      if (this.type === 'grenade') {
+        // 垂直: 按**实际穿透方向**结算, 不能只看 vy 符号。
+        //   反例 (第二关 col16-19 行10 浮空金属平台): 手雷从平台**下方**飞过,
+        //   此时 vy 已因重力转为微正, 若只判 vy>0 就会把"在头顶的瓦片"
+        //   当成脚下地面, 手雷被瞬移到平台顶面 (y 173 -> 153), 凭空高出一截。
+        //   正确做法: 比较瓦片顶面与手雷中心的高低, 决定往哪边推。
+        for (const t of tiles) {
+          const overlapY = Math.min(this.y + this.h, t.y + t.h) - Math.max(this.y, t.y)
+          if (overlapY <= 0) continue
+          const tileAbove = (t.y + t.h / 2) < (this.y + this.h / 2)
+          if (tileAbove) {
+            // 瓦片在手雷上方 -> 顶到天花板, 向下弹
+            this.y = t.y + t.h
+            if (this.vy < 0) this.vy = -this.vy * 0.4
+          } else {
+            // 瓦片在手雷下方 -> 落到顶面
+            this.y = t.y - this.h
+            if (this.vy > 1.2 && this.bounces < 2) {
+              this.vy = -this.vy * 0.42
+              this.bounces++
+            } else {
+              this.vy = 0
+              this.rest = true
+            }
+          }
+        }
+        // 水平: 撞到侧面则反弹 (贴地滚动时不再反向, 只减速)
+        if (this.vx !== 0) {
+          for (const t of tiles) {
+            const overlapX = Math.min(this.x + this.w, t.x + t.w) - Math.max(this.x, t.x)
+            if (overlapX <= 0) continue
+            const overlapY = Math.min(this.y + this.h, t.y + t.h) - Math.max(this.y, t.y)
+            if (overlapY <= 0) continue
+            // 已经在地面上 (vy<=0) 时, 侧面碰撞按"擦过"处理: 只减速, 不反向
+            if (this.vy <= 0) {
+              this.vx *= 0.7
+            } else {
+              this.x = this.vx > 0 ? t.x - this.w : t.x + t.w
+              this.vx = -this.vx * 0.45
+            }
+          }
+        }
+        // 贴地滚动摩擦: 手雷落地后靠摩擦减速停下 (而不是一路滑到底),
+        // 这样"投到哪就炸在哪"更可预期, 玩家才敢往地雷/敌人脚下投。
+        if (this.rest && Math.abs(this.vx) > 0.05) {
+          this.vx *= GRENADE_ROLL_FRICTION
+          if (Math.abs(this.vx) < 0.05) this.vx = 0
+        }
+        return
+      }
       // 弹药箱 (瓦片 10) 可被打爆: 子弹记录命中格后消失 (一发扣 1 点耐久),
       // 由 Game 层结算耐久与炸裂; 其余地形直接消失。
       const crate = tiles.find(t => t.type === 10)
@@ -78,8 +149,11 @@ export class Bullet {
     // 激光/喷火: 把光束/扇形参数挂到ctx上供drawBullet使用
     if (this.type === 'laser') ctx.__beamRef = this
     if (this.type === 'fireball') ctx.__flameRef = this
+    // 手雷: 传入自转帧与剩余引信, 供绘制闪动火花
+    if (this.type === 'grenade') ctx.__grenadeRef = this
     drawBullet(ctx, this.x - camera.x, this.y - camera.y, this.w, this.h, this.color, this.type)
     if (this.type === 'laser') ctx.__beamRef = null
     if (this.type === 'fireball') ctx.__flameRef = null
+    if (this.type === 'grenade') ctx.__grenadeRef = null
   }
 }

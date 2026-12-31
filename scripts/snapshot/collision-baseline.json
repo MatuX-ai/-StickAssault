@@ -4,7 +4,7 @@
     "seed": 20240601,
     "purpose": "visual-upgrade collision equivalence"
   },
-  "stateHash": "3535a2a5b25356ee138d564898a0767e",
+  "stateHash": "8a6ac1f6681d79f310a5d4abe6f39f56",
   "balance": {
     "depth": 0,
     "maxDepth": 4,
@@ -20695,6 +20695,13 @@
             "y": 177,
             "dead": false,
             "from": false
+          },
+          {
+            "t": "grenade",
+            "x": 170.7,
+            "y": 192.1,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -20858,6 +20865,13 @@
             "y": 177,
             "dead": false,
             "from": false
+          },
+          {
+            "t": "grenade",
+            "x": 174.7,
+            "y": 190.5,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -21021,6 +21035,13 @@
             "y": 177,
             "dead": false,
             "from": false
+          },
+          {
+            "t": "grenade",
+            "x": 178.7,
+            "y": 189.2,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -21184,6 +21205,13 @@
             "y": 177,
             "dead": false,
             "from": false
+          },
+          {
+            "t": "grenade",
+            "x": 182.7,
+            "y": 188.2,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -21338,6 +21366,13 @@
             "t": "normal",
             "x": 702.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 186.7,
+            "y": 187.5,
             "dead": false,
             "from": true
           }
@@ -21496,6 +21531,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 190.7,
+            "y": 187.1,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -21650,6 +21692,13 @@
             "t": "normal",
             "x": 714.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 194.7,
+            "y": 187,
             "dead": false,
             "from": true
           }
@@ -21808,6 +21857,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 198.7,
+            "y": 187.2,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -21962,6 +22018,13 @@
             "t": "normal",
             "x": 726.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 202.7,
+            "y": 187.7,
             "dead": false,
             "from": true
           }
@@ -22120,6 +22183,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 206.7,
+            "y": 188.5,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -22274,6 +22344,13 @@
             "t": "normal",
             "x": 738.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 210.7,
+            "y": 189.6,
             "dead": false,
             "from": true
           }
@@ -22432,6 +22509,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 214.7,
+            "y": 191,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -22586,6 +22670,13 @@
             "t": "normal",
             "x": 750.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 218.7,
+            "y": 192.7,
             "dead": false,
             "from": true
           }
@@ -22744,6 +22835,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 222.7,
+            "y": 194.7,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -22898,6 +22996,13 @@
             "t": "normal",
             "x": 762.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 226.7,
+            "y": 197,
             "dead": false,
             "from": true
           }
@@ -23056,6 +23161,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 230.7,
+            "y": 199.6,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -23210,6 +23322,13 @@
             "t": "normal",
             "x": 774.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 234.7,
+            "y": 201,
             "dead": false,
             "from": true
           }
@@ -23368,6 +23487,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 238.7,
+            "y": 200.082,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -23522,6 +23648,13 @@
             "t": "normal",
             "x": 786.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 242.7,
+            "y": 199.464,
             "dead": false,
             "from": true
           }
@@ -23680,6 +23813,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 246.7,
+            "y": 199.146,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -23834,6 +23974,13 @@
             "t": "normal",
             "x": 798.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 250.7,
+            "y": 199.128,
             "dead": false,
             "from": true
           }
@@ -23992,6 +24139,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 254.7,
+            "y": 199.41,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -24146,6 +24300,13 @@
             "t": "normal",
             "x": 810.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 258.7,
+            "y": 199.992,
             "dead": false,
             "from": true
           }
@@ -24304,6 +24465,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 262.7,
+            "y": 200.874,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -24458,6 +24626,13 @@
             "t": "normal",
             "x": 822.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 266.7,
+            "y": 201,
             "dead": false,
             "from": true
           }
@@ -24616,6 +24791,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 269.18,
+            "y": 201,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -24770,6 +24952,13 @@
             "t": "normal",
             "x": 834.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 270.718,
+            "y": 201,
             "dead": false,
             "from": true
           }
@@ -24928,6 +25117,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 271.671,
+            "y": 201,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -25082,6 +25278,13 @@
             "t": "normal",
             "x": 846.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 272.262,
+            "y": 201,
             "dead": false,
             "from": true
           }
@@ -25240,6 +25443,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 272.628,
+            "y": 201,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -25394,6 +25604,13 @@
             "t": "normal",
             "x": 858.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 272.856,
+            "y": 201,
             "dead": false,
             "from": true
           }
@@ -25552,6 +25769,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 272.996,
+            "y": 201,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -25708,6 +25932,13 @@
             "y": 89.46,
             "dead": false,
             "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 273.084,
+            "y": 201,
+            "dead": false,
+            "from": true
           }
         ],
         "powerUps": [
@@ -25862,6 +26093,13 @@
             "t": "normal",
             "x": 876.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 273.138,
+            "y": 201,
             "dead": false,
             "from": true
           },
@@ -26029,6 +26267,13 @@
             "from": true
           },
           {
+            "t": "grenade",
+            "x": 273.138,
+            "y": 201,
+            "dead": false,
+            "from": true
+          },
+          {
             "t": "normal",
             "x": 304.4,
             "y": 177,
@@ -26188,6 +26433,13 @@
             "t": "normal",
             "x": 888.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 273.138,
+            "y": 201,
             "dead": false,
             "from": true
           },
@@ -26355,6 +26607,13 @@
             "from": true
           },
           {
+            "t": "grenade",
+            "x": 273.138,
+            "y": 201,
+            "dead": false,
+            "from": true
+          },
+          {
             "t": "normal",
             "x": 313.4,
             "y": 177,
@@ -26514,6 +26773,13 @@
             "t": "normal",
             "x": 900.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 273.138,
+            "y": 201,
             "dead": false,
             "from": true
           },
@@ -26681,6 +26947,13 @@
             "from": true
           },
           {
+            "t": "grenade",
+            "x": 273.138,
+            "y": 201,
+            "dead": false,
+            "from": true
+          },
+          {
             "t": "normal",
             "x": 322.4,
             "y": 177,
@@ -26840,6 +27113,13 @@
             "t": "normal",
             "x": 912.32,
             "y": 89.46,
+            "dead": false,
+            "from": true
+          },
+          {
+            "t": "grenade",
+            "x": 273.138,
+            "y": 201,
             "dead": false,
             "from": true
           },
@@ -27007,6 +27287,13 @@
             "from": true
           },
           {
+            "t": "grenade",
+            "x": 273.138,
+            "y": 201,
+            "dead": false,
+            "from": true
+          },
+          {
             "t": "normal",
             "x": 331.4,
             "y": 177,
@@ -27061,10 +27348,10 @@
       "state": {
         "frame": 170,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
-        "shake": 0,
+        "shake": 7,
         "flash": 0,
         "player": {
           "x": 141.2,
@@ -27083,13 +27370,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -27215,7 +27495,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 1
+          },
+          {
+            "dead": false,
+            "frame": 1
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -27224,10 +27513,10 @@
       "state": {
         "frame": 171,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
-        "shake": 0,
+        "shake": 6,
         "flash": 0,
         "player": {
           "x": 141.2,
@@ -27246,13 +27535,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -27378,7 +27660,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 2
+          },
+          {
+            "dead": false,
+            "frame": 2
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -27387,10 +27678,10 @@
       "state": {
         "frame": 172,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
-        "shake": 0,
+        "shake": 5,
         "flash": 0,
         "player": {
           "x": 141.2,
@@ -27409,13 +27700,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -27541,7 +27825,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 3
+          },
+          {
+            "dead": false,
+            "frame": 3
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -27550,10 +27843,10 @@
       "state": {
         "frame": 173,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
-        "shake": 0,
+        "shake": 4,
         "flash": 0,
         "player": {
           "x": 141.2,
@@ -27572,13 +27865,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -27704,7 +27990,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 4
+          },
+          {
+            "dead": false,
+            "frame": 4
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -27713,10 +28008,10 @@
       "state": {
         "frame": 174,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
-        "shake": 0,
+        "shake": 3,
         "flash": 0,
         "player": {
           "x": 141.2,
@@ -27735,13 +28030,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -27867,7 +28155,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 5
+          },
+          {
+            "dead": false,
+            "frame": 5
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -27876,10 +28173,10 @@
       "state": {
         "frame": 175,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
-        "shake": 0,
+        "shake": 2,
         "flash": 0,
         "player": {
           "x": 141.2,
@@ -27898,13 +28195,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -28030,7 +28320,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 6
+          },
+          {
+            "dead": false,
+            "frame": 6
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -28039,10 +28338,10 @@
       "state": {
         "frame": 176,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
-        "shake": 0,
+        "shake": 1,
         "flash": 0,
         "player": {
           "x": 141.2,
@@ -28061,13 +28360,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -28193,7 +28485,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 7
+          },
+          {
+            "dead": false,
+            "frame": 7
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -28202,7 +28503,7 @@
       "state": {
         "frame": 177,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -28224,13 +28525,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -28356,7 +28650,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 8
+          },
+          {
+            "dead": false,
+            "frame": 8
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -28365,7 +28668,7 @@
       "state": {
         "frame": 178,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -28387,13 +28690,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -28519,7 +28815,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 9
+          },
+          {
+            "dead": false,
+            "frame": 9
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -28528,7 +28833,7 @@
       "state": {
         "frame": 179,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -28550,13 +28855,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -28682,7 +28980,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 10
+          },
+          {
+            "dead": false,
+            "frame": 10
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -28691,7 +28998,7 @@
       "state": {
         "frame": 180,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -28713,13 +29020,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -28845,7 +29145,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 11
+          },
+          {
+            "dead": false,
+            "frame": 11
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -28854,7 +29163,7 @@
       "state": {
         "frame": 181,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -28876,13 +29185,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -29008,7 +29310,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 12
+          },
+          {
+            "dead": false,
+            "frame": 12
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -29017,7 +29328,7 @@
       "state": {
         "frame": 182,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -29039,13 +29350,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -29171,7 +29475,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 13
+          },
+          {
+            "dead": false,
+            "frame": 13
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -29180,7 +29493,7 @@
       "state": {
         "frame": 183,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -29202,13 +29515,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -29334,7 +29640,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 14
+          },
+          {
+            "dead": false,
+            "frame": 14
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -29343,7 +29658,7 @@
       "state": {
         "frame": 184,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -29365,13 +29680,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -29497,7 +29805,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 15
+          },
+          {
+            "dead": false,
+            "frame": 15
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -29506,7 +29823,7 @@
       "state": {
         "frame": 185,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -29528,13 +29845,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -29660,7 +29970,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 16
+          },
+          {
+            "dead": false,
+            "frame": 16
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -29669,7 +29988,7 @@
       "state": {
         "frame": 186,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -29691,13 +30010,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -29823,7 +30135,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 17
+          },
+          {
+            "dead": false,
+            "frame": 17
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -29832,7 +30153,7 @@
       "state": {
         "frame": 187,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -29854,13 +30175,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -29986,7 +30300,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 18
+          },
+          {
+            "dead": false,
+            "frame": 18
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -29995,7 +30318,7 @@
       "state": {
         "frame": 188,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -30017,13 +30340,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -30149,7 +30465,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 19
+          },
+          {
+            "dead": false,
+            "frame": 19
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -30158,7 +30483,7 @@
       "state": {
         "frame": 189,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -30180,13 +30505,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -30312,7 +30630,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 20
+          },
+          {
+            "dead": false,
+            "frame": 20
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -30321,7 +30648,7 @@
       "state": {
         "frame": 190,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -30343,13 +30670,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -30475,7 +30795,16 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 21
+          },
+          {
+            "dead": false,
+            "frame": 21
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -30484,7 +30813,7 @@
       "state": {
         "frame": 191,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -30506,13 +30835,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -30638,7 +30960,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 22
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -30647,7 +30974,7 @@
       "state": {
         "frame": 192,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -30669,13 +30996,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -30801,7 +31121,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 23
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -30810,7 +31135,7 @@
       "state": {
         "frame": 193,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -30832,13 +31157,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -30964,7 +31282,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 24
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -30973,7 +31296,7 @@
       "state": {
         "frame": 194,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -30995,13 +31318,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -31127,7 +31443,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 25
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -31136,7 +31457,7 @@
       "state": {
         "frame": 195,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -31158,13 +31479,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -31290,7 +31604,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 26
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -31299,7 +31618,7 @@
       "state": {
         "frame": 196,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -31321,13 +31640,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -31453,7 +31765,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 27
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -31462,7 +31779,7 @@
       "state": {
         "frame": 197,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -31484,13 +31801,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -31616,7 +31926,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 28
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -31625,7 +31940,7 @@
       "state": {
         "frame": 198,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -31647,13 +31962,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -31779,7 +32087,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 29
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -31788,7 +32101,7 @@
       "state": {
         "frame": 199,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -31810,13 +32123,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -31949,7 +32255,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 30
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -31958,7 +32269,7 @@
       "state": {
         "frame": 200,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -31980,13 +32291,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -32119,7 +32423,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 31
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -32128,7 +32437,7 @@
       "state": {
         "frame": 201,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -32150,13 +32459,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -32289,7 +32591,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 32
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -32298,7 +32605,7 @@
       "state": {
         "frame": 202,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -32320,13 +32627,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -32459,7 +32759,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 33
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -32468,7 +32773,7 @@
       "state": {
         "frame": 203,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -32490,13 +32795,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -32629,7 +32927,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 34
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -32638,7 +32941,7 @@
       "state": {
         "frame": 204,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -32660,13 +32963,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -32799,7 +33095,12 @@
             "letter": "N"
           }
         ],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 35
+          }
+        ],
         "bubbles": 0
       }
     },
@@ -32808,7 +33109,7 @@
       "state": {
         "frame": 205,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -32830,13 +33131,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -32978,7 +33272,7 @@
       "state": {
         "frame": 206,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -33000,13 +33294,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -33148,7 +33435,7 @@
       "state": {
         "frame": 207,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -33170,13 +33457,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -33318,7 +33598,7 @@
       "state": {
         "frame": 208,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -33340,13 +33620,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -33488,7 +33761,7 @@
       "state": {
         "frame": 209,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -33510,13 +33783,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -33658,7 +33924,7 @@
       "state": {
         "frame": 210,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -33680,13 +33946,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -33828,7 +34087,7 @@
       "state": {
         "frame": 211,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -33850,13 +34109,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -34005,7 +34257,7 @@
       "state": {
         "frame": 212,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -34027,13 +34279,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -34182,7 +34427,7 @@
       "state": {
         "frame": 213,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -34204,13 +34449,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -34359,7 +34597,7 @@
       "state": {
         "frame": 214,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -34381,13 +34619,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -34536,7 +34767,7 @@
       "state": {
         "frame": 215,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -34558,13 +34789,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -34713,7 +34937,7 @@
       "state": {
         "frame": 216,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -34735,13 +34959,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -34890,7 +35107,7 @@
       "state": {
         "frame": 217,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -34912,13 +35129,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -35067,7 +35277,7 @@
       "state": {
         "frame": 218,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -35089,13 +35299,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -35244,7 +35447,7 @@
       "state": {
         "frame": 219,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -35266,13 +35469,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -35421,7 +35617,7 @@
       "state": {
         "frame": 220,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -35443,13 +35639,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -35598,7 +35787,7 @@
       "state": {
         "frame": 221,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -35620,13 +35809,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -35775,7 +35957,7 @@
       "state": {
         "frame": 222,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -35797,13 +35979,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -35952,7 +36127,7 @@
       "state": {
         "frame": 223,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -35974,13 +36149,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -36129,7 +36297,7 @@
       "state": {
         "frame": 224,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -36151,13 +36319,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -36306,7 +36467,7 @@
       "state": {
         "frame": 225,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -36328,13 +36489,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -36483,7 +36637,7 @@
       "state": {
         "frame": 226,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -36505,13 +36659,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -36660,7 +36807,7 @@
       "state": {
         "frame": 227,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -36682,13 +36829,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -36837,7 +36977,7 @@
       "state": {
         "frame": 228,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -36859,13 +36999,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -37014,7 +37147,7 @@
       "state": {
         "frame": 229,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -37036,13 +37169,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -37191,7 +37317,7 @@
       "state": {
         "frame": 230,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -37213,13 +37339,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -37368,7 +37487,7 @@
       "state": {
         "frame": 231,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -37390,13 +37509,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -37545,7 +37657,7 @@
       "state": {
         "frame": 232,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -37567,13 +37679,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -37722,7 +37827,7 @@
       "state": {
         "frame": 233,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -37744,13 +37849,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -37899,7 +37997,7 @@
       "state": {
         "frame": 234,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -37921,13 +38019,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -38076,7 +38167,7 @@
       "state": {
         "frame": 235,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -38098,13 +38189,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -38246,7 +38330,7 @@
       "state": {
         "frame": 236,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -38268,13 +38352,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -38416,7 +38493,7 @@
       "state": {
         "frame": 237,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -38438,13 +38515,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -38586,7 +38656,7 @@
       "state": {
         "frame": 238,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -38608,13 +38678,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -38756,7 +38819,7 @@
       "state": {
         "frame": 239,
         "state": "playing",
-        "score": 0,
+        "score": 100,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -38778,13 +38841,6 @@
           "deathTimer": 0
         },
         "enemies": [
-          {
-            "t": "soldier",
-            "x": 279.4,
-            "y": 168,
-            "alive": true,
-            "hp": 1
-          },
           {
             "t": "soldier",
             "x": 608,
@@ -38922,5 +38978,5 @@
       }
     }
   ],
-  "hash": "460c9940e445d132ee592f81c7d85164"
+  "hash": "281b25a02d63d4bdce646906ee88e5db"
 }

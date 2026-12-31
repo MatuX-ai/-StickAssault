@@ -19,8 +19,8 @@ export const PLAYER_H_CROUCH = 14
 export const PLAYER_H_PRONE = 10 // 卧倒 (匍匐) 碰撞盒高度
 export const PRONE_HOLD_FRAMES = 18 // 按住 ↓ 多少帧后由下蹲切换为卧倒 (约 0.3 秒)
 export const INVULN_FRAMES = 110 // 开局 / 复活无敌帧 (约 1.83 秒)
-// 生命值 (与命数分离): 每条命 3 格血, 血空才扣 1 条命
-export const PLAYER_MAX_HP = 3
+// 生命值 (与命数分离): 每条命 5 格血, 血空才扣 1 条命
+export const PLAYER_MAX_HP = 5
 export const HIT_INVULN_FRAMES = 45 // 受击后的短暂无敌帧 (约 0.75 秒), 避免连续掉血过快
 // 弹药箱耐久: 打满后整箱爆碎消失 (瓦片清空, 不再挡路)
 export const CRATE_MAX_HP = 3
@@ -35,6 +35,21 @@ export const SWIM_UP_POWER = 2.0 // 按上浮键的推进力
 export const BULLET_SPEED = 6
 export const PLAYER_FIRE_INTERVAL = 12 // 帧
 export const ENEMY_FIRE_INTERVAL = 90
+
+// === 手雷 (玩家投掷炸弹) ===
+// 出厂配 5 颗: 可炸掉地雷 (排雷开路) / 炸伤敌人 / 炸毁弹药箱 (清障)
+//
+// 手感基准 (按 60fps): 引信 42 帧 (0.7 秒) + 水平初速 4.0px/帧
+//   -> 空中飞行约 84px, 落地后靠摩擦再滑 30-50px, 最终落点距投掷点 ~120px。
+//   爆炸半径 46px 覆盖落点周边, 正好能炸到"投过去的那颗地雷/那个敌人"。
+export const PLAYER_GRENADES = 5      // 每条命携带的手雷上限
+export const GRENADE_FUSE = 42        // 引信帧数 (约 0.7 秒)
+export const GRENADE_SPEED = 4.0      // 投掷初速 (逻辑 px/帧)
+export const GRENADE_LIFT = 2.2       // 抛掷上抛量 (形成抛物线)
+export const GRENADE_GRAVITY = 0.30   // 手雷重力
+export const GRENADE_RADIUS = 46      // 爆炸半径 (px)
+export const GRENADE_DAMAGE = 2       // 爆炸对单个敌人造成的伤害
+export const GRENADE_ROLL_FRICTION = 0.62 // 贴地滚动摩擦 (越小停得越快)
 
 // 颜色 (8-bit 经典调色板)
 export const COLORS = {

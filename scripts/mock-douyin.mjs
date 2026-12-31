@@ -8,7 +8,7 @@
 //   1. 音频资源播放 (tt.createInnerAudioContext) / 实例池复用 / BGM 循环
 //   2. 无音频设备时的静默降级
 //   3. 生命周期 (tt.onShow / tt.onHide) 注册与触发
-//   4. AudioSystem 资源模式: 14 个音效 + BGM 全部不抛错
+//   4. AudioSystem 资源模式: 全部音效 + BGM 全部不抛错
 //   5. 接口形状与 wechat.js 对齐
 //
 // 用法: node scripts/mock-douyin.mjs
@@ -95,7 +95,7 @@ async function main() {
     const platform = await import('../src/platform/douyin.js')
 
     const manifest = platform.getAudioResourceManifest()
-    check('资源清单含 14 个音效', manifest.sfx.length === 14, String(manifest.sfx.length))
+    check(`资源清单含 ${manifest.sfx.length} 个音效`, manifest.sfx.length === 15, String(manifest.sfx.length))
     check('资源清单含 BGM', manifest.music === 'bgm_loop.wav', manifest.music)
 
     const backend = platform.createAudio()
@@ -176,7 +176,8 @@ async function main() {
     check('ctx 为 null', audio.ctx === null)
 
     const names = ['shoot', 'machineGun', 'spread', 'laser', 'fireball', 'flash',
-      'jump', 'splash', 'hit', 'explosion', 'powerUp', 'swapWeapon', 'playerDie', 'enemyDie']
+      'jump', 'splash', 'hit', 'explosion', 'powerUp', 'swapWeapon', 'playerDie', 'enemyDie',
+      'throwGrenade']
     let threw = null
     try {
       for (const n of names) audio[n]()
@@ -193,7 +194,7 @@ async function main() {
 
     const used = new Set()
     for (const c of tt.__audioContexts) for (const s of c.srcHistory) used.add(s)
-    check('覆盖全部 14 个音效资源', names.every(n => used.has(`assets/audio/${n}.wav`)),
+    check('覆盖全部音效资源', names.every(n => used.has(`assets/audio/${n}.wav`)),
       JSON.stringify([...used].filter(s => !names.some(n => s === `assets/audio/${n}.wav`))))
     check('BGM 资源被使用', used.has('assets/audio/bgm_loop.wav'))
   }
@@ -225,8 +226,12 @@ async function main() {
       String(files.length))
     const wechat = await import('../src/platform/wechat.js')
     const m = wechat.getAudioResourceManifest()
+    // 按**集合**比对 (不依赖顺序): 平台层的资源清单是手写的,
+    // AudioDefs.SFX_NAMES 是对象键顺序, 两者顺序可能不同但内容必须一致。
+    const want = SFX_NAMES.map(n => `${n}.wav`).sort()
+    const got = m.sfx.slice().sort()
     check('wechat 清单与 AudioDefs 一致',
-      m.sfx.length === SFX_NAMES.length && m.sfx.every((f, i) => f === `${SFX_NAMES[i]}.wav`),
+      got.length === want.length && got.every((f, i) => f === want[i]),
       JSON.stringify(m.sfx))
   }
 

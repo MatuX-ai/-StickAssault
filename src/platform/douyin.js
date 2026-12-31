@@ -180,7 +180,8 @@ const AUDIO_SFX_POOL_SIZE = 8
 const AUDIO_SFX_FILES = [
   'shoot.wav', 'machineGun.wav', 'spread.wav', 'laser.wav', 'fireball.wav',
   'flash.wav', 'jump.wav', 'splash.wav', 'hit.wav', 'explosion.wav',
-  'powerUp.wav', 'swapWeapon.wav', 'playerDie.wav', 'enemyDie.wav'
+  'powerUp.wav', 'swapWeapon.wav', 'playerDie.wav', 'enemyDie.wav',
+  'throwGrenade.wav'
 ]
 const AUDIO_MUSIC_FILE = 'bgm_loop.wav'
 const AUDIO_BASE_PATH = 'assets/audio/'
