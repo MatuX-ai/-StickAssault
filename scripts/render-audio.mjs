@@ -51,16 +51,16 @@ function renderOsc(buf, startSample, durSec, type, freqFrom, freqTo, vol, whenSe
     // 频率指数插值
     const f = freqTo * Math.pow(freqFrom / freqTo, 1 - Math.min(1, t / durSec))
     phase += f / SAMPLE_RATE
-    // 包络: 0.0001 -> vol (前 0.01s) -> 0.0001 (剩余)
-    const attack = Math.min(1, t / 0.01)
-    const release = Math.max(0, 1 - t / durSec)
-    const env = attack * release
-    buf[idx] += wave(type, phase) * vol * env
+  const amp = Math.min(1, t / Math.min(0.004, durSec * 0.25))
+  const hold = durSec * 0.38
+  const env = t < hold ? amp : Math.max(0, 1 - (t - hold) / Math.max(1e-5, durSec - hold))
+  buf[idx] += wave(type, phase) * vol * env
   }
 }
 
-// 噪声: 一阶衰减白噪 + 低通 (近似 Audio.js 的 noise())
-function renderNoise(buf, durSec, vol, filterFreq, whenSec = 0, seed = 12345) {
+// 噪声: 白噪 → 二阶滤波 (RBJ lowpass/highpass/bandpass, 对齐 Web Audio BiquadFilter)
+// 包络与 Audio.js noise() 一致: 快速起音 → 保持 25% → 线性衰减
+function renderNoise(buf, durSec, vol, filterFreq, whenSec = 0, seed = 12345, filterType = 'lowpass', q = 1) {
   const start = Math.round(whenSec * SAMPLE_RATE)
   const n = Math.round(durSec * SAMPLE_RATE)
   // 确定性伪随机 (避免每次渲染结果不同)
@@ -69,17 +69,38 @@ function renderNoise(buf, durSec, vol, filterFreq, whenSec = 0, seed = 12345) {
     s = (s * 1664525 + 1013904223) % 4294967296
     return s / 4294967296 * 2 - 1
   }
-  // 一阶低通: y[n] = y[n-1] + a*(x[n] - y[n-1]), a 近似截止频率/采样率
-  const a = Math.min(1, filterFreq / SAMPLE_RATE)
-  let prev = 0
+  // RBJ biquad 系数
+  const w0 = 2 * Math.PI * Math.min(filterFreq, SAMPLE_RATE * 0.45) / SAMPLE_RATE
+  const cos = Math.cos(w0)
+  const sin = Math.sin(w0)
+  const alpha = sin / (2 * Math.max(0.1, q))
+  let b0, b1, b2
+  if (filterType === 'highpass') {
+    b0 = (1 + cos) / 2; b1 = -(1 + cos); b2 = (1 + cos) / 2
+  } else if (filterType === 'bandpass') {
+    b0 = alpha; b1 = 0; b2 = -alpha
+  } else {
+    b0 = (1 - cos) / 2; b1 = 1 - cos; b2 = (1 - cos) / 2
+  }
+  const a0 = 1 + alpha
+  const a1 = -2 * cos
+  const a2 = 1 - alpha
+  const nb0 = b0 / a0, nb1 = b1 / a0, nb2 = b2 / a0
+  const na1 = a1 / a0, na2 = a2 / a0
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0
+  const attack = Math.min(0.0015, durSec * 0.25)
+  const hold = durSec * 0.25
   for (let i = 0; i < n; i++) {
-    const idx = start + i
-    const x = rand() * (1 - i / n)
-    prev = prev + a * (x - prev)
-    if (idx < 0 || idx >= buf.length) continue
     const t = i / SAMPLE_RATE
-    const env = Math.min(1, t / 0.01) * Math.max(0, 1 - t / durSec)
-    buf[idx] += prev * vol * env
+    const x = rand()
+    const y = nb0 * x + nb1 * x1 + nb2 * x2 - na1 * y1 - na2 * y2
+    x2 = x1; x1 = x
+    y2 = y1; y1 = y
+    const idx = start + i
+    if (idx < 0 || idx >= buf.length) continue
+    const amp = Math.min(1, t / Math.max(1e-5, attack))
+    const env = t < hold ? amp : Math.max(0, 1 - (t - hold) / Math.max(1e-5, durSec - hold))
+    buf[idx] += y * vol * env
   }
 }
 
@@ -89,7 +110,7 @@ function renderPlan(plan) {
   let total = 0
   for (const s of plan) {
     let d = 0
-    if (s.op === 'sweep') d = s.dur
+    if (s.op === 'sweep') d = (s.when || 0) + s.dur
     else if (s.op === 'tone' || s.op === 'sparkle') d = (s.when || 0) + s.dur
     else if (s.op === 'noise') d = (s.when || 0) + s.dur
     else if (s.op === 'notes') {
@@ -110,7 +131,7 @@ function renderPlan(plan) {
         renderOsc(buf, 0, s.dur, 'triangle', s.freq, s.freq, s.vol, s.when || 0)
         break
       case 'noise':
-        renderNoise(buf, s.dur, s.vol, s.filter, s.when || 0)
+        renderNoise(buf, s.dur, s.vol, s.filter, s.when || 0, 12345, s.filterType || 'lowpass', s.q || 1)
         break
       case 'notes':
         s.notes.forEach((f, i) => {
@@ -239,7 +260,13 @@ function main() {
 
   for (const name of SFX_NAMES) {
     const samples = renderPlan(SFX_DEFS[name])
-    normalize(samples)
+    // 与 Web 端音效总线对齐: 3x 推动 + tanh 软饱和 (爆炸额外 1.15x)
+    const drive = 3.0 * (name === 'explosion' ? 1.15 : 1)
+    for (let i = 0; i < samples.length; i++) {
+      const x = samples[i] * drive
+      samples[i] = Math.tanh(x * 1.6) / Math.tanh(1.6)
+    }
+    normalize(samples, 0.95)
     applyGain(samples, MIX.master * MIX.sfxBus)
     const wav = encodeWav(samples)
     const file = path.join(OUT_DIR, `${name}.wav`)
@@ -247,9 +274,9 @@ function main() {
     report.push({ name: `${name}.wav`, bytes: wav.length, dur: +(samples.length / SAMPLE_RATE).toFixed(2) })
   }
 
-  // BGM: 渲染整段循环
+  // BGM: 渲染整段循环 (峰值压到 0.42, 给枪声/爆炸留出明显响度差)
   const music = renderMusic()
-  normalize(music, 0.8)
+  normalize(music, 0.42)
   applyGain(music, MIX.master * MIX.musicBus)
   const musicWav = encodeWav(music)
   fs.writeFileSync(path.join(OUT_DIR, 'bgm_loop.wav'), musicWav)

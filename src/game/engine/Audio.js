@@ -16,6 +16,17 @@
 import platform from '../../platform/index.js'
 import { SFX_DEFS, MUSIC_DEF, MIX, VOICE_DEFS } from './AudioDefs.js'
 
+// 主角台词整体增益: 共振峰带通链 (Q 5~8) 只保留窄带能量, 原始输出峰值远低于枪声,
+// 再经 master 0.35 衰减后几乎被 BGM/枪声淹没。这里在声源包络端统一提升,
+// 让台词清晰高于音效与 BGM (峰值约 0.4~0.6, 不削波)。
+const VOICE_GAIN = 1.6
+
+// 音效整体增益 (只作用于 playVoice, 不影响 BGM / 台词)
+// master 提升到 0.55 后, 音效源电平再走 3.0x 经 WaveShaper 软饱和: 小信号原样放大,
+// 大信号被削在满幅附近 —— 峰值不炸耳朵但 RMS 显著抬高, 枪声/爆炸才真正"响"。
+const SFX_BOOST = 3.0
+const SFX_BOOST_BY_NAME = { explosion: 1.15, machineGun: 1.0, shoot: 1.0 }
+
 export class AudioSystem {
   constructor() {
     this.backend = platform.createAudio()
@@ -28,6 +39,7 @@ export class AudioSystem {
     this.musicTimer = null
     this.musicStep = 0
     this.musicPaused = false
+    this.musicPending = false // 浏览器自动播放策略未解锁时的待播标记
     platform.registerAudioBackend(this)
   }
 
@@ -44,7 +56,23 @@ export class AudioSystem {
         const dest = this.master
         this.sfxBus = this.ctx.createGain()
         this.sfxBus.gain.value = MIX.sfxBus
-        this.sfxBus.connect(dest)
+        // 音效软饱和限幅 (浏览器支持 WaveShaper 时): 抬高 RMS 同时避免叠加瞬态硬削波
+        if (typeof this.ctx.createWaveShaper === 'function') {
+          const shaper = this.ctx.createWaveShaper()
+          const n = 1024
+          const curve = new Float32Array(n)
+          for (let i = 0; i < n; i++) {
+            const x = (i / (n - 1)) * 2 - 1
+            curve[i] = Math.tanh(x * 1.6) / Math.tanh(1.6)
+          }
+          shaper.curve = curve
+          shaper.oversample = '2x'
+          this.sfxShaper = shaper
+          this.sfxBus.connect(shaper)
+          shaper.connect(dest)
+        } else {
+          this.sfxBus.connect(dest)
+        }
         this.musicBus = this.ctx.createGain()
         this.musicBus.gain.value = MIX.musicBus // 音乐与音效同总线音量, 由各声部 vol 自行平衡
         this.musicBus.connect(dest)
@@ -74,6 +102,15 @@ export class AudioSystem {
     this.tone(freq, dur, 'triangle', vol, when, this.sfxOut)
   }
 
+  // 快速起音 + 主体保持 + 线性衰减 (原 exponential 衰减在 30ms 内就掉到 -30dB, 听感又短又闷)
+  applyPunchEnvelope(gainParam, vol, t, dur) {
+    const attack = Math.min(0.004, dur * 0.25)
+    gainParam.setValueAtTime(0.0001, t)
+    gainParam.linearRampToValueAtTime(vol, t + attack)
+    if (dur > attack * 2) gainParam.setValueAtTime(vol, t + dur * 0.38)
+    gainParam.linearRampToValueAtTime(0.0001, t + dur)
+  }
+
   // 通用方波音 (8-bit 风格)
   // bus: 输出目标 (默认音效总线); when: 延迟秒数
   tone(freq, dur, type = 'square', vol = 0.3, when = 0, bus = null) {
@@ -83,51 +120,55 @@ export class AudioSystem {
     const gain = this.ctx.createGain()
     osc.type = type
     osc.frequency.setValueAtTime(freq, t)
-    gain.gain.setValueAtTime(0.0001, t)
-    gain.gain.exponentialRampToValueAtTime(vol, t + 0.01)
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    this.applyPunchEnvelope(gain.gain, vol, t, dur)
     osc.connect(gain)
     gain.connect(bus || this.sfxOut)
     osc.start(t)
     osc.stop(t + dur + 0.02)
   }
 
-  // 扫频音 (跳跃/激光)
-  sweep(from, to, dur, type = 'square', vol = 0.3, bus = null) {
+  // 扫频音 (跳跃/激光); when: 延迟秒数
+  sweep(from, to, dur, type = 'square', vol = 0.3, bus = null, when = 0) {
     if (!this.ctx || !this.enabled) return
-    const t = this.ctx.currentTime
+    const t = this.ctx.currentTime + when
     const osc = this.ctx.createOscillator()
     const gain = this.ctx.createGain()
     osc.type = type
     osc.frequency.setValueAtTime(from, t)
     osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur)
-    gain.gain.setValueAtTime(0.0001, t)
-    gain.gain.exponentialRampToValueAtTime(vol, t + 0.01)
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    this.applyPunchEnvelope(gain.gain, vol, t, dur)
     osc.connect(gain)
     gain.connect(bus || this.sfxOut)
     osc.start(t)
     osc.stop(t + dur + 0.02)
   }
 
-  // 噪声 (爆炸)
-  noise(dur, vol = 0.4, filterFreq = 1000, bus = null) {
+  // 噪声 (爆炸/枪口爆裂); filterType: lowpass | highpass | bandpass, q: 滤波 Q 值
+  noise(dur, vol = 0.4, filterFreq = 1000, bus = null, when = 0, filterType = 'lowpass', q = 1) {
     if (!this.ctx || !this.enabled) return
-    const t = this.ctx.currentTime
+    const t = this.ctx.currentTime + when
     const bufferSize = Math.floor(this.ctx.sampleRate * dur)
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate)
     const data = buffer.getChannelData(0)
+    // 原始白噪 (只在结尾 3ms 做防爆音淡出); 衰减完全交给增益包络, 避免"双重衰减"把噪声层吃掉
+    const tail = Math.max(1, Math.floor(this.ctx.sampleRate * 0.003))
     for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize)
+      const fade = bufferSize - i < tail ? (bufferSize - i) / tail : 1
+      data[i] = (Math.random() * 2 - 1) * fade
     }
     const src = this.ctx.createBufferSource()
     src.buffer = buffer
     const filter = this.ctx.createBiquadFilter()
-    filter.type = 'lowpass'
+    filter.type = filterType
     filter.frequency.value = filterFreq
+    if (filterType !== 'lowpass' && filter.Q) filter.Q.value = q
     const gain = this.ctx.createGain()
-    gain.gain.setValueAtTime(vol, t)
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    // 快速起音 + 保持 25% 时长 + 线性衰减 (爆炸余震/枪口爆裂都能听完整)
+    const attack = Math.min(0.0015, dur * 0.25)
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.linearRampToValueAtTime(vol, t + attack)
+    if (dur > attack * 3) gain.gain.setValueAtTime(vol, t + dur * 0.25)
+    gain.gain.linearRampToValueAtTime(0.0001, t + dur)
     src.connect(filter)
     filter.connect(gain)
     gain.connect(bus || this.sfxOut)
@@ -148,23 +189,25 @@ export class AudioSystem {
     }
     const plan = SFX_DEFS[name]
     if (!plan) return
+    const boost = SFX_BOOST * (SFX_BOOST_BY_NAME[name] || 1)
     for (const step of plan) {
+      const vol = (step.vol || 0) * boost
       switch (step.op) {
         case 'sweep':
-          this.sweep(step.from, step.to, step.dur, step.type, step.vol)
+          this.sweep(step.from, step.to, step.dur, step.type, vol, null, step.when || 0)
           break
         case 'tone':
-          this.tone(step.freq, step.dur, step.type, step.vol, step.when || 0)
+          this.tone(step.freq, step.dur, step.type, vol, step.when || 0)
           break
         case 'sparkle':
-          this.sparkle(step.freq, step.dur, step.vol, step.when || 0)
+          this.sparkle(step.freq, step.dur, vol, step.when || 0)
           break
         case 'noise':
-          this.noise(step.dur, step.vol, step.filter)
+          this.noise(step.dur, vol, step.filter, null, step.when || 0, step.filterType || 'lowpass', step.q || 1)
           break
         case 'notes':
           step.notes.forEach((f, i) => {
-            this.tone(f, step.dur, step.type, step.vol, i * step.step)
+            this.tone(f, step.dur, step.type, vol, i * step.step)
           })
           break
         default:
@@ -180,8 +223,9 @@ export class AudioSystem {
     if (!this.ctx || !this.enabled) return
     const t0 = this.ctx.currentTime + when
     const { dur, f0, formants, vol = 0.5, burst } = seg
-    const q = [7, 9, 11]
-    const weights = [1, 1, 0.45]
+    // 共振峰 Q 值适度放宽 (原 7/9/11 过窄, 能量太少听起来又小又尖)
+    const q = [5, 6.5, 8.5]
+    const weights = [1, 0.95, 0.5]
 
     const src = this.ctx.createOscillator()
     src.type = 'sawtooth'
@@ -207,11 +251,22 @@ export class AudioSystem {
       g.connect(sum)
     })
 
+    // 低频本体直通路径: 给窄带共振峰补上胸腔厚度与响度, 台词更饱满
+    const body = this.ctx.createBiquadFilter()
+    body.type = 'lowpass'
+    body.frequency.value = 1100
+    const bodyG = this.ctx.createGain()
+    bodyG.gain.value = 0.3
+    src.connect(body)
+    body.connect(bodyG)
+    bodyG.connect(sum)
+
     const env = this.ctx.createGain()
     const attack = Math.min(0.015, dur * 0.15)
+    const peak = Math.min(1.8, vol * VOICE_GAIN)
     env.gain.setValueAtTime(0.0001, t0)
-    env.gain.linearRampToValueAtTime(vol, t0 + attack)
-    env.gain.setValueAtTime(vol, t0 + dur * 0.8)
+    env.gain.linearRampToValueAtTime(peak, t0 + attack)
+    env.gain.setValueAtTime(peak, t0 + dur * 0.8)
     env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
     sum.connect(env)
     env.connect(this.sfxOut)
@@ -230,7 +285,7 @@ export class AudioSystem {
       bp.frequency.value = burst.freq
       if (bp.Q) bp.Q.value = burst.q || 1.5
       const g = this.ctx.createGain()
-      g.gain.value = burst.vol
+      g.gain.value = burst.vol * 1.8
       bSrc.connect(bp)
       bp.connect(g)
       g.connect(this.sfxOut)
@@ -288,6 +343,13 @@ export class AudioSystem {
       if (typeof this.backend.playMusic === 'function') this.backend.playMusic()
       return
     }
+    // 浏览器自动播放策略: AudioContext 在首次用户手势前处于 suspended,
+    // 此时不能提前排音序 (否则恢复时所有音符会在同一时刻叠加爆音)。
+    // 标记为待播, 等上下文解锁后由 onAudioUnlocked() 起播。
+    if (this.ctx.state === 'suspended') {
+      this.musicPending = true
+      return
+    }
     this.stopMusic()
     const M = MUSIC_DEF
     const { melody, bass, stepDur } = M
@@ -335,11 +397,23 @@ export class AudioSystem {
     playStep()
   }
 
+  // 浏览器音频上下文解锁后由平台层回调: 若有待播 BGM 则立即起播
+  onAudioUnlocked() {
+    if (!this.musicPending) return
+    this.musicPending = false
+    if (!this.ctx) {
+      if (this.musicEnabled && typeof this.backend.playMusic === 'function') this.backend.playMusic()
+      return
+    }
+    this.startMusic()
+  }
+
   stopMusic() {
     if (this.musicTimer) {
       this.backend.clearTimer(this.musicTimer)
       this.musicTimer = null
     }
+    this.musicPending = false
     if (!this.ctx && typeof this.backend.stopMusic === 'function') this.backend.stopMusic()
     // 浏览器端 stopMusic 为"完全停止", 复位暂停标记
     if (this.ctx) this.musicPaused = false

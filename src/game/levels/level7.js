@@ -1,11 +1,11 @@
 import { TILE } from '../constants.js'
 import { buildLevel, populateEnemies } from './buildLevel.js'
 
-// 第七关 - Wall: 依次击破 3 个能量核; 唯一一枚稀有 Falcon 清屏道具
+// 第七关 - 雪山要塞 Wall: 依次击破 3 个能量核; 唯一一枚稀有 Falcon 清屏道具
 const COLS = 176
 export const LEVEL7 = buildLevel({
   cols: COLS,
-  theme: 'desert',
+  theme: 'snowmountain',
   pits: [[28, 3], [74, 3], [118, 3]],
   highGrounds: [[44, 50, 12], [96, 102, 12], [148, 154, 12]],
   platforms: [[18, 22], [56, 62], [88, 92], [128, 132], [154, 162]],

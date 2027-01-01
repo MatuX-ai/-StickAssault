@@ -7,7 +7,8 @@ import { LEVEL5 } from '../levels/level5.js'
 import { LEVEL6 } from '../levels/level6.js'
 import { LEVEL7 } from '../levels/level7.js'
 import { LEVEL8 } from '../levels/level8.js'
-import { drawTile, drawBackground, drawDesertBackground, drawUnderwaterBackground, drawWaterOverlay } from '../engine/Sprites.js'
+import { drawTile, drawWaterOverlay } from '../engine/Sprites.js'
+import { drawThemeBackground, drawThemeWeather } from './Biomes.js'
 
 // 关卡 - 管理瓦片地图, 碰撞查询和绘制
 export class Level {
@@ -218,14 +219,8 @@ export class Level {
 
   // 绘制可见瓦片
   draw(ctx, camera, frame = 0) {
-    // 背景 (根据主题选择)
-    if (this.theme === 'underwater') {
-      drawUnderwaterBackground(ctx, camera.x, this.width, frame)
-    } else if (this.theme === 'desert') {
-      drawDesertBackground(ctx, camera.x, this.width)
-    } else {
-      drawBackground(ctx, camera.x, this.width)
-    }
+    // 背景: 由主题注册表选择多层视差场景
+    drawThemeBackground(ctx, this.theme, camera.x, this.width, frame)
 
     const c0 = Math.floor(camera.x / TILE)
     const c1 = Math.ceil((camera.x + 512) / TILE)
@@ -237,11 +232,16 @@ export class Level {
           // 堆叠结构 (弹药箱 2x2) 只有左上角格绘制完整形体
           const isTopLeft = (r === 0 || this.tiles[r - 1][c] !== t) &&
             (c === 0 || this.tiles[r][c - 1] !== t)
+          const above = r > 0 ? this.tiles[r - 1][c] : 0
           drawTile(ctx, c * TILE - camera.x, r * TILE - camera.y, t, isTopLeft, frame,
-            t === 10 ? this.getCrateHp(c, r) : CRATE_MAX_HP)
+            t === 10 ? this.getCrateHp(c, r) : CRATE_MAX_HP,
+            { theme: this.theme, tx: c, ty: r, above })
         }
       }
     }
+
+    // 主题天气/氛围粒子 (雪/萤火虫/落叶/花粉/沙尘/薄雾)
+    drawThemeWeather(ctx, this.theme, camera.x, frame)
 
     // 水域蒙版 (水下关卡深水区半透明蓝色覆盖)
     if (this.data.waterZones) {

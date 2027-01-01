@@ -377,21 +377,32 @@ export class Player {
     if (this.weapon === 'L') {
       const m = this.findFreeMuzzle(level, muzzleX, muzzleY, 4, 4, dirX, dirY)
       const ok = spawnBullet(m.x, m.y, 0, 0, w.color, 'laser', true,
-        { dirX, dirY, length: w.length, weaponKey: this.weapon, wallClipped: m.wallClipped })
+        { dirX, dirY, length: w.length, speed: w.speed, weaponKey: this.weapon, wallClipped: m.wallClipped })
       if (ok === false) return false
       audio.laser()
       return true
     }
 
-    // 喷火: 扇形火焰 (angle=中心朝向, halfAngle=半张角), 判定与绘制共用
+    // 喷火: 超级散弹火焰 —— 向前方扇形喷出多道远距离火焰流 (每道独立飞行, 可穿透敌人)
     if (this.weapon === 'F') {
-      const ok = spawnBullet(muzzleX, muzzleY, 0, 0, w.color, 'fireball', true, {
-        radius: w.flameRadius,
-        angle: Math.atan2(dirY, dirX),
-        halfAngle: w.flameAngle / 2,
-        weaponKey: this.weapon
-      })
-      if (ok === false) return false
+      const baseVx = dirX * w.speed
+      const baseVy = dirY * w.speed
+      const bulletW = 6
+      const bulletH = 6
+      const m = this.findFreeMuzzle(level, muzzleX, muzzleY, bulletW, bulletH, dirX, dirY)
+      const bx = m.x - bulletW / 2
+      const by = m.y - bulletH / 2
+      const speed = Math.hypot(baseVx, baseVy) || w.speed
+      const baseAngle = Math.atan2(baseVy, baseVx)
+      let spawned = 0
+      for (let i = 0; i < w.count; i++) {
+        const spreadAngle = (i - (w.count - 1) / 2) * w.spread
+        const finalAngle = baseAngle + spreadAngle
+        const ok = spawnBullet(bx, by, Math.cos(finalAngle) * speed, Math.sin(finalAngle) * speed,
+          w.color, 'fireball', true, { weaponKey: this.weapon, life: w.life, wallClipped: m.wallClipped })
+        if (ok !== false) spawned++
+      }
+      if (spawned === 0) return false
       audio.fireball()
       return true
     }

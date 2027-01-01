@@ -133,13 +133,14 @@ export const COLORS = {
 }
 
 // 武器类型 (对齐 FC/NES 原版: N 普通 / M 机枪 / L 激光 / F 火焰 / S 散弹)
-// maxBullets 为同屏弹数上限 (N=4, M=6, L=单束新替旧, F=4, S=10);
+// maxBullets 为同屏弹数上限 (N=4, M=6, L=8 (多段光束在途), F=28 (7 道火焰 × 4 轮), S=10);
 // gun 为原版 GUN 变量编号, 供 Boss HP 公式使用。
 export const WEAPONS = {
   N: { name: 'NORMAL', interval: 12, speed: 6, color: '#fcfcfc', count: 1, maxBullets: 4, gun: 0 },
   M: { name: 'MACHINE', interval: 8, speed: 6, color: '#fcfcfc', count: 1, maxBullets: 6, gun: 1 },
-  L: { name: 'LASER', interval: 16, speed: 0, color: '#28e8fc', count: 1, maxBullets: 1, beam: true, length: 128, gun: 2 },
-  F: { name: 'FIRE', interval: 12, speed: 0, color: '#fc4c28', count: 1, maxBullets: 4, flame: true, flameRadius: 36, flameAngle: Math.PI, gun: 3 },
+  L: { name: 'LASER', interval: 10, speed: 10, color: '#28e8fc', count: 1, maxBullets: 8, beam: true, length: 64, gun: 2 },
+  // F = 超级散弹火焰: 向前方扇形喷出 7 道远距离火焰流 (穿透敌人、可穿土壤), 不再只是近身短焰
+  F: { name: 'FIRE', interval: 14, speed: 5.6, color: '#fc4c28', count: 7, spread: 0.18, maxBullets: 28, flame: true, life: 190, gun: 3 },
   S: { name: 'SPREAD', interval: 16, speed: 5.5, color: '#fc8c28', spread: 0.28, count: 3, maxBullets: 10, gun: 4 }
 }
 // 拾取武器直接替换当前武器, 死亡回到 N; 无手动循环切枪。

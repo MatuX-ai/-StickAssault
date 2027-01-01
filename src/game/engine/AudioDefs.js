@@ -23,41 +23,51 @@
 //   噪声: vol → 0.0001 用整个时长指数下降, 前置一阶衰减白噪 + 低通
 
 export const SFX_DEFS = {
-  // 普通弹: 高频脉冲急坠 + 脆噪, 短促干脆的 "啪"
+  // 普通弹: 高频急坠 "啪" + 低频冲击体 + 枪口爆裂噪声, 短促有力
   shoot: [
-    { op: 'sweep', from: 1320, to: 330, dur: 0.055, type: 'square', vol: 0.26 },
-    { op: 'sparkle', freq: 2640, dur: 0.02, vol: 0.08 },
-    { op: 'noise', dur: 0.03, vol: 0.12, filter: 1800 }
+    { op: 'sweep', from: 1320, to: 330, dur: 0.06, type: 'square', vol: 0.42 },
+    { op: 'sweep', from: 240, to: 82, dur: 0.10, type: 'square', vol: 0.46, when: 0.004 },
+    { op: 'sparkle', freq: 2640, dur: 0.02, vol: 0.14 },
+    { op: 'noise', dur: 0.035, vol: 0.32, filter: 2600 },
+    { op: 'noise', dur: 0.06, vol: 0.24, filter: 1200, when: 0.035 }
   ],
-  // 机关枪: 极短高频脉冲 + 噪点, 连发不糊 "嗒"
+  // 机关枪: 极短高频脉冲 + 低中频"咚" + 噪点, 连发不糊但更扎实
   machineGun: [
-    { op: 'sweep', from: 1100, to: 520, dur: 0.03, type: 'square', vol: 0.22 },
-    { op: 'sparkle', freq: 2800, dur: 0.015, vol: 0.06 },
-    { op: 'noise', dur: 0.025, vol: 0.1, filter: 2200 }
+    { op: 'sweep', from: 1100, to: 480, dur: 0.032, type: 'square', vol: 0.36 },
+    { op: 'sweep', from: 260, to: 105, dur: 0.055, type: 'square', vol: 0.30, when: 0.003 },
+    { op: 'sparkle', freq: 2800, dur: 0.015, vol: 0.10 },
+    { op: 'noise', dur: 0.03, vol: 0.26, filter: 2200 }
   ],
-  // 散弹: 上行脉冲 + 宽厚低通噪声爆裂 "砰"
+  // 散弹: 上行脉冲 + 低频冲击 + 宽厚低通噪声 + 高频爆裂层 "砰！"
   spread: [
-    { op: 'sweep', from: 520, to: 1180, dur: 0.075, type: 'square', vol: 0.24 },
-    { op: 'tone', freq: 660, dur: 0.05, type: 'square', vol: 0.14, when: 0.025 },
-    { op: 'noise', dur: 0.08, vol: 0.2, filter: 1100 },
-    { op: 'sparkle', freq: 1760, dur: 0.03, vol: 0.07 }
+    { op: 'sweep', from: 520, to: 1180, dur: 0.085, type: 'square', vol: 0.40 },
+    { op: 'tone', freq: 660, dur: 0.06, type: 'square', vol: 0.28, when: 0.02 },
+    { op: 'sweep', from: 200, to: 70, dur: 0.13, type: 'square', vol: 0.36, when: 0.01 },
+    { op: 'noise', dur: 0.1, vol: 0.42, filter: 1400 },
+    { op: 'noise', dur: 0.05, vol: 0.34, filter: 3200, filterType: 'highpass', when: 0.005 },
+    { op: 'sparkle', freq: 1760, dur: 0.03, vol: 0.10 }
   ],
-  // 激光: 高频锯齿急速下坠 "咻——"
+  // 激光: 高频锯齿急速下坠 + 高频嘶裂噪声 "咻——"
   laser: [
-    { op: 'sweep', from: 2600, to: 220, dur: 0.14, type: 'sawtooth', vol: 0.24 },
-    { op: 'tone', freq: 3200, dur: 0.035, type: 'square', vol: 0.09 },
-    { op: 'sparkle', freq: 4200, dur: 0.03, vol: 0.07 }
+    { op: 'sweep', from: 2600, to: 220, dur: 0.16, type: 'sawtooth', vol: 0.42 },
+    { op: 'tone', freq: 3200, dur: 0.04, type: 'square', vol: 0.18 },
+    { op: 'sweep', from: 900, to: 160, dur: 0.14, type: 'sawtooth', vol: 0.22, when: 0.01 },
+    { op: 'sparkle', freq: 4200, dur: 0.03, vol: 0.14 },
+    { op: 'noise', dur: 0.14, vol: 0.24, filter: 4000, filterType: 'highpass' }
   ],
-  // 喷火: 低频三角波轰鸣 + 厚重气流噪声
+  // 喷火: 超低频三角波轰鸣 + 厚重气流噪声, 持续压迫感
   fireball: [
-    { op: 'sweep', from: 180, to: 360, dur: 0.17, type: 'triangle', vol: 0.26 },
-    { op: 'noise', dur: 0.18, vol: 0.24, filter: 700 }
+    { op: 'sweep', from: 70, to: 340, dur: 0.22, type: 'triangle', vol: 0.50 },
+    { op: 'sweep', from: 55, to: 120, dur: 0.26, type: 'triangle', vol: 0.42, when: 0.02 },
+    { op: 'noise', dur: 0.24, vol: 0.46, filter: 650 },
+    { op: 'noise', dur: 0.14, vol: 0.30, filter: 1400, when: 0.04 }
   ],
-  // 闪光弹: 高频正弦脆响 + 下行脉冲尾音
+  // 闪光弹: 高频正弦脆响 + 高八度泛音 + 下行脉冲尾音
   flash: [
-    { op: 'tone', freq: 2800, dur: 0.16, type: 'sine', vol: 0.26 },
-    { op: 'tone', freq: 3600, dur: 0.1, type: 'sine', vol: 0.16, when: 0.02 },
-    { op: 'sweep', from: 3400, to: 300, dur: 0.16, type: 'square', vol: 0.08 }
+    { op: 'tone', freq: 2800, dur: 0.18, type: 'sine', vol: 0.45 },
+    { op: 'tone', freq: 3600, dur: 0.12, type: 'sine', vol: 0.28, when: 0.02 },
+    { op: 'sparkle', freq: 5200, dur: 0.08, vol: 0.20 },
+    { op: 'sweep', from: 3400, to: 300, dur: 0.18, type: 'square', vol: 0.14 }
   ],
   // 跳跃: 快速上行脉冲 "咻"
   jump: [
@@ -78,10 +88,16 @@ export const SFX_DEFS = {
     { op: 'noise', dur: 0.055, vol: 0.28, filter: 1100 },
     { op: 'tone', freq: 440, dur: 0.035, type: 'square', vol: 0.14 }
   ],
-  // 爆炸: 长低通噪声 + 低频下潜脉冲 "轰——"
+  // 爆炸: 以宽带高频爆裂为主体 (短促撕裂 + 中高频轰响 + 碎片噼啪), 低频只做短促冲击垫底,
+  // 避免长段低频正弦下潜听起来像"放屁"
   explosion: [
-    { op: 'noise', dur: 0.45, vol: 0.5, filter: 500 },
-    { op: 'sweep', from: 180, to: 45, dur: 0.38, type: 'square', vol: 0.22 }
+    { op: 'noise', dur: 0.05, vol: 0.95, filter: 5000, filterType: 'highpass' },
+    { op: 'noise', dur: 0.22, vol: 0.95, filter: 2800 },
+    { op: 'sweep', from: 520, to: 90, dur: 0.14, type: 'square', vol: 0.55 },
+    { op: 'noise', dur: 0.42, vol: 0.80, filter: 1200, when: 0.02 },
+    { op: 'sweep', from: 240, to: 64, dur: 0.22, type: 'triangle', vol: 0.40, when: 0.01 },
+    { op: 'noise', dur: 0.28, vol: 0.40, filter: 3600, filterType: 'highpass', when: 0.07 },
+    { op: 'noise', dur: 0.50, vol: 0.30, filter: 800, when: 0.14 }
   ],
   // 拾取: 急促五音上行琶音 (D 大调)
   powerUp: [
@@ -96,10 +112,11 @@ export const SFX_DEFS = {
   playerDie: [
     { op: 'notes', notes: [659, 554, 440, 330, 247, 165], dur: 0.12, type: 'square', vol: 0.26, step: 0.1 }
   ],
-  // 敌人死亡: 短噪声爆破 + 低频脉冲
+  // 敌人被击毁: 脆亮爆裂噪 + 短促下行脉冲, 不用低沉方波 (原 300Hz 方波听着发闷像放屁)
   enemyDie: [
-    { op: 'noise', dur: 0.11, vol: 0.3, filter: 1000 },
-    { op: 'tone', freq: 300, dur: 0.06, type: 'square', vol: 0.12 }
+    { op: 'noise', dur: 0.09, vol: 0.50, filter: 2200 },
+    { op: 'noise', dur: 0.06, vol: 0.36, filter: 4500, filterType: 'highpass', when: 0.01 },
+    { op: 'sweep', from: 900, to: 200, dur: 0.11, type: 'square', vol: 0.36 }
   ]
 }
 
@@ -123,25 +140,25 @@ export const MUSIC_DEF = {
   ],
   stepDur: 0.105,            // 由 0.13 提速到 0.105s, 更紧迫
   melodyType: 'sawtooth',    // 原 square -> 锯齿波更有冲劲
-  melodyVol: 0.24,
+  melodyVol: 0.18,
   melodyDurFactor: 0.90,     // 更短促, 留出鼓点空隙
   // 主旋律低八度方波叠层: 厚度与饱满度 (方波 RMS 高于锯齿, 撑起火爆质感)
-  harmonyType: 'square', harmonyDiv: 2, harmonyVol: 0.16,
+  harmonyType: 'square', harmonyDiv: 2, harmonyVol: 0.10,
   bassType: 'square',        // 方波贝斯: 基频强 (1.57x 锯齿) + 3f 低中频体量, 经典 FC 厚重贝斯
-  bassVol: 0.42,        // 方波贝斯 165Hz: 基频厚实 + 3f 体量
+  bassVol: 0.26,        // 压低 BGM, 给枪声/爆炸让出动态空间
   bassDurFactor: 2.00,       // 延长至接近一整拍, 低音不断气
   bassEvery: 2, bassOffset: 1, // 原每 4 步 -> 每 2 步的反拍低音 (与底鼓错开, 不叠瞬态)
   // 底鼓: 低频扫频 (150 -> 48 Hz), 每 4 步一次
-  kickEvery: 4, kickFrom: 150, kickTo: 58, kickDur: 0.10, kickVol: 0.26, kickType: 'triangle',
+  kickEvery: 4, kickFrom: 150, kickTo: 58, kickDur: 0.10, kickVol: 0.22, kickType: 'triangle',
   // 军鼓: 中频噪声, 在反拍 (步 2, 6, 10...)
-  snareEvery: 4, snareOffset: 2, snareDur: 0.11, snareVol: 0.18, snareFilter: 1800,
+  snareEvery: 4, snareOffset: 2, snareDur: 0.11, snareVol: 0.14, snareFilter: 1800,
   // 踩镲: 高频短噪声, 每 2 步的反拍 (步 1, 3, 5...) 维持推进速度
   hatEvery: 2, hatOffset: 1, hatDur: 0.035, hatVol: 0.08, hatFilter: 6500,
   // 持续低频战争底噪: 每 8 步换一次根音 (E2-F2-E2-D2), 撑起紧张压迫感与平均响度
   droneEvery: 8, droneOffset: 2, droneNotes: [82, 87, 82, 73], droneType: 'triangle',
-  droneVol: 0.34, droneDurFactor: 7.9,
+  droneVol: 0.16, droneDurFactor: 7.9,
   // 底噪方波叠层: 持续低中频厚度
-  droneLayerType: 'square', droneLayerVol: 0.12
+  droneLayerType: 'square', droneLayerVol: 0.06
 }
 
 // 主角台词 (程序化共振峰合成, 纯代码无采样; 当前仅 web 端实时合成)
@@ -276,13 +293,13 @@ export const VOICE_DEFS = {
 }
 
 // 音量基准 (与 Audio.js 的总线设置一致)
-//   master gain = 0.35 (web.js createAudio)
-//   sfxBus gain = 1.0, musicBus gain = 1.0
+//   master gain = 0.55 (web.js createAudio 初值, AudioSystem.init 以本值为准)
+//   sfxBus gain = 1.0 (Web 端后级经 WaveShaper 软饱和限幅, 抬高 RMS 不爆音), musicBus gain = 1.0
 //
 // musicBus 从 0.55 提到 1.0: 原来 BGM 总输出峰值只有 0.046, 比枪声 (0.09)
 // 还轻 2 倍, 实际听不见; 现在音乐与音效同总线音量, 由各声部 vol 自行平衡。
 export const MIX = {
-  master: 0.35,
+  master: 0.55,
   sfxBus: 1.0,
   musicBus: 1.0
 }

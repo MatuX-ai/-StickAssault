@@ -12,7 +12,7 @@ export class PowerUp {
     this.frame = 0
     this.vy = -1.2
     this.onGround = false
-    this.life = 600 // 10秒后消失
+    this.life = 1800 // 从补给舱掉落/拾取箱 30 秒后消失 (原 10 秒, 留足时间走位去拿)
   }
 
   update(level) {

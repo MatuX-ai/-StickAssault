@@ -14,8 +14,8 @@ export class Bullet {
     this.fromPlayer = fromPlayer
     this.dead = false
     this.life = 0
-    // 火球有重力
-    this.gravity = type === 'fireball' ? 0.18 : 0
+    // 火球 (F 喷火) 为直线飞行的火焰流: 无重力, 射程由 life 决定
+    this.gravity = 0
     this.w = type === 'laser' ? 12 : type === 'fireball' ? 6 : type === 'flash' ? 8
       : type === 'mechball' ? 7 : type === 'grenade' ? 7 : 5
     this.h = type === 'laser' ? 3 : type === 'fireball' ? 6 : type === 'flash' ? 8
@@ -26,23 +26,21 @@ export class Bullet {
     this.hitCrateTile = null // 撞到的弹药箱格 { c, r }, 由 Game 层结算 1 点耐久
     // 激光/喷火: 同一发对同一敌人只结算一次 (跨帧有效, 存活期内不重复扣血)
     this.hitOnce = new Set()
-    // 激光光束: 任意方向的单位向量 + 长度 (由Player计算, Game按方向截断并绘制)
+    // 激光光束段: 任意方向的单位向量 + 段长, 沿瞄准方向直线飞行并穿透敌人
     if (type === 'laser') {
       this.dirX = extra.dirX
       this.dirY = extra.dirY
       this.length = extra.length
+      const speed = extra.speed || 10
+      this.vx = this.dirX * speed
+      this.vy = this.dirY * speed
     }
-    // 喷火: 扇形火焰 (angle=中心朝向, halfAngle=半张角; Game判定与Sprites绘制共用)
-    if (type === 'fireball') {
-      this.radius = extra.radius
-      this.angle = extra.angle
-      this.halfAngle = extra.halfAngle
-    }
+    // 喷火 (F): 火焰流飞行弹, 射程由 extra.life 决定, 可穿透敌人
     // 闪光弹: 短寿命, 到达后引爆清屏 (不撞墙消失, 由Game处理引爆)
     this.maxLife = type === 'flash' ? 45 : 0
-    // 激光/喷火: 短寿命 (发出去闪几帧就消失)
-    if (type === 'laser') this.maxLife = 8
-    if (type === 'fireball') this.maxLife = 6
+    // 激光: 每发是一段独立飞行的光束, 寿命很长, 实际由撞墙/出界/飞行距离决定消失
+    if (type === 'laser') this.maxLife = 600
+    if (type === 'fireball') this.maxLife = extra.life || 190
     // 机甲炮弹: **会飞行的实体弹** (带重力, 撞地形消失)
     // —— 原实现复用了 'fireball' (瞬时扇形判定, 不移动), 导致机甲的炮口原地
     //    闪一下就没有下文, 表现为"机器人不打子弹"。
@@ -59,14 +57,25 @@ export class Bullet {
 
   update(level) {
     this.life++
-    // 激光/喷火: 瞬时判定, 不移动, 短寿命到期消失
-    if (this.type === 'laser' || this.type === 'fireball') {
-      if (this.life >= this.maxLife) this.dead = true
+    // 激光光束段: 沿直线持续飞行 (穿透敌人), 出界或飞满射程后消失
+    if (this.type === 'laser') {
+      this.x += this.vx
+      this.y += this.vy
+      if (this.life >= this.maxLife ||
+        this.x < -80 || this.x > level.width + 80 ||
+        this.y < -80 || this.y > level.height + 80) {
+        this.dead = true
+      }
       return
     }
     // 闪光弹: 短寿命, 到期由Game引爆 (不撞地形消失)
     if (this.type === 'flash') {
       if (this.life >= this.maxLife) this.dead = true
+      return
+    }
+    // 火焰流/普通弹: 射程到期消失
+    if (this.maxLife > 0 && this.life >= this.maxLife) {
+      this.dead = true
       return
     }
     this.vy += this.gravity
@@ -138,10 +147,16 @@ export class Bullet {
         return
       }
       // 弹药箱 (瓦片 10) 可被打爆: 子弹记录命中格后消失 (一发扣 1 点耐久),
-      // 由 Game 层结算耐久与炸裂; 其余地形直接消失。
+      // 由 Game 层结算耐久与炸裂。
       const crate = tiles.find(t => t.type === 10)
-      if (crate) this.hitCrateTile = { c: Math.floor(crate.x / TILE), r: Math.floor(crate.y / TILE) }
-      this.dead = true
+      if (crate) {
+        this.hitCrateTile = { c: Math.floor(crate.x / TILE), r: Math.floor(crate.y / TILE) }
+        this.dead = true
+      } else if (!this.fromPlayer) {
+        // 敌方子弹仍被实体地形阻挡
+        this.dead = true
+      }
+      // 玩家子弹: 魂斗罗式规则 —— 不被土壤/浮空平台等障碍阻挡, 继续沿直线飞行
     }
   }
 

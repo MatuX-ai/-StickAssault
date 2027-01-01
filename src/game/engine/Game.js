@@ -15,8 +15,10 @@ import { Enemy } from '../entities/Enemy.js'
 import { Boss } from '../entities/Boss.js'
 import { Bullet } from '../entities/Bullet.js'
 import { PowerUp } from '../entities/PowerUp.js'
+import { SupplyPod } from '../entities/SupplyPod.js'
 import { Explosion } from '../entities/Explosion.js'
 import { drawBubble, drawHelicopter, initSprites } from './Sprites.js'
+import { getSkyColor } from './Biomes.js'
 import { CanvasUI } from './CanvasUI.js'
 
 // 子弹"同屏"判定时额外放宽的边界 (像素): 屏幕外的子弹刚飞出时仍算占位
@@ -51,6 +53,7 @@ export class Game {
     this.enemies = []
     this.bullets = []
     this.powerUps = []
+    this.supplyPods = [] // 魂斗罗式空中武器补给舱 (击落后掉落 PowerUp)
     this.explosions = []
     this.debris = [] // 弹药箱炸裂后的木屑碎片
     this.level = null
@@ -147,6 +150,8 @@ export class Game {
     initSprites()
     this.input.attach()
     this.audio.init()
+    // 开机/标题画面即播放燃向 BGM (浏览器未解锁音频时由 AudioSystem 延迟到首次手势后起播)
+    if (this.state === 'menu') this.audio.startMusic()
     this.running = true
     this.lastTime = platform.now()
     this.accumulator = 0
@@ -183,8 +188,8 @@ export class Game {
     this.lastTime = platform.now()
     this.accumulator = 0
     this.rafId = platform.raf(this.loop)
-    // 仅在游戏进行中恢复 BGM (菜单/结算态不恢复)
-    if (this.state === 'playing') this.audio.resumeMusic()
+    // 游戏进行中或菜单态恢复 BGM (结算/暂停态不误起)
+    if (this.state === 'playing' || this.state === 'menu') this.audio.resumeMusic()
   }
 
   // 由 Vue 触发: 开始游戏 (从头开始, 第一关)
@@ -272,9 +277,11 @@ export class Game {
     }
     // 屏幕内增援: 关卡配置 reinforcements, 玩家推进到 triggerX 后在屏幕外刷出
     this.reinforcements = (this.level.data.reinforcements || []).map(r => ({ ...r, spawned: false }))
-    this.powerUps = this.level.data.powerUps.map(p =>
-      new PowerUp(p.x, p.y, p.letter)
+    // 武器补给改为魂斗罗式空中补给舱: 从配置点上方空域掠过, 击落后掉落对应武器道具
+    this.supplyPods = (this.level.data.powerUps || []).map(p =>
+      new SupplyPod(p.x, p.y, p.letter)
     )
+    this.powerUps = []
     this.bullets = []
     this.explosions = []
     this.debris = []
@@ -319,9 +326,13 @@ export class Game {
 
   setState(s) {
     this.state = s
-    if (s !== 'playing') {
+    if (s === 'menu') {
+      // 开机/返回标题画面: 持续播放燃向 BGM (菜单态不再是静音)
+      this.resetCombo()
+      this.audio.startMusic()
+    } else if (s !== 'playing') {
       this.audio.stopMusic()
-      this.resetCombo() // 暂停/结算/菜单/关卡过渡时清零
+      this.resetCombo() // 暂停/结算/关卡过渡时清零
     }
     this.emit()
   }
@@ -397,11 +408,10 @@ export class Game {
     this.emit()
   }
 
-  // 返回菜单: 停止 BGM + 释放按键 + 切到 menu 态
+  // 返回菜单: 释放按键 + 切到 menu 态 (setState 会自动起播菜单 BGM)
   // 暂停态与结算态下 raf 均在运行, 因此**不重启也不停止 raf**;
   // 菜单态的 Game.update 会走 state!=='playing' 分支, 不推进游戏逻辑。
   returnToMenu() {
-    this.audio.stopMusic()
     this.input.releaseAll()
     this.intro = null
     this.setState('menu')
@@ -520,13 +530,8 @@ export class Game {
     if (this.godMode) this.player.invuln = 999
 
     this.player.update(this.input.state, this.level, this.audio, (x, y, vx, vy, c, t, fp, extra) => {
-      // 原版规则: 新激光发射时取消旧激光 (只保留最新一道光束)
-      if (t === 'laser') {
-        for (const old of this.bullets) {
-          if (old.type === 'laser' && !old.dead) old.dead = true
-        }
-      }
-      // 原版同屏弹数上限 (N=4, M=6, L=1, F=4, S=10)
+      // 激光不再取消旧光束: 每一发都是独立飞行的光束段, 可多段同时在途
+      // 原版同屏弹数上限 (N=4, M=6, L=8, F=28 (7 道火焰 × 4 轮), S=10)
       // 只统计**屏幕内**的子弹: 子弹飞出画面即释放名额。
       // 若按"整关卡存活数"计数, 子弹要飞越 2560px 全关才死亡,
       // 会导致按住射击键 4 发后长时间不再发射 (连发被卡死)。
@@ -686,9 +691,10 @@ export class Game {
 
     // 子弹更新
     for (const b of this.bullets) b.update(this.level)
-    // 枪口贴墙回退后撞墙: 补一点石屑火花, 让"打在墙上"可见 (而非无声消失)
+    // 枪口贴墙回退后仍给石屑火花反馈 (玩家子弹不受地形阻挡, 但贴墙开枪要有可见反馈)
     for (const b of this.bullets) {
-      if (b.dead && b.fromPlayer && b.wallClipped && !b.hitCrateTile) {
+      if (b.fromPlayer && b.wallClipped && !b.hitCrateTile && !b.wallSparkDone) {
+        b.wallSparkDone = true
         this.spawnWallSparks(b.x + b.w / 2, b.y + b.h / 2, b.color)
       }
     }
@@ -712,14 +718,12 @@ export class Game {
       // 它只由引信到期引爆 (范围伤害在 detonateGrenade 里结算)。
       // 若不排除, 手雷一碰到敌人就被吃掉, 根本炸不到人。
       if (b.dead || !b.fromPlayer || b.type === 'grenade') continue
-      // 激光: 按方向截断长度 (撞墙/出界), 单帧瞬时判定
+      // 激光光束段: 不被土壤/浮空平台阻挡, 仅按弹药箱 (瓦片 10) 截断
       if (b.type === 'laser') {
         b.length = this.truncateLaser(b)
         if (b.length <= 0) {
           b.dead = true
-          if (b.wallClipped && !b.hitCrateTile) {
-            this.spawnWallSparks(b.x, b.y, b.color)
-          }
+          if (!b.hitCrateTile) this.spawnWallSparks(b.x, b.y, b.color)
           continue
         }
       }
@@ -742,9 +746,7 @@ export class Game {
         if ((b.type === 'laser' || b.type === 'fireball') && b.hitOnce.has(e)) continue
         const testRect = (r) => b.type === 'laser'
           ? this.laserHit(b, r.x, r.y, r.w, r.h)
-          : b.type === 'fireball'
-            ? this.fireHit(b, r.x, r.y, r.w, r.h)
-            : this.aabb(b.x, b.y, b.w, b.h, r.x, r.y, r.w, r.h)
+          : this.aabb(b.x, b.y, b.w, b.h, r.x, r.y, r.w, r.h)
         if (e.type === 'boss') {
           // Boss: 多部位弱点判定 + 每帧 1 伤 (Boss.takeHit 内部节流)
           const applied = e.takeHit(b.damage, this.audio, this.frame, testRect)
@@ -773,10 +775,35 @@ export class Game {
       }
     }
 
+    // 空中补给舱: 巡航飞行, 超过留存时间后自行飞离
+    for (const pod of this.supplyPods) pod.update(this.level)
+
+    // 玩家子弹击中补给舱 -> 击落并掉落武器道具
+    for (const b of this.bullets) {
+      if (b.dead || !b.fromPlayer || b.type === 'grenade') continue
+      for (const pod of this.supplyPods) {
+        if (!pod.alive) continue
+        const hit = b.type === 'laser'
+          ? this.laserHit(b, pod.x, pod.y, pod.w, pod.h)
+          : this.aabb(b.x, b.y, b.w, b.h, pod.x, pod.y, pod.w, pod.h)
+        if (!hit) continue
+        this.destroySupplyPod(pod)
+        if (b.type === 'laser' || b.type === 'fireball') continue
+        b.dead = true
+        break
+      }
+    }
+    this.supplyPods = this.supplyPods.filter(p => p.alive)
+
     // 玩家子弹打中弹药箱 (瓦片 10): 每发扣 1 点耐久, 满 3 发炸裂并清除整箱
     // 放在激光截断之后, 保证激光同一帧命中的耐久也能结算
     for (const b of this.bullets) {
       if (!b.fromPlayer || !b.hitCrateTile) continue
+      // 激光段会被墙体截短并在墙前持续多帧, 每个弹药箱只结算一次伤害
+      if (b.type === 'laser') {
+        if (b.crateHit) continue
+        b.crateHit = true
+      }
       const { c, r } = b.hitCrateTile
       const res = this.level.damageCrate(c, r, b.damage)
       const left = res.destroyed ? 0 : this.level.getCrateHp(res.origin.c, res.origin.r)
@@ -868,6 +895,7 @@ export class Game {
     this.bullets = this.bullets.filter(b => !b.dead)
     this.enemies = this.enemies.filter(e => e.alive)
     this.powerUps = this.powerUps.filter(p => !p.dead)
+    this.supplyPods = this.supplyPods.filter(p => p.alive)
     this.explosions = this.explosions.filter(ex => !ex.dead)
     this.bubbles = this.bubbles.filter(b => b.life > 0)
 
@@ -1066,6 +1094,15 @@ export class Game {
       }
     }
 
+    // 4) 空中补给舱: 爆炸范围内的补给舱一并击落
+    for (const pod of this.supplyPods) {
+      if (!pod.alive) continue
+      const pcx = pod.x + pod.w / 2
+      const pcy = pod.y + pod.h / 2
+      if (Math.hypot(pcx - cx, pcy - cy) <= R) this.destroySupplyPod(pod)
+    }
+    this.supplyPods = this.supplyPods.filter(p => p.alive)
+
     // 玩家自身也受伤 (手雷不分敌我; 无敌帧内不受影响)
     if (this.player && this.player.alive) {
       const pcx = this.player.x + this.player.w / 2
@@ -1085,6 +1122,42 @@ export class Game {
       }
     }
     this.emit()
+  }
+
+  // 击落空中补给舱: 原地爆炸 + 金属碎片, 掉落对应字母的武器道具 (PowerUp)
+  destroySupplyPod(pod) {
+    if (!pod.alive) return
+    pod.alive = false
+    const cx = pod.x + pod.w / 2
+    const cy = pod.y + pod.h / 2
+    this.explosions.push(new Explosion(cx, cy, true))
+    this.spawnPodDebris(cx, cy)
+    this.shake = Math.max(this.shake, 10)
+    this.audio.explosion()
+    this.powerUps.push(new PowerUp(pod.x, pod.y, pod.letter))
+    this.addScore(100)
+    this.emit()
+  }
+
+  // 补给舱破碎的金属碎片
+  spawnPodDebris(cx, cy) {
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2 + (i % 2) * 0.15
+      const spd = 1.5 + (i % 4) * 0.5
+      this.debris.push({
+        x: cx + Math.cos(ang) * 5,
+        y: cy + Math.sin(ang) * 5,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2.0,
+        rot: ang,
+        vr: (i % 2 ? 1 : -1) * 0.22,
+        w: 4 + (i % 3) * 1.5,
+        h: 2,
+        color: i % 2 === 0 ? '#f4f4f4' : COLORS.explosion,
+        life: 34 + (i % 4) * 4,
+        maxLife: 34 + (i % 4) * 4
+      })
+    }
   }
 
   // 地雷引爆时的沙屑飞溅 (深色雷壳碎片 + 火星, 与弹药箱木屑区分)
@@ -1153,12 +1226,13 @@ export class Game {
     for (; d <= len; d += step) {
       const px = b.x + b.dirX * d
       const py = b.y + b.dirY * d
-      const tiles = this.level.getSolidTiles(px - 2, py - 2, 4, 4)
+      // 魂斗罗式规则: 土壤/岩石/浮空平台等地形不阻挡激光, 只有可打爆的弹药箱会挡住
+      const tiles = this.level.getSolidTiles(px - 2, py - 2, 4, 4).filter(t => t.type === 10)
       if (tiles.length > 0) {
-        // 激光打中弹药箱: 记录命中格 (每发只扣 1 点耐久)
+        // 激光打中弹药箱: 记录命中格 (每段只扣 1 点耐久)
         if (b.fromPlayer && !b.hitCrateTile) {
-          const crate = tiles.find(t => t.type === 10)
-          if (crate) b.hitCrateTile = { c: Math.floor(crate.x / TILE), r: Math.floor(crate.y / TILE) }
+          const crate = tiles[0]
+          b.hitCrateTile = { c: Math.floor(crate.x / TILE), r: Math.floor(crate.y / TILE) }
         }
         return d
       }
@@ -1194,31 +1268,14 @@ export class Game {
     return t0 <= t1
   }
 
-  // 喷火命中检测: 敌人盒中心是否在 angle ± halfAngle 扇形内 (与绘制一致)
-  fireHit(b, ex, ey, ew, eh) {
-    const ecx = ex + ew / 2
-    const ecy = ey + eh / 2
-    const dx = ecx - b.x
-    const dy = ecy - b.y
-    if (Math.hypot(dx, dy) > b.radius) return false
-    const ang = Math.atan2(dy, dx)
-    let diff = ang - b.angle
-    while (diff > Math.PI) diff -= Math.PI * 2
-    while (diff < -Math.PI) diff += Math.PI * 2
-    return Math.abs(diff) <= b.halfAngle
-  }
-
   render() {
     const ctx = this.ctx
     // 视图变换: 由平台层施加 cover 缩放 + 竖屏旋转 (逻辑 512x288 -> 屏幕)
     // 之后所有绘制仍按逻辑坐标书写
     if (platform.beginFrame) platform.beginFrame()
-    // 清屏 - 根据关卡主题选择天空色
+    // 清屏 - 根据关卡主题选择天空色 (主题注册表单一真源)
     let skyColor = COLORS.sky
-    if (this.level) {
-      if (this.level.theme === 'desert') skyColor = COLORS.desertSky
-      else if (this.level.theme === 'underwater') skyColor = COLORS.underwaterSky
-    }
+    if (this.level) skyColor = getSkyColor(this.level.theme)
     ctx.fillStyle = skyColor
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT)
 
@@ -1240,6 +1297,8 @@ export class Game {
     this.level.draw(ctx, this.camera, this.frame)
     // 第一关开场直升机 (屏幕坐标, 飞过后自动消失)
     if (this.intro) drawHelicopter(ctx, this.intro.heliX, this.intro.heliY, this.frame)
+    // 空中补给舱
+    for (const pod of this.supplyPods) pod.draw(ctx, this.camera)
     // 道具
     for (const p of this.powerUps) p.draw(ctx, this.camera)
     // 敌人

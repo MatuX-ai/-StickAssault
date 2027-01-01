@@ -124,5 +124,7 @@ export const LEVEL1 = {
   // 玩家出生点 (地面行13上方)
   playerStart: { x: 2 * TILE, y: 11 * TILE },
   // 终点
-  goalX: 156 * TILE
+  goalX: 156 * TILE,
+  // 关卡主题: 草原
+  theme: 'grassland'
 }

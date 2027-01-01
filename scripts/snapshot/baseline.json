@@ -128,48 +128,11 @@
         "from": true
       }
     ],
-    "powerUps": [
-      {
-        "x": 336,
-        "y": 198,
-        "dead": false,
-        "letter": "M"
-      },
-      {
-        "x": 912,
-        "y": 150,
-        "dead": false,
-        "letter": "S"
-      },
-      {
-        "x": 1648,
-        "y": 150,
-        "dead": false,
-        "letter": "L"
-      },
-      {
-        "x": 2096,
-        "y": 150,
-        "dead": false,
-        "letter": "F"
-      },
-      {
-        "x": 1408,
-        "y": 198,
-        "dead": false,
-        "letter": "M"
-      },
-      {
-        "x": 832,
-        "y": 198,
-        "dead": false,
-        "letter": "N"
-      }
-    ],
+    "powerUps": [],
     "explosions": [],
     "bubbles": 0
   },
-  "opsCount": 5277,
+  "opsCount": 6174,
   "checkpoints": [
     {
       "frame": 30,
@@ -285,49 +248,12 @@
             "from": true
           }
         ],
-        "powerUps": [
-          {
-            "x": 336,
-            "y": 190.56,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 912,
-            "y": 136.56,
-            "dead": false,
-            "letter": "S"
-          },
-          {
-            "x": 1648,
-            "y": 136.56,
-            "dead": false,
-            "letter": "L"
-          },
-          {
-            "x": 2096,
-            "y": 136.56,
-            "dead": false,
-            "letter": "F"
-          },
-          {
-            "x": 1408,
-            "y": 136.56,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 832,
-            "y": 136.56,
-            "dead": false,
-            "letter": "N"
-          }
-        ],
+        "powerUps": [],
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5315,
-      "opsHash": "5b72b6320b065f123036f5e880e25421"
+      "ops": 6207,
+      "opsHash": "84227a0dbc5f8a22803941cdaa8d3cad"
     },
     {
       "frame": 60,
@@ -443,49 +369,12 @@
             "from": true
           }
         ],
-        "powerUps": [
-          {
-            "x": 336,
-            "y": 196.86,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 912,
-            "y": 142.86,
-            "dead": false,
-            "letter": "S"
-          },
-          {
-            "x": 1648,
-            "y": 142.86,
-            "dead": false,
-            "letter": "L"
-          },
-          {
-            "x": 2096,
-            "y": 142.86,
-            "dead": false,
-            "letter": "F"
-          },
-          {
-            "x": 1408,
-            "y": 142.86,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 832,
-            "y": 142.86,
-            "dead": false,
-            "letter": "N"
-          }
-        ],
+        "powerUps": [],
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5143,
-      "opsHash": "ecfae3e105e89fafdd4ae9707fb816cd"
+      "ops": 6035,
+      "opsHash": "c91b1b22d763077220c6b9a1851f8107"
     },
     {
       "frame": 90,
@@ -615,49 +504,12 @@
             "from": true
           }
         ],
-        "powerUps": [
-          {
-            "x": 336,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 912,
-            "y": 150,
-            "dead": false,
-            "letter": "S"
-          },
-          {
-            "x": 1648,
-            "y": 150,
-            "dead": false,
-            "letter": "L"
-          },
-          {
-            "x": 2096,
-            "y": 150,
-            "dead": false,
-            "letter": "F"
-          },
-          {
-            "x": 1408,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 832,
-            "y": 198,
-            "dead": false,
-            "letter": "N"
-          }
-        ],
+        "powerUps": [],
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5354,
-      "opsHash": "6e41cc69dbb9c986e55126ded1fb1b6f"
+      "ops": 6246,
+      "opsHash": "6014103dd43cd854b247d49868c40a11"
     },
     {
       "frame": 120,
@@ -780,49 +632,12 @@
             "from": false
           }
         ],
-        "powerUps": [
-          {
-            "x": 336,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 912,
-            "y": 150,
-            "dead": false,
-            "letter": "S"
-          },
-          {
-            "x": 1648,
-            "y": 150,
-            "dead": false,
-            "letter": "L"
-          },
-          {
-            "x": 2096,
-            "y": 150,
-            "dead": false,
-            "letter": "F"
-          },
-          {
-            "x": 1408,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 832,
-            "y": 198,
-            "dead": false,
-            "letter": "N"
-          }
-        ],
+        "powerUps": [],
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5332,
-      "opsHash": "9f0ef07a8890f720c2993cff2bb23cf6"
+      "ops": 6224,
+      "opsHash": "479f106fb48d0005872ffbe3c6ff225b"
     },
     {
       "frame": 150,
@@ -945,49 +760,12 @@
             "from": true
           }
         ],
-        "powerUps": [
-          {
-            "x": 336,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 912,
-            "y": 150,
-            "dead": false,
-            "letter": "S"
-          },
-          {
-            "x": 1648,
-            "y": 150,
-            "dead": false,
-            "letter": "L"
-          },
-          {
-            "x": 2096,
-            "y": 150,
-            "dead": false,
-            "letter": "F"
-          },
-          {
-            "x": 1408,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 832,
-            "y": 198,
-            "dead": false,
-            "letter": "N"
-          }
-        ],
+        "powerUps": [],
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5349,
-      "opsHash": "71abf7e3aa02f4188d0d04585db3f7f9"
+      "ops": 6241,
+      "opsHash": "e2660d420fb1903c9253f231acb642ba"
     },
     {
       "frame": 180,
@@ -1103,44 +881,7 @@
             "from": false
           }
         ],
-        "powerUps": [
-          {
-            "x": 336,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 912,
-            "y": 150,
-            "dead": false,
-            "letter": "S"
-          },
-          {
-            "x": 1648,
-            "y": 150,
-            "dead": false,
-            "letter": "L"
-          },
-          {
-            "x": 2096,
-            "y": 150,
-            "dead": false,
-            "letter": "F"
-          },
-          {
-            "x": 1408,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 832,
-            "y": 198,
-            "dead": false,
-            "letter": "N"
-          }
-        ],
+        "powerUps": [],
         "explosions": [
           {
             "dead": false,
@@ -1153,8 +894,8 @@
         ],
         "bubbles": 0
       },
-      "ops": 5418,
-      "opsHash": "88afbd65b1c3466091ca40d114852513"
+      "ops": 6310,
+      "opsHash": "c75bea07951091f74cc817e989adcae9"
     },
     {
       "frame": 210,
@@ -1277,49 +1018,12 @@
             "from": true
           }
         ],
-        "powerUps": [
-          {
-            "x": 336,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 912,
-            "y": 150,
-            "dead": false,
-            "letter": "S"
-          },
-          {
-            "x": 1648,
-            "y": 150,
-            "dead": false,
-            "letter": "L"
-          },
-          {
-            "x": 2096,
-            "y": 150,
-            "dead": false,
-            "letter": "F"
-          },
-          {
-            "x": 1408,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 832,
-            "y": 198,
-            "dead": false,
-            "letter": "N"
-          }
-        ],
+        "powerUps": [],
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5263,
-      "opsHash": "702e965d855974d52c3d5ff5891396b7"
+      "ops": 6155,
+      "opsHash": "4b9159601166442ae94be68d29ffe354"
     },
     {
       "frame": 240,
@@ -1442,49 +1146,12 @@
             "from": true
           }
         ],
-        "powerUps": [
-          {
-            "x": 336,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 912,
-            "y": 150,
-            "dead": false,
-            "letter": "S"
-          },
-          {
-            "x": 1648,
-            "y": 150,
-            "dead": false,
-            "letter": "L"
-          },
-          {
-            "x": 2096,
-            "y": 150,
-            "dead": false,
-            "letter": "F"
-          },
-          {
-            "x": 1408,
-            "y": 198,
-            "dead": false,
-            "letter": "M"
-          },
-          {
-            "x": 832,
-            "y": 198,
-            "dead": false,
-            "letter": "N"
-          }
-        ],
+        "powerUps": [],
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 5277,
-      "opsHash": "41996c532052442c490a9edb15f2598f"
+      "ops": 6174,
+      "opsHash": "459769fe4a2573abc4e1f4426293f088"
     }
   ],
   "pointerCheck": {
@@ -1508,5 +1175,5 @@
     "e": 0,
     "f": 96
   },
-  "hash": "99013d9c218728cdf09db6f9b7569491"
+  "hash": "ae6f290be17aa7bd83d86bf130e95177"
 }

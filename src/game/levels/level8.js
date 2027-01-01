@@ -1,12 +1,12 @@
 import { TILE } from '../constants.js'
 import { buildLevel, populateEnemies } from './buildLevel.js'
 
-// 第八关 - 中 Boss 天王鬼龙神加瓦 (开墙) + 关底 天王创魔心格美拉莫斯王
+// 第八关 - 北极圈天王鬼城: 中 Boss 天王鬼龙神加瓦 (开墙) + 关底 天王创魔心格美拉莫斯王
 // HP 公式: 本体 55+16*FINISHED+16*GUN, 嘴部 4+2*FINISHED+GUN, 荚舱 24+2*FINISHED+2*GUN
 const COLS = 208
 export const LEVEL8 = buildLevel({
   cols: COLS,
-  theme: 'desert',
+  theme: 'arctic',
   pits: [[30, 3], [78, 3], [124, 3], [166, 3]],
   highGrounds: [[48, 54, 12], [96, 102, 12], [142, 148, 12]],
   platforms: [[22, 26], [60, 64], [90, 94], [132, 136], [176, 192]],

@@ -1,5 +1,7 @@
 import { COLORS, GAME_WIDTH, CRATE_MAX_HP } from '../constants.js'
 import platform from '../../platform/index.js'
+import { drawBiomeTile } from './TileArt.js'
+import { drawThemeBackground } from './Biomes.js'
 import {
   computePlayerRig, buildPlayerPose, drawRigFigure, drawHeadband,
   rigPoints, poseFootDrop, transformPoints, rotatePoints, pointsBounds,
@@ -820,32 +822,32 @@ export function drawBullet(ctx, x, y, w, h, color, type = 'normal') {
       strokeLine(ctx, x, cy, x + w, cy)
     }
   } else if (type === 'fireball') {
-    // 喷火: 扇形短焰线条，半径/中心朝向/半张角由 Bullet.draw 挂载的 __flameRef 提供
+    // 喷火 (F): 飞行的火焰流, 沿速度方向拖尾, 拖尾/火芯随寿命闪动
     const b = ctx.__flameRef
     if (b) {
-      const a0 = b.angle - b.halfAngle
-      const a1 = b.angle + b.halfAngle
-      const span = a1 - a0
-      const flicker = 0.9 + 0.1 * Math.sin(platform.now() / 30)
-      // 扇形轮廓弧（外焰 + 内焰）
-      ctx.globalAlpha = 0.65 * flicker
-      strokeStyle(ctx, color, 1.5)
+      const flicker = 0.82 + 0.18 * Math.sin(platform.now() / 34 + (b.life || 0) * 0.9)
+      const sp = Math.hypot(b.vx, b.vy) || 1
+      const ddx = b.vx / sp
+      const ddy = b.vy / sp
+      const tail = 12 * flicker
+      // 外焰拖尾 (橙)
+      ctx.globalAlpha = 0.4 * flicker
+      strokeStyle(ctx, COLORS.explosion, 3.2)
+      strokeLine(ctx, cx - ddx * tail, cy - ddy * tail, cx, cy)
+      // 内焰拖尾 (武器色)
+      ctx.globalAlpha = 0.9 * flicker
+      strokeStyle(ctx, color, 2)
+      strokeLine(ctx, cx - ddx * tail * 0.62, cy - ddy * tail * 0.62, cx, cy)
+      // 火芯 + 白热高光
+      ctx.globalAlpha = 1
+      ctx.fillStyle = color
       ctx.beginPath()
-      ctx.arc(x, y, b.radius * 0.85 * flicker, a0, a1)
-      ctx.stroke()
-      strokeStyle(ctx, COLORS.explosion, 1.5)
+      ctx.arc(cx, cy, 2.3 * flicker, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = COLORS.text
       ctx.beginPath()
-      ctx.arc(x, y, b.radius * 0.5, a0, a1)
-      ctx.stroke()
-      // 七道长短交替的火焰射线（角度内缩，避免边界形成直杆）
-      ctx.globalAlpha = flicker
-      for (let i = 0; i < 7; i++) {
-        const a = a0 + span * ((i + 0.5) / 7)
-        const len = b.radius * (i % 2 === 0 ? 0.95 : 0.68) * flicker
-        strokeStyle(ctx, i % 2 === 0 ? color : COLORS.playerDetail, 1.5)
-        strokeLine(ctx, x + Math.cos(a) * b.radius * 0.15, y + Math.sin(a) * b.radius * 0.15,
-          x + Math.cos(a) * len, y + Math.sin(a) * len)
-      }
+      ctx.arc(cx + ddx * 0.6, cy + ddy * 0.6, 1.1, 0, Math.PI * 2)
+      ctx.fill()
     } else {
       strokeLine(ctx, x, cy, x + w, cy)
     }
@@ -981,6 +983,60 @@ export function drawExplosion(ctx, x, y, frame, maxFrame) {
   ctx.restore()
 }
 
+// === 飞行补给舱 (魂斗罗式空中武器舱): 红白胶囊 + 尾焰 + 字母标识 ===
+export function drawSupplyPod(ctx, x, y, frame, letter, dir = 1) {
+  x = Math.round(x)
+  y = Math.round(y)
+  ctx.save()
+  // 尾焰 (位于飞行反方向, 闪烁)
+  const flick = Math.sin(frame * 0.7) * 1.5
+  const tailX = dir >= 0 ? x + 1 : x + 21
+  const dirSign = dir >= 0 ? -1 : 1
+  ctx.fillStyle = '#f8a028'
+  ctx.beginPath()
+  ctx.moveTo(tailX, y + 3)
+  ctx.lineTo(tailX + dirSign * (5 + flick), y + 6)
+  ctx.lineTo(tailX, y + 9)
+  ctx.closePath()
+  ctx.fill()
+  ctx.fillStyle = '#fcf0a0'
+  ctx.beginPath()
+  ctx.moveTo(tailX, y + 5)
+  ctx.lineTo(tailX + dirSign * (2.5 + flick * 0.4), y + 6)
+  ctx.lineTo(tailX, y + 7)
+  ctx.closePath()
+  ctx.fill()
+  // 舱体 (红白胶囊)
+  ctx.fillStyle = '#c82828'
+  ctx.fillRect(x + 1, y + 2, 20, 8)
+  ctx.fillRect(x + 2, y + 1, 18, 10)
+  ctx.fillStyle = '#f8f0dc'
+  ctx.fillRect(x + 3, y + 2, 16, 3)
+  ctx.fillStyle = '#8c1818'
+  ctx.fillRect(x + 2, y + 9, 18, 2)
+  // 舱身框线
+  strokeStyle(ctx, '#381010', 1)
+  ctx.strokeRect(x + 2.5, y + 1.5, 17, 9)
+  // 上下稳定翼
+  ctx.fillStyle = '#f0c040'
+  ctx.fillRect(x + 7, y - 1, 3, 2)
+  ctx.fillRect(x + 13, y - 1, 3, 2)
+  ctx.fillRect(x + 7, y + 11, 3, 2)
+  ctx.fillRect(x + 13, y + 11, 3, 2)
+  // 指示灯闪烁
+  ctx.fillStyle = (Math.floor(frame / 8) % 2 === 0) ? '#fcf838' : '#f87828'
+  ctx.fillRect(x + 2.5, y + 5, 2, 2)
+  // 中央白色徽标 + 字母
+  ctx.fillStyle = '#fcfcfc'
+  ctx.fillRect(x + 7, y + 2.6, 11, 7)
+  ctx.fillStyle = '#181818'
+  ctx.font = 'bold 8px monospace'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(letter, x + 12.5, y + 6.4)
+  ctx.restore()
+}
+
 // 道具: 14x10 简笔画方框 + 字母，保留 frame 驱动的浮动与闪烁
 export function drawPowerUp(ctx, x, y, frame, letter) {
   x = Math.floor(x)
@@ -1024,89 +1080,77 @@ function strokeWave(ctx, x0, x1, y, amp, period, phase) {
   ctx.stroke()
 }
 
+// 瓦片坐标确定性哈希 (同一格纹理固定, 不随滚动闪烁)
+function tileRand(c, r, s) {
+  const v = Math.sin(c * 12.9898 + r * 78.233 + s * 37.719) * 43758.5453
+  return v - Math.floor(v)
+}
+
 // isTopLeft: 标记该瓦片是否为堆叠结构 (弹药箱 2x2) 的**左上角格**
 //            —— 只有左上角那一格负责画完整形体, 其余格不画, 避免重复描边
 // frame: 用于地雷红灯闪烁等时间相关效果 (Level.draw 每帧传入)
-export function drawTile(ctx, sx, sy, type, isTopLeft = true, frame = 0, crateHp = CRATE_MAX_HP) {
+// options: { theme, tx, ty, above } —— 主题化结构瓦片 (类型 1-6) 的绘制上下文
+//          theme 缺省回退 'jungle', 旧调用方式 (只传 7 个参数) 完全兼容
+export function drawTile(ctx, sx, sy, type, isTopLeft = true, frame = 0, crateHp = CRATE_MAX_HP, options = {}) {
   ctx.save()
+  const opts = options || {}
+  // 类型 1-6 为按主题换肤的结构瓦片, 由 TileArt 按 (theme, tx, ty) 绘制
+  if (type >= 1 && type <= 6 && drawBiomeTile(ctx, opts.theme || 'jungle', type, sx, sy, opts.tx || 0, opts.ty || 0, opts.above || 0, frame)) {
+    ctx.restore()
+    return
+  }
   switch (type) {
-    case 1: // 草地地面（实体）
-      fillBlock(ctx, sx, sy, 16, 16, COLORS.ground)
-      fillBlock(ctx, sx, sy, 16, 3.5, COLORS.grass)
-      strokeStyle(ctx, COLORS.grassDark, 1.5)
-      strokeLine(ctx, sx + 0.75, sy + 3.75, sx + 15.25, sy + 3.75)
-      strokeStyle(ctx, COLORS.groundDark, 1.5)
-      strokeLine(ctx, sx + 3, sy + 8, sx + 5.5, sy + 10.5)
-      strokeLine(ctx, sx + 10, sy + 11, sx + 12.5, sy + 13.5)
-      break
-    case 2: // 泥土（实体）
-      fillBlock(ctx, sx, sy, 16, 16, COLORS.ground)
-      strokeStyle(ctx, COLORS.groundDark, 1.5)
-      strokeLine(ctx, sx + 2, sy + 4, sx + 5, sy + 6)
-      strokeLine(ctx, sx + 9, sy + 8, sx + 13, sy + 10)
-      strokeLine(ctx, sx + 4, sy + 12, sx + 7, sy + 14)
-      break
-    case 3: // 岩石（实体）
-      fillBlock(ctx, sx, sy, 16, 16, COLORS.rock)
-      strokeStyle(ctx, COLORS.rockDark, 1.5)
-      strokeLine(ctx, sx + 0.75, sy + 1.25, sx + 15.25, sy + 1.25)
-      ctx.beginPath()
-      ctx.moveTo(sx + 2.5, sy + 5)
-      ctx.lineTo(sx + 7, sy + 8)
-      ctx.lineTo(sx + 4.5, sy + 12)
-      ctx.lineTo(sx + 12, sy + 14)
-      ctx.stroke()
-      break
-    case 4: // 草丛平台（实体，可站）
-      fillBlock(ctx, sx, sy, 16, 16, COLORS.ground)
-      fillBlock(ctx, sx, sy, 16, 4, COLORS.grass)
-      strokeStyle(ctx, COLORS.grassDark, 1.5)
-      strokeLine(ctx, sx + 0.75, sy + 4, sx + 15.25, sy + 4)
-      strokeStyle(ctx, COLORS.groundDark, 1.5)
-      strokeLine(ctx, sx + 3, sy + 9, sx + 5.5, sy + 11)
-      strokeLine(ctx, sx + 10, sy + 11, sx + 12.5, sy + 13)
-      break
-    case 5: // 水面（装饰，不可站）
-      fillBlock(ctx, sx, sy, 16, 16, COLORS.water)
-      strokeStyle(ctx, COLORS.waterSurface, 1.5)
-      ctx.beginPath()
-      ctx.moveTo(sx + 0.75, sy + 4)
-      ctx.quadraticCurveTo(sx + 4, sy + 2.5, sx + 8, sy + 4)
-      ctx.quadraticCurveTo(sx + 12, sy + 5.5, sx + 15.25, sy + 4)
-      ctx.moveTo(sx + 0.75, sy + 11)
-      ctx.quadraticCurveTo(sx + 4, sy + 9.5, sx + 8, sy + 11)
-      ctx.quadraticCurveTo(sx + 12, sy + 12.5, sx + 15.25, sy + 11)
-      ctx.stroke()
-      break
-    case 6: // 桥 / 木板（实体，可站）
-      fillBlock(ctx, sx, sy, 16, 16, '#9c6432')
-      strokeStyle(ctx, COLORS.groundDark, 1.5)
-      strokeLine(ctx, sx + 0.75, sy + 0.75, sx + 15.25, sy + 0.75)
-      strokeLine(ctx, sx + 0.75, sy + 8, sx + 15.25, sy + 8)
-      strokeLine(ctx, sx + 0.75, sy + 15.25, sx + 15.25, sy + 15.25)
-      strokeLine(ctx, sx + 5.5, sy + 1, sx + 5.5, sy + 7.5)
-      strokeLine(ctx, sx + 11, sy + 8.5, sx + 11, sy + 15)
-      break
-    case 7: // 沙土地面（实体）
+    case 7: { // 沙土地面（实体）
+      const c = opts.tx || 0, r = opts.ty || 0
       fillBlock(ctx, sx, sy, 16, 16, COLORS.sand)
-      fillBlock(ctx, sx, sy, 16, 2, COLORS.sandLight)
-      strokeStyle(ctx, COLORS.sandDark, 1.5)
-      strokeLine(ctx, sx + 0.75, sy + 2.75, sx + 15.25, sy + 2.75)
-      strokeWave(ctx, sx + 2, sx + 10, sy + 8, 1, 4, 0)
-      strokeWave(ctx, sx + 7, sx + 14, sy + 13, 1, 4, 2)
+      // 下层压实暗沙
+      fillBlock(ctx, sx, sy + 11, 16, 5, COLORS.sandDark)
+      fillBlock(ctx, sx, sy + 12.4, 16, 3.6, '#c08034')
+      // 顶部亮沙 + 分界
+      fillBlock(ctx, sx, sy, 16, 2.4, COLORS.sandLight)
+      fillBlock(ctx, sx, sy + 2.4, 16, 1.2, COLORS.sandDark)
+      // 风蚀波纹 (亮暗成对)
+      strokeStyle(ctx, COLORS.sandDark, 1)
+      strokeWave(ctx, sx + 1.5, sx + 10, sy + 7, 1, 4, c)
+      strokeWave(ctx, sx + 6.5, sx + 14.5, sy + 10.2, 1, 4, 2 + c)
+      strokeStyle(ctx, COLORS.sandLight, 0.9)
+      strokeWave(ctx, sx + 3, sx + 9, sy + 5.6, 0.8, 4, c)
+      // 砂砾颗粒
+      for (let i = 0; i < 4; i++) {
+        const rx = sx + 1.5 + tileRand(c, r, i + 1) * 13
+        const ry = sy + 5 + tileRand(c, r, i + 5) * 9
+        fillBlock(ctx, rx, ry, 1.2, 1.2, i % 2 ? COLORS.sandLight : COLORS.sandDark)
+      }
       break
-    case 8: // 沙丘（实体，高地）
+    }
+    case 8: { // 沙丘（实体，高地）
+      const c = opts.tx || 0, r = opts.ty || 0
       fillBlock(ctx, sx, sy, 16, 16, COLORS.dune)
-      fillBlock(ctx, sx, sy, 16, 2, COLORS.sandLight)
-      strokeStyle(ctx, COLORS.sandDark, 1.5)
-      strokeLine(ctx, sx + 0.75, sy + 2.75, sx + 15.25, sy + 2.75)
+      // 背风坡暗面 + 底部阴影
+      fillBlock(ctx, sx + 9.4, sy + 3.4, 6.6, 12.6, '#c0802c')
+      fillBlock(ctx, sx, sy + 12, 16, 4, '#b87828')
+      // 丘脊亮边
+      fillBlock(ctx, sx, sy, 16, 2.2, COLORS.sandLight)
+      fillBlock(ctx, sx, sy + 2.2, 16, 1.3, COLORS.sandDark)
+      // 层理弧线
+      strokeStyle(ctx, COLORS.sandDark, 1.1)
       ctx.beginPath()
-      ctx.moveTo(sx + 2, sy + 7)
-      ctx.quadraticCurveTo(sx + 5, sy + 5, sx + 8, sy + 7)
-      ctx.moveTo(sx + 8, sy + 12)
-      ctx.quadraticCurveTo(sx + 11, sy + 10, sx + 14, sy + 12)
+      ctx.moveTo(sx + 1.5, sy + 6.2)
+      ctx.quadraticCurveTo(sx + 5, sy + 4.4, sx + 8.6, sy + 6.4)
+      ctx.moveTo(sx + 6, sy + 11)
+      ctx.quadraticCurveTo(sx + 9.5, sy + 9.2, sx + 13.6, sy + 11)
       ctx.stroke()
+      strokeStyle(ctx, COLORS.sandLight, 0.9)
+      ctx.beginPath()
+      ctx.moveTo(sx + 1.6, sy + 5.4)
+      ctx.quadraticCurveTo(sx + 5, sy + 3.8, sx + 8.2, sy + 5.6)
+      ctx.stroke()
+      // 沙粒
+      for (let i = 0; i < 3; i++) {
+        fillBlock(ctx, sx + 2 + tileRand(c, r, i + 20) * 11, sy + 7 + tileRand(c, r, i + 24) * 6, 1.2, 1.2, COLORS.sandDark)
+      }
       break
+    }
     case 9: // 地雷（危险物, 踩到即爆炸扣血）
       // 深色半圆雷体 + 顶部尖刺 + 引信 + 闪烁红灯
       // —— 与背景装饰明显区分: 背景是**淡化剪影**, 地雷是**实心深色 + 红灯**,
@@ -1216,78 +1260,169 @@ export function drawTile(ctx, sx, sy, type, isTopLeft = true, frame = 0, crateHp
         }
       }
       break
-    case 11: // 金属平台（实体，可站）
+    case 11: { // 金属平台（实体，可站）
+      const c = opts.tx || 0
       fillBlock(ctx, sx, sy, 16, 16, COLORS.metalPlatformDark)
-      fillBlock(ctx, sx, sy, 16, 3, COLORS.metalPlatform)
-      strokeStyle(ctx, '#b8b8b8', 1.5)
-      strokeLine(ctx, sx + 0.75, sy + 2.75, sx + 15.25, sy + 2.75)
-      strokeStyle(ctx, COLORS.metalPlatform, 1.5)
+      fillBlock(ctx, sx, sy + 12, 16, 4, '#2c2c2c')
+      // 顶面钢板 + 高光倒角
+      fillBlock(ctx, sx, sy, 16, 4, COLORS.metalPlatform)
+      fillBlock(ctx, sx, sy, 16, 1.2, '#c8c8c8')
+      fillBlock(ctx, sx, sy + 3.2, 16, 1, '#585858')
+      // 交叉斜撑
+      strokeStyle(ctx, COLORS.metalPlatform, 1.4)
       strokeLine(ctx, sx + 2, sy + 5, sx + 14, sy + 14)
       strokeLine(ctx, sx + 14, sy + 5, sx + 2, sy + 14)
+      // 铆钉
+      fillBlock(ctx, sx + 2, sy + 2, 1.6, 1.6, '#d8d8d8')
+      fillBlock(ctx, sx + 12.4, sy + 2, 1.6, 1.6, '#d8d8d8')
+      fillBlock(ctx, sx + 2.2, sy + 6, 1.2, 1.2, '#a0a0a0')
+      fillBlock(ctx, sx + 12.6, sy + 6, 1.2, 1.2, '#a0a0a0')
+      // 交替警示黄标
+      if (c % 2 === 0) fillBlock(ctx, sx + 7.2, sy + 2.1, 1.8, 1.2, '#f0c040')
       break
+    }
     case 12: // 流沙坑（致命，非实体）
-      // 深褐底 + 警示斜纹 + 红色危险边, 与浅沙地面明显区分 (原色与沙地太接近, 易误踩)
+      // 深褐底 + 警示斜纹 + 红色危险边, 与浅沙地面明显区分
       fillBlock(ctx, sx, sy, 16, 16, '#7a4e20')
+      fillBlock(ctx, sx, sy + 12, 16, 4, '#54330e')
+      // 沙流漩涡线
+      strokeStyle(ctx, '#5e3c14', 1.2)
+      ctx.beginPath()
+      ctx.moveTo(sx + 2, sy + 6)
+      ctx.quadraticCurveTo(sx + 8, sy + 3.4, sx + 14, sy + 6.4)
+      ctx.moveTo(sx + 3, sy + 10.4)
+      ctx.quadraticCurveTo(sx + 8, sy + 8, sx + 13, sy + 10.6)
+      ctx.stroke()
+      // 警示斜纹 + 红色危险边
       strokeStyle(ctx, '#4a2e10', 2)
       strokeLine(ctx, sx + 1, sy + 15, sx + 9, sy + 1)
       strokeLine(ctx, sx + 7, sy + 15, sx + 15, sy + 1)
-      strokeStyle(ctx, COLORS.enemy, 1.5)
+      strokeStyle(ctx, COLORS.enemy, 1.8)
       strokeLine(ctx, sx + 0.75, sy + 1, sx + 15.25, sy + 1)
+      strokeStyle(ctx, '#b07030', 1)
       strokeWave(ctx, sx + 0.75, sx + 15.25, sy + 11, 1.5, 5, 0)
+      // 下沉气泡
+      fillBlock(ctx, sx + 5, sy + 4.4, 1.6, 1.6, '#a8743a')
+      fillBlock(ctx, sx + 10, sy + 7, 1.2, 1.2, '#a8743a')
       break
-    case 13: // 珊瑚礁地面（实体，可站）
+    case 13: { // 珊瑚礁地面（实体，可站）
+      const c = opts.tx || 0, r = opts.ty || 0
       fillBlock(ctx, sx, sy, 16, 16, COLORS.coral)
-      fillBlock(ctx, sx, sy, 16, 2, COLORS.coralBranch)
-      strokeStyle(ctx, COLORS.coralDark, 1.5)
-      strokeLine(ctx, sx + 0.75, sy + 2.75, sx + 15.25, sy + 2.75)
+      fillBlock(ctx, sx, sy + 12, 16, 4, COLORS.coralDark)
+      // 顶部亮珊瑚层
+      fillBlock(ctx, sx, sy, 16, 2.4, COLORS.coralBranch)
+      fillBlock(ctx, sx, sy + 2.4, 16, 1.1, COLORS.coralDark)
+      // 珊瑚枝
+      strokeStyle(ctx, COLORS.coralDark, 1.3)
       strokeLine(ctx, sx + 4, sy + 13, sx + 4, sy + 8)
       strokeLine(ctx, sx + 4, sy + 8, sx + 2, sy + 6)
       strokeLine(ctx, sx + 4, sy + 8, sx + 6.5, sy + 6)
       strokeLine(ctx, sx + 11, sy + 14, sx + 11, sy + 9)
       strokeLine(ctx, sx + 11, sy + 9, sx + 9, sy + 7)
       strokeLine(ctx, sx + 11, sy + 9, sx + 13, sy + 7)
+      // 珊瑚虫孔亮点
+      for (let i = 0; i < 3; i++) {
+        const px = sx + 2 + tileRand(c, r, i + 31) * 12
+        const py = sy + 5 + tileRand(c, r, i + 35) * 8
+        fillBlock(ctx, px, py, 1.3, 1.3, i % 2 ? '#d8ece6' : '#8fb8a8')
+      }
       break
-    case 14: // 锈蚀金属（实体）
+    }
+    case 14: { // 锈蚀金属（实体）
+      const c = opts.tx || 0, r = opts.ty || 0
       fillBlock(ctx, sx, sy, 16, 16, COLORS.rustMetal)
-      fillBlock(ctx, sx, sy, 16, 2, COLORS.rustMetalLight)
-      strokeStyle(ctx, COLORS.rustMetalDark, 1.5)
-      strokeLine(ctx, sx + 0.75, sy + 2.75, sx + 15.25, sy + 2.75)
-      strokeLine(ctx, sx + 2, sy + 6, sx + 5, sy + 9)
-      strokeLine(ctx, sx + 9, sy + 8, sx + 12, sy + 11)
-      strokeLine(ctx, sx + 4, sy + 12, sx + 7, sy + 14)
+      fillBlock(ctx, sx, sy + 12, 16, 4, COLORS.rustMetalDark)
+      // 顶部金属亮边
+      fillBlock(ctx, sx, sy, 16, 2.4, COLORS.rustMetalLight)
+      fillBlock(ctx, sx, sy + 2.4, 16, 1, COLORS.rustMetalDark)
+      // 板材拼缝与铆钉
+      strokeStyle(ctx, COLORS.rustMetalDark, 1)
+      strokeLine(ctx, sx + 8, sy + 3.6, sx + 8, sy + 12)
+      fillBlock(ctx, sx + 2.4, sy + 4.6, 1.4, 1.4, '#d0a060')
+      fillBlock(ctx, sx + 11.6, sy + 4.6, 1.4, 1.4, '#d0a060')
+      fillBlock(ctx, sx + 2.4, sy + 10.6, 1.4, 1.4, '#a07040')
+      fillBlock(ctx, sx + 11.6, sy + 10.6, 1.4, 1.4, '#a07040')
+      // 锈斑与划痕
+      for (let i = 0; i < 3; i++) {
+        const rx = sx + 3 + tileRand(c, r, i + 41) * 10
+        const ry = sy + 4 + tileRand(c, r, i + 45) * 8
+        fillBlock(ctx, rx, ry, 1.8 + tileRand(c, r, i + 49) * 1.6, 1.3, i % 2 ? COLORS.rustMetalDark : '#b86030')
+      }
+      strokeStyle(ctx, '#6c4824', 1)
+      strokeLine(ctx, sx + 3, sy + 7, sx + 6, sy + 9)
+      strokeLine(ctx, sx + 10, sy + 8, sx + 13, sy + 10)
       break
-    case 15: // 海藻平台（实体，浮空可站；浅色轮廓提升与绿色青蛙兵的对比度）
+    }
+    case 15: { // 海藻平台（实体，浮空可站；浅色轮廓提升与绿色青蛙兵的对比度）
       fillBlock(ctx, sx, sy, 16, 16, COLORS.waterDeep)
-      fillBlock(ctx, sx, sy, 16, 3.5, COLORS.seaweed)
-      strokeStyle(ctx, COLORS.waterSurface, 1.5)
+      fillBlock(ctx, sx, sy + 11, 16, 5, '#081a44')
+      fillBlock(ctx, sx, sy, 16, 3.6, COLORS.seaweed)
+      fillBlock(ctx, sx, sy, 16, 1.3, '#48a85c')
+      strokeStyle(ctx, COLORS.waterSurface, 1.3)
       strokeLine(ctx, sx + 0.75, sy + 0.75, sx + 15.25, sy + 0.75)
-      strokeLine(ctx, sx + 0.75, sy + 3.75, sx + 15.25, sy + 3.75)
+      strokeLine(ctx, sx + 0.75, sy + 3.5, sx + 15.25, sy + 3.5)
       strokeStyle(ctx, COLORS.bubble, 1)
       strokeLine(ctx, sx + 0.75, sy + 15.25, sx + 15.25, sy + 15.25)
+      // 垂挂海藻叶片
       strokeStyle(ctx, COLORS.seaweed, 1.5)
       for (let i = 0; i < 3; i++) {
         const x = sx + 3.5 + i * 4.5
         ctx.beginPath()
         ctx.moveTo(x, sy + 5)
-        ctx.quadraticCurveTo(x + 1.5, sy + 9, x, sy + 13)
+        ctx.quadraticCurveTo(x + 1.6, sy + 9, x, sy + 13)
         ctx.stroke()
       }
+      // 海藻亮点与气泡
+      fillBlock(ctx, sx + 5.6, sy + 1.4, 1.4, 1.4, '#5cc070')
+      fillBlock(ctx, sx + 10.4, sy + 1.8, 1.2, 1.2, '#5cc070')
+      strokeStyle(ctx, COLORS.bubble, 1)
+      ctx.beginPath()
+      ctx.arc(sx + 12.6, sy + 7.4, 1.4, 0, Math.PI * 2)
+      ctx.stroke()
       break
-    case 16: // 石柱（实体）
+    }
+    case 16: { // 石柱（实体）
+      const c = opts.tx || 0
       fillBlock(ctx, sx, sy, 16, 16, COLORS.stoneColumn)
-      fillBlock(ctx, sx, sy, 16, 2, COLORS.stoneColumnDark)
-      fillBlock(ctx, sx, sy + 14, 16, 2, COLORS.stoneColumnDark)
-      strokeStyle(ctx, COLORS.stoneColumnDark, 1.5)
-      strokeLine(ctx, sx + 4, sy + 3.5, sx + 4, sy + 12.5)
-      strokeLine(ctx, sx + 12, sy + 3.5, sx + 12, sy + 12.5)
-      strokeLine(ctx, sx + 6, sy + 8, sx + 10, sy + 8)
+      // 柱头/柱础线脚与阴影
+      fillBlock(ctx, sx, sy, 16, 3, COLORS.stoneColumnDark)
+      fillBlock(ctx, sx, sy, 16, 1.2, '#8a9aa2')
+      fillBlock(ctx, sx, sy + 13, 16, 3, COLORS.stoneColumnDark)
+      fillBlock(ctx, sx, sy + 12, 16, 1, '#8898a0')
+      fillBlock(ctx, sx + 13, sy + 3, 3, 10, COLORS.stoneColumnDark)
+      fillBlock(ctx, sx, sy + 3, 1.8, 10, '#8a9aa2')
+      // 柱身凹槽
+      strokeStyle(ctx, COLORS.stoneColumnDark, 1.2)
+      strokeLine(ctx, sx + 5, sy + 3.4, sx + 5, sy + 12)
+      strokeLine(ctx, sx + 10, sy + 3.4, sx + 10, sy + 12)
+      strokeStyle(ctx, '#98a8b0', 0.8)
+      strokeLine(ctx, sx + 6.4, sy + 4, sx + 6.4, sy + 12)
+      strokeLine(ctx, sx + 11.4, sy + 4, sx + 11.4, sy + 12)
+      // 裂纹与青苔
+      strokeStyle(ctx, COLORS.stoneColumnDark, 1)
+      strokeLine(ctx, sx + 6.6, sy + 7, sx + 8.6, sy + 9.2)
+      if (c % 3 === 0) fillBlock(ctx, sx + 2, sy + 4.4, 2.2, 2.6, '#4c7c68')
       break
-    case 17: // 深海沟（致命，非实体）
+    }
+    case 17: { // 深海沟（致命，非实体）
+      const c = opts.tx || 0, r = opts.ty || 0
       fillBlock(ctx, sx, sy, 16, 16, COLORS.waterDeep)
-      strokeStyle(ctx, COLORS.bubble, 1.5)
-      strokeWave(ctx, sx + 0.75, sx + 15.25, sy + 5, 1.5, 5, 0)
-      strokeWave(ctx, sx + 0.75, sx + 15.25, sy + 11.5, 1.5, 5, 2.5)
+      // 深度分层
+      fillBlock(ctx, sx, sy, 16, 4, '#0e2c6c')
+      fillBlock(ctx, sx, sy + 4, 16, 6, '#0a2258')
+      fillBlock(ctx, sx, sy + 10, 16, 6, '#061640')
+      // 深渊微光波纹
+      strokeStyle(ctx, COLORS.bubble, 1.4)
+      strokeWave(ctx, sx + 0.75, sx + 15.25, sy + 4.5, 1.5, 5, c)
+      strokeWave(ctx, sx + 0.75, sx + 15.25, sy + 10.5, 1.3, 5, 2.5 + c)
+      // 上升小气泡
+      for (let i = 0; i < 2; i++) {
+        const bx = sx + 3 + tileRand(c, r, i + 51) * 10
+        const by = sy + 6 + tileRand(c, r, i + 55) * 8
+        fillBlock(ctx, bx, by, 1.3, 1.3, 'rgba(170,215,255,0.55)')
+      }
       break
+    }
     default:
       break
   }
@@ -1323,193 +1458,17 @@ export function drawBubble(ctx, x, y, size, alpha) {
   ctx.restore()
 }
 
-// === 水下背景（远景岩层线 / 沉船轮廓 / 光线 / 气泡） ===
-export function drawUnderwaterBackground(ctx, cameraX, levelWidth, frame) {
-  ctx.save()
-  // 远景海底岩层线 (视差 0.2)
-  const rockOffset = -cameraX * 0.2
-  ctx.globalAlpha = 0.45
-  strokeStyle(ctx, COLORS.underwaterSkyLight, 1.5)
-  for (let i = 0; i < levelWidth / 200 + 2; i++) {
-    const mx = i * 200 + (rockOffset % 200)
-    ctx.beginPath()
-    ctx.moveTo(mx, 255)
-    ctx.quadraticCurveTo(mx + 50, 195, mx + 100, 235)
-    ctx.quadraticCurveTo(mx + 150, 190, mx + 200, 245)
-    ctx.stroke()
-  }
-  // 远景沉船简笔轮廓 (视差 0.35)
-  const shipOffset = -cameraX * 0.35
-  ctx.globalAlpha = 0.4
-  strokeStyle(ctx, COLORS.underwaterSkyLight, 1.5)
-  for (let i = 0; i < levelWidth / 320 + 2; i++) {
-    const sx = i * 320 + (shipOffset % 320)
-    ctx.beginPath()
-    ctx.moveTo(sx, 225)
-    ctx.lineTo(sx + 15, 245)
-    ctx.lineTo(sx + 90, 245)
-    ctx.lineTo(sx + 105, 225)
-    ctx.lineTo(sx + 60, 205)
-    ctx.closePath()
-    ctx.stroke()
-    strokeLine(ctx, sx + 52, 205, sx + 48, 165)
-    strokeLine(ctx, sx + 48, 165, sx + 62, 172)
-    strokeLine(ctx, sx + 30, 225, sx + 30, 245)
-    strokeLine(ctx, sx + 75, 225, sx + 75, 245)
-  }
-  // 光线穿透 (缓慢移动)
-  ctx.globalAlpha = 0.12
-  strokeStyle(ctx, COLORS.bubble, 1.5)
-  const lightOffset = (frame * 0.3) % 60
-  for (let i = 0; i < 8; i++) {
-    const lx = (i * 80 + lightOffset) % levelWidth - cameraX
-    if (lx > -20 && lx < GAME_WIDTH + 20) {
-      strokeLine(ctx, lx, 0, lx + 22, 288)
-    }
-  }
-  // 远景气泡 (视差 0.5)
-  ctx.globalAlpha = 0.25
-  strokeStyle(ctx, COLORS.bubble, 1.2)
-  const bubbleOffset = (frame * 0.5) % 40
-  for (let i = 0; i < 15; i++) {
-    const bx = (i * 53 - cameraX * 0.5 + bubbleOffset) % GAME_WIDTH
-    const by = 288 - (i * 37 + bubbleOffset * 2) % 288
-    const size = 1 + (i % 3)
-    ctx.beginPath()
-    ctx.arc(bx, by, size, 0, Math.PI * 2)
-    ctx.stroke()
-  }
-  // 远景气泡簇（确定性视差装饰）
-  ctx.globalAlpha = 0.2
-  strokeStyle(ctx, COLORS.bubble, 1)
-  for (let i = 0; i < levelWidth / 240 + 2; i++) {
-    const bx = i * 240 - cameraX * 0.25 + 90
-    const by = 90 + (i % 4) * 35
-    if (bx > -20 && bx < GAME_WIDTH + 20) {
-      ctx.beginPath()
-      ctx.arc(bx, by, 3, 0, Math.PI * 2)
-      ctx.arc(bx + 7, by - 9, 2, 0, Math.PI * 2)
-      ctx.stroke()
-    }
-  }
-  ctx.restore()
+// === 背景绘制兼容入口: 委托给 Biomes.js 的多层视差场景系统 ===
+export function drawUnderwaterBackground(ctx, cameraX, levelWidth, frame = 0) {
+  drawThemeBackground(ctx, 'underwater', cameraX, levelWidth, frame)
 }
 
-// === 沙漠背景（沙丘线 / 金字塔轮廓 / 简笔仙人掌） ===
-export function drawDesertBackground(ctx, cameraX, levelWidth) {
-  ctx.save()
-  // 远景沙丘 (视差 0.3)
-  const duneOffset = -cameraX * 0.3
-  ctx.globalAlpha = 0.55
-  strokeStyle(ctx, COLORS.dune, 1.5)
-  for (let i = 0; i < levelWidth / 180 + 2; i++) {
-    const mx = i * 180 + (duneOffset % 180)
-    ctx.beginPath()
-    ctx.moveTo(mx, 215)
-    ctx.quadraticCurveTo(mx + 45, 155, mx + 90, 205)
-    ctx.quadraticCurveTo(mx + 135, 165, mx + 180, 210)
-    ctx.stroke()
-  }
-  // 远景金字塔轮廓 (视差 0.4)
-  const pyramidOffset = -cameraX * 0.4
-  ctx.globalAlpha = 0.6
-  strokeStyle(ctx, COLORS.sandDark, 1.5)
-  for (let i = 0; i < levelWidth / 240 + 2; i++) {
-    const px2 = i * 240 + (pyramidOffset % 240)
-    ctx.beginPath()
-    ctx.moveTo(px2, 210)
-    ctx.lineTo(px2 + 50, 125)
-    ctx.lineTo(px2 + 100, 210)
-    ctx.stroke()
-    strokeLine(ctx, px2 + 50, 125, px2 + 50, 210)
-  }
-  // 远景仙人掌剪影 (视差 0.5)
-  // —— **极淡的装饰**: alpha 0.18 + 细线, 与前景实心地雷(深色+闪红灯)
-  //    形成明确层次, 玩家不会再把背景当成"要避开的障碍"
-  const cactusOffset = -cameraX * 0.5
-  ctx.globalAlpha = 0.18
-  strokeStyle(ctx, COLORS.cactusDark, 1)
-  for (let i = 0; i < levelWidth / 220 + 2; i++) {
-    const cx = i * 220 + (cactusOffset % 220) + 140
-    strokeLine(ctx, cx, 222, cx, 198)
-    strokeLine(ctx, cx, 213, cx - 5, 213)
-    strokeLine(ctx, cx - 5, 213, cx - 5, 206)
-    strokeLine(ctx, cx, 208, cx + 5, 208)
-    strokeLine(ctx, cx + 5, 208, cx + 5, 201)
-  }
-  // 远景碎石简笔线（确定性视差装饰）
-  ctx.globalAlpha = 0.45
-  strokeStyle(ctx, COLORS.sandDark, 1.2)
-  for (let i = 0; i < levelWidth / 170 + 2; i++) {
-    const rx = i * 170 - cameraX * 0.55 + 70
-    const ry = 224 + (i % 2) * 6
-    if (rx > -20 && rx < GAME_WIDTH + 20) {
-      strokeLine(ctx, rx - 6, ry, rx + 6, ry)
-      strokeLine(ctx, rx - 3, ry, rx - 1, ry - 3)
-    }
-  }
-  // 近景沙丘线 (视差 0.6)
-  const sandOffset = -cameraX * 0.6
-  ctx.globalAlpha = 0.85
-  strokeStyle(ctx, COLORS.sandDark, 1.5)
-  for (let i = 0; i < levelWidth / 100 + 2; i++) {
-    const sx2 = i * 100 + (sandOffset % 100)
-    ctx.beginPath()
-    ctx.moveTo(sx2, 232)
-    ctx.quadraticCurveTo(sx2 + 25, 208, sx2 + 50, 228)
-    ctx.quadraticCurveTo(sx2 + 75, 212, sx2 + 100, 232)
-    ctx.stroke()
-  }
-  ctx.restore()
+export function drawDesertBackground(ctx, cameraX, levelWidth, frame = 0) {
+  drawThemeBackground(ctx, 'desert', cameraX, levelWidth, frame)
 }
 
-// === 丛林背景（远山轮廓 / 简笔树与灌木） ===
-export function drawBackground(ctx, cameraX, levelWidth) {
-  ctx.save()
-  // 远山轮廓线 (视差 0.3)
-  const mountainOffset = -cameraX * 0.3
-  ctx.globalAlpha = 0.55
-  strokeStyle(ctx, COLORS.grassDark, 1.5)
-  for (let i = 0; i < levelWidth / 160 + 2; i++) {
-    const mx = i * 160 + (mountainOffset % 160)
-    ctx.beginPath()
-    ctx.moveTo(mx, 200)
-    ctx.lineTo(mx + 60, 122)
-    ctx.lineTo(mx + 120, 200)
-    ctx.stroke()
-  }
-  // 简笔树与灌木 (视差 0.6)
-  const treeOffset = -cameraX * 0.6
-  ctx.globalAlpha = 0.75
-  for (let i = 0; i < levelWidth / 80 + 2; i++) {
-    const tx = i * 80 + (treeOffset % 80)
-    strokeStyle(ctx, COLORS.groundDark, 1.5)
-    strokeLine(ctx, tx + 10, 205, tx + 10, 184)
-    strokeStyle(ctx, COLORS.grassDark, 1.5)
-    ctx.beginPath()
-    ctx.arc(tx + 10, 178, 13, Math.PI * 0.15, Math.PI * 1.85)
-    ctx.stroke()
-    strokeLine(ctx, tx + 10, 191, tx + 3, 186)
-    strokeLine(ctx, tx + 10, 188, tx + 17, 183)
-    ctx.beginPath()
-    ctx.arc(tx + 52, 204, 7, Math.PI, Math.PI * 2)
-    ctx.stroke()
-  }
-  // 远景飞鸟简笔 V（确定性视差装饰）
-  ctx.globalAlpha = 0.4
-  strokeStyle(ctx, COLORS.grassDark, 1.2)
-  for (let i = 0; i < levelWidth / 260 + 2; i++) {
-    const bx = i * 260 - cameraX * 0.25 + 40
-    const by = 70 + (i % 3) * 18
-    if (bx > -20 && bx < GAME_WIDTH + 20) {
-      ctx.beginPath()
-      ctx.moveTo(bx - 6, by)
-      ctx.quadraticCurveTo(bx - 3, by - 4, bx, by)
-      ctx.quadraticCurveTo(bx + 3, by - 4, bx + 6, by)
-      ctx.stroke()
-    }
-  }
-  ctx.restore()
+export function drawBackground(ctx, cameraX, levelWidth, frame = 0) {
+  drawThemeBackground(ctx, 'jungle', cameraX, levelWidth, frame)
 }
 
 // === 菜单简笔半身像 (56x84) ===

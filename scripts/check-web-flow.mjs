@@ -5,7 +5,7 @@
 //   A. 关卡快照: loadLevel 开头保存, 字段完整
 //   B. retryLevel: 深拷贝 -> loadLevel -> 覆盖 -> playing
 //   C. 防刷分: 同关反复加分->死亡->重试, 分数/命数/武器/1UP 档位恒等于快照
-//   D. returnToMenu: 停止 BGM + 释放按键 + state='menu' (raf 不重启)
+//   D. returnToMenu: 切换菜单 BGM + 释放按键 + state='menu' (raf 不重启)
 //   E. 键盘分流: R(重试本关) / M(返回菜单) / Enter(重新开始); Victory 下 R 无效
 //   F. 1UP 阶梯 [10000,20000,25000] + 封顶 6
 //   G. 音频 resumeMusic 三态: 暂停续播 / 未播起播 / 已在播 no-op
@@ -172,13 +172,16 @@ async function main() {
   console.log('\n=== D. returnToMenu ===')
   {
     const g = mk()
+    check('开机菜单态自动播放 BGM', g.state === 'menu' && g.audio.musicTimer !== null,
+      `state=${g.state} timer=${g.audio.musicTimer}`)
     g.startGame()
     g.setState('paused')
     const rafBefore = g.rafId
     g.returnToMenu()
     check('state 变为 menu', g.state === 'menu', g.state)
     check('raf 未重启 (句柄不变)', g.rafId === rafBefore, `${rafBefore} -> ${g.rafId}`)
-    check('BGM 已停止', g.audio.musicTimer === null, String(g.audio.musicTimer))
+    check('返回菜单后菜单 BGM 在播', g.audio.musicTimer !== null && g.audio.musicPaused === false,
+      `timer=${g.audio.musicTimer} paused=${g.audio.musicPaused}`)
     check('按键已释放', g.input.state.left === false && g.input.state.jump === false)
 
     // 结算态返回菜单
@@ -298,6 +301,22 @@ async function main() {
     g.setState('victory')
     g.resume()
     check('结算态 resume 不起 BGM', a.musicTimer === null, String(a.musicTimer))
+
+    // 浏览器自动播放策略: 上下文 suspended 时只标记待播, 解锁后自动起播
+    const gc = mk()
+    const ac = gc.audio
+    ac.stopMusic()
+    ac.ctx.state = 'suspended'
+    ac.startMusic()
+    check('音频未解锁时不提前排音序 (无叠音)',
+      ac.musicTimer === null && ac.musicPending === true,
+      `timer=${ac.musicTimer} pending=${ac.musicPending}`)
+    ac.ctx.state = 'running'
+    ac.onAudioUnlocked()
+    check('音频解锁后待播 BGM 自动起播',
+      ac.musicTimer !== null && ac.musicPending === false,
+      `timer=${ac.musicTimer} pending=${ac.musicPending}`)
+    gc.stop()
   }
 
   console.log('\n=== H. 8 关与多部位 Boss ===')
@@ -537,18 +556,39 @@ async function main() {
     g.startAtLevel(7)
     check('L7 Boss HP = 27 (原 18)', g.bosses[0].maxHp === 27, `${g.bosses[0].maxHp}`)
 
-    // 首关首个 M 武器箱贴地, 一路向右即可拾取
+    // 首关首个 M 补给舱从空中掠过 (魂斗罗式), 击落后掉落武器道具
     g.startAtLevel(1)
-    const first = g.level.data.powerUps.find(p => p.letter === 'M')
-    check('首关首个 M 武器箱贴地 (y ≥ 190)', first && first.y >= 190, String(first && first.y))
+    const pod = g.supplyPods.find(p => p.letter === 'M')
+    check('首关首个 M 补给舱在空中飞行 (baseY < 190)', !!pod && pod.baseY < 190, String(pod && pod.baseY))
+    check('首关生成空中 M 补给舱', !!pod && g.powerUps.length === 0, `pods=${g.supplyPods.length}`)
     g.input.state.right = true
     g.input.state.shoot = true
-    let picked = false
+    let shotDown = false
     for (let i = 0; i < 180; i++) {
       g.update()
-      if (g.player.weapon !== 'N') { picked = true; break }
+      if (!pod.alive) { shotDown = true; break }
     }
-    check('一路向右 + 射击可拿到 M (无需刻意跳跃)', picked && g.player.weapon === 'M', g.player.weapon)
+    check('一路向右 + 射击可击落首个 M 补给舱', shotDown, shotDown ? '' : '舱体仍存活')
+    const drop = g.powerUps.find(p => p.letter === 'M')
+    check('击落补给舱后掉落 M 武器道具', !!drop, `powerUps=${g.powerUps.length}`)
+    check('掉落武器道具留存时间 ≥ 30 秒 (1800 帧)', !!drop && drop.life > 1700, String(drop && drop.life))
+    // 拾取掉落的 M 道具 (站到道具位置即可拾取)
+    let picked = false
+    if (drop) {
+      for (let i = 0; i < 60; i++) {
+        g.input.state.right = false
+        g.input.state.shoot = false
+        g.update()
+        if (drop.onGround) break
+      }
+      g.player.x = drop.x
+      g.player.y = drop.y
+      g.player.vx = 0
+      g.player.vy = 0
+      g.update()
+      picked = g.player.weapon === 'M'
+    }
+    check('拾取掉落的 M 道具后切换为机枪', picked && g.player.weapon === 'M', g.player.weapon)
     g.stop()
   }
 

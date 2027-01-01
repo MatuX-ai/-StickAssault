@@ -1,11 +1,11 @@
 import { TILE } from '../constants.js'
 import { buildLevel, populateEnemies } from './buildLevel.js'
 
-// 第五关 - 机械基地: 重装甲扫讨车 + 高速反重力飞碟格鲁塔夫
+// 第五关 - 西伯利亚冻土基地: 重装甲扫讨车 + 高速反重力飞碟格鲁塔夫
 const COLS = 176
 export const LEVEL5 = buildLevel({
   cols: COLS,
-  theme: 'desert',
+  theme: 'siberia',
   pits: [[36, 3], [92, 3], [138, 3]],
   highGrounds: [[52, 58, 12], [110, 116, 12]],
   platforms: [[24, 28], [64, 68], [100, 104], [132, 136], [154, 160]],

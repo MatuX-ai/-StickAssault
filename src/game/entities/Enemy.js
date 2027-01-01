@@ -389,9 +389,8 @@ export class Enemy {
         Math.abs(player.y - this.y) < 120) {
       const bx = this.dir > 0 ? this.x + this.w + 4 : this.x - 8
       const by = this.y + 13
-      // 机甲炮弹: **会飞行的实体弹** (type='mechball'), 撞地形消失。
-      // 原实现用 'fireball' —— 那是玩家喷火武器的**瞬时扇形判定** (不移动),
-      // 导致机甲的炮弹原地生成立即消失, 表现为"机器人不打子弹"。
+      // 机甲炮弹: **会飞行的实体弹** (type='mechball'), 撞地形消失, 可被玩家子弹抵消。
+      // 不复用玩家的火焰流 'fireball', 以区分敌方弹道与判定。
       spawnBullet(bx, by, this.dir * 4, -0.6, '#fc4c28', 'mechball', false)
       this.fireTimer = this.fireInterval
       audio.fireball()
@@ -458,7 +457,8 @@ export class Enemy {
     audio.hit()
     if (this.hp <= 0) {
       this.alive = false
-      if (this.type === 'mech' || this.type === 'deepmech') {
+      // 炮台/机甲/章鱼等机械类被击毁时播完整爆炸声 (原炮台只播 enemyDie, 听感像放屁)
+      if (this.isExplosive) {
         audio.explosion()
         audio.enemyDie()
       } else if (this.type === 'mine') {
@@ -475,7 +475,7 @@ export class Enemy {
   kill(audio) {
     if (!this.alive) return
     this.alive = false
-    if (this.type === 'mech' || this.type === 'deepmech') {
+    if (this.isExplosive) {
       audio.explosion()
       audio.enemyDie()
     } else if (this.type === 'mine') {
@@ -484,6 +484,10 @@ export class Enemy {
     } else {
       audio.enemyDie()
     }
+  }
+
+  get isExplosive() {
+    return this.type === 'mech' || this.type === 'deepmech' || this.type === 'turret' || this.type === 'octopus'
   }
 
   // 受击闪白: 在精灵之上叠一层浅色轮廓 + 淡填充 (仅视觉, 不改碰撞/伤害)

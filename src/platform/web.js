@@ -232,8 +232,22 @@ export function createAudio() {
 
   // 浏览器自动播放策略: AudioContext 初始为 suspended, 必须由用户手势激活。
   // 这里监听首次任意用户交互, 一旦发生就尝试恢复, 避免"点了开始却没声音"。
+  // 恢复后通知 AudioSystem: 若有待播的菜单/战斗 BGM 立即起播。
+  const unlock = () => {
+    if (ctx && ctx.state === 'running' && audioBackend &&
+        typeof audioBackend.onAudioUnlocked === 'function') {
+      audioBackend.onAudioUnlocked()
+    }
+  }
   const kick = () => {
-    if (ctx && ctx.state === 'suspended') ctx.resume()
+    if (!ctx) return
+    if (ctx.state === 'suspended') {
+      const p = ctx.resume()
+      if (p && typeof p.then === 'function') p.then(unlock).catch(() => {})
+      else unlock()
+    } else {
+      unlock()
+    }
   }
   const gestureEvents = ['pointerdown', 'keydown', 'touchstart']
   const attachGesture = () => {
@@ -253,7 +267,7 @@ export function createAudio() {
       const Ctx = window.AudioContext || window.webkitAudioContext
       ctx = new Ctx()
       master = ctx.createGain()
-      master.gain.value = 0.35
+      master.gain.value = 0.55
       master.connect(ctx.destination)
       attachGesture()
     },
@@ -263,7 +277,10 @@ export function createAudio() {
       if (ctx && ctx.state === 'suspended') {
         const p = ctx.resume()
         // resume() 返回 Promise: 失败时静默, 不影响游戏逻辑
-        if (p && typeof p.catch === 'function') p.catch(() => {})
+        if (p && typeof p.then === 'function') p.then(unlock).catch(() => {})
+        else unlock()
+      } else {
+        unlock()
       }
     },
     dispose() {
