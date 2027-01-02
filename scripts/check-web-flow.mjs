@@ -633,6 +633,31 @@ async function main() {
 
   console.log('\n=== Z. Service Worker 缓存版本 (发布后用户必须拿到新代码) ===')
   {
+    // 构建产物一致性: index.html 引用的 bundle 必须真实存在。
+    // 若引用了已删除的旧 bundle, 浏览器会报
+    // "Failed to load module script: ... MIME type of text/html" (服务器回退到 index.html)。
+    const fs = await import('node:fs')
+    const path = await import('node:path')
+    const { fileURLToPath } = await import('node:url')
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+    const distDir = path.join(root, 'dist')
+    const htmlPath = path.join(distDir, 'index.html')
+    if (fs.existsSync(htmlPath)) {
+      const html = fs.readFileSync(htmlPath, 'utf-8')
+      const refs = [...html.matchAll(/assets\/[A-Za-z0-9_.-]+\.(?:js|css)/g)].map(m => m[0])
+      check('dist/index.html 引用了构建产物', refs.length > 0, refs.join(','))
+      for (const ref of refs) {
+        check(`dist/${ref} 存在 (无悬空引用)`, fs.existsSync(path.join(distDir, ref)), ref)
+      }
+      // dist/assets 下不应残留未被 index.html 引用的旧 bundle (发布后旧 SW 可能命中)
+      const assetsDir = path.join(distDir, 'assets')
+      if (fs.existsSync(assetsDir)) {
+        const stale = fs.readdirSync(assetsDir).filter(f => !refs.includes('assets/' + f))
+        check('dist/assets 无未引用残留文件', stale.length === 0, stale.join(','))
+      }
+    }
+  }
+  {
     // 背景: 曾出现"接应载具声浪改完完全听不到" —— 根因是浏览器仍由旧 SW 控制,
     // 从旧缓存取到几周前的 bundle, 里面根本没有 startVehicle 方法。
     // 修复: 构建时自动注入唯一版本号 => sw.js 内容必变 => 浏览器必定更新 SW。

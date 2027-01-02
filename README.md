@@ -225,7 +225,7 @@ npm run audio:check
 - `sw.js` 内容随之改变 → 浏览器必定更新 SW → `skipWaiting` + `clients.claim()` 接管页面 → `activate` 阶段清空所有旧缓存
 - 缓存只写 HTML，带内容哈希的 JS/CSS 永不缓存（避免旧 bundle 命中）
 
-回归用例见 `npm run test:webflow` 的 Z 组。
+回归用例见 `npm run test:webflow` 的 Z 组（另含构建产物一致性检查：`index.html` 引用的 bundle/CSS 必须存在、`dist/assets` 无未引用残留 —— 悬空引用会让浏览器报「Failed to load module script: MIME type of text/html」）。
 
 ### 场景主题一览
 

@@ -8,7 +8,7 @@
 // 页面加载的仍是几周前的旧 bundle, 里面根本没有 startVehicle 方法)。
 // 自动递增版本号 => sw.js 内容必变 => 浏览器必定更新 SW => skipWaiting +
 // clients.claim() 接管页面 => activate 阶段清掉所有旧缓存。
-const CACHE_NAME = 'stick-assault-myechlgk';
+const CACHE_NAME = 'stick-assault-myecxuwc';
 
 // SW 作用域 = 其所在目录, 因此 './' 即作用域根, 天然兼容子路径部署
 const ASSETS_TO_CACHE = [
