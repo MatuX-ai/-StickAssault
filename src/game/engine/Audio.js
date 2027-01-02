@@ -543,16 +543,70 @@ export class AudioSystem {
         oscs.push(lfo)
       }
       chop.connect(gain)
-      // 引擎体: 受节律调制的层 (机械感来源) + 稳定泛音层 (chop: false)
+      // 引擎体: 每层可用 chopDepth 指定节律深度, vibrato 指定频率抖动,
+      // dirty 指定混入噪声的比例。
+      //
+      // dirty 最关键: 任何纯振荡器都是极窄带源 (实测单独渲染时
+      // 正弦/三角 Q≈140~149dB, 锯齿 Q≈57~81dB), 叠加后仍是尖锐单音高
+      // -> 人耳听到的是"嗡嗡"。混入噪声把峰填宽, 才有真实机械的粗糙感。
+      // **每层必须用独立的噪声 buffer** —— 若多层共用同一个 buffer,
+      // 它们的噪声完全相关, 叠加后反而会形成窄带成分 (实测浏览器端
+      // 最大 bin 占比 10.67%, 而离线端每层独立随机源只有 0.37%)。
+      const dirtyBuffers = []
+      const newDirtyBuffer = () => {
+        const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate || 44100), ctx.sampleRate || 44100)
+        const dd = b.getChannelData(0)
+        for (let i = 0; i < dd.length; i++) dd[i] = Math.random() * 2 - 1
+        dirtyBuffers.push(b)
+        return b
+      }
+      const mixDirty = (layer, target) => {
+        if (!(layer.dirty > 0)) return
+        const dsrc = ctx.createBufferSource()
+        dsrc.buffer = newDirtyBuffer()
+        dsrc.loop = true
+        const dg = ctx.createGain()
+        dg.gain.value = layer.vol * layer.dirty
+        dsrc.connect(dg)
+        dg.connect(target)
+        dsrc.start()
+        sources.push(dsrc)
+      }
       for (const layer of spec.body) {
-        if (layer.chop === false) mkOsc(layer.freq, layer.type, layer.vol, gain)
-        else mkOsc(layer.freq, layer.type, layer.vol, chop)
+        const target = (layer.chopDepth === undefined || layer.chopDepth > 0) ? chop : gain
+        let osc = null
+        if (layer.vibrato) {
+          osc = ctx.createOscillator()
+          osc.type = layer.type
+          osc.frequency.value = layer.freq
+          const vLfo = ctx.createOscillator()
+          vLfo.type = 'sine'
+          vLfo.frequency.value = layer.vibrato
+          const vGain = ctx.createGain()
+          vGain.gain.value = layer.freq * (layer.vibratoDepth || 0.01)
+          vLfo.connect(vGain)
+          vGain.connect(osc.frequency)
+          vLfo.start()
+          oscs.push(vLfo)
+        }
+        if (osc) {
+          const g = ctx.createGain()
+          g.gain.value = layer.vol
+          osc.connect(g)
+          g.connect(target)
+          osc.start()
+          oscs.push(osc)
+        } else {
+          mkOsc(layer.freq, layer.type, layer.vol, target)
+        }
+        mixDirty(layer, target)
       }
       // 涡轮啸叫 / 空化声: 以较浅深度参与节律 (保留持续感, 但不掩盖机械拍击)
       for (const layer of spec.whine) {
         const wd = layer.chopDepth || 0
         if (wd <= 0) {
           mkOsc(layer.freq, layer.type, layer.vol, gain)
+          mixDirty(layer, gain)
           continue
         }
         // 同样是"调制路径": LFO → WaveShaper → wchop.gain
@@ -575,15 +629,18 @@ export class AudioSystem {
         }
         wchop.connect(gain)
         mkOsc(layer.freq, layer.type, layer.vol, wchop)
+        mixDirty(layer, wchop)
       }
       // 循环气流/水流噪声
       // **默认不接 chop**: 被斩波调制的宽带噪声会变成"周期性嘶-嘶脉冲",
       // 听感是电流而不是气流。spec 显式声明 chop: true 才参与调制。
+      // **每层独立 buffer**: 多层共用同一 buffer 时噪声完全相关, 叠加后会
+      // 形成窄带成分 (实测浏览器端最大 bin 占比 12%, 独立后接近离线端 0.4%)。
       const sr = ctx.sampleRate || 44100
-      const buf = ctx.createBuffer(1, Math.floor(sr), sr)
-      const data = buf.getChannelData(0)
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
       for (const nl of spec.noise) {
+        const buf = ctx.createBuffer(1, Math.floor(sr), sr)
+        const data = buf.getChannelData(0)
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
         const src = ctx.createBufferSource()
         src.buffer = buf
         src.loop = true

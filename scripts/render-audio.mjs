@@ -33,6 +33,12 @@ const EPS = 0.0001
 const VEHICLE_GAIN = 2.6
 
 // ---------------------------------------------------------------- 波形生成
+// 确定性噪声源 (供"脏"振荡器使用; 用固定种子保证每次渲染结果一致)
+let dirtySeed = 987654321
+function dirtyRnd() {
+  dirtySeed = (dirtySeed * 1664525 + 1013904223) % 4294967296
+  return dirtySeed / 4294967296 * 2 - 1
+}
 function wave(type, phase) {
   const t = phase % 1
   switch (type) {
@@ -45,7 +51,7 @@ function wave(type, phase) {
 }
 
 // 振荡器: 频率随时间指数变化 (与 Web Audio exponentialRampToValueAtTime 一致)
-function renderOsc(buf, startSample, durSec, type, freqFrom, freqTo, vol, whenSec = 0, sustain = false, chop = null) {
+function renderOsc(buf, startSample, durSec, type, freqFrom, freqTo, vol, whenSec = 0, sustain = false, chop = null, vibrato = null, dirty = 0) {
   const start = Math.round(whenSec * SAMPLE_RATE)
   const n = Math.round(durSec * SAMPLE_RATE)
   let phase = 0
@@ -54,7 +60,14 @@ function renderOsc(buf, startSample, durSec, type, freqFrom, freqTo, vol, whenSe
     if (idx < 0 || idx >= buf.length) continue
     const t = i / SAMPLE_RATE
     // 频率指数插值
-    const f = freqTo * Math.pow(freqFrom / freqTo, 1 - Math.min(1, t / durSec))
+    let f = freqTo * Math.pow(freqFrom / freqTo, 1 - Math.min(1, t / durSec))
+    // 频率抖动 (vibrato): 真实机械的音高总在轻微波动。
+    // 静态纯音叠合会产生"锁定"的蜂鸣感, 抖动打破锁定 => 粗糙有颗粒感。
+    if (vibrato) {
+      const rate = vibrato.rate || 6
+      const depth = vibrato.depth || 0.01
+      f *= 1 + Math.sin(2 * Math.PI * rate * t) * depth
+    }
     phase += f / SAMPLE_RATE
   let env
   if (sustain) {
@@ -69,7 +82,12 @@ function renderOsc(buf, startSample, durSec, type, freqFrom, freqTo, vol, whenSe
   }
   // 机械节律调制 (拍击包络): 与 Web 端 WaveShaper 同一数学定义
   if (chop) env *= chopGain(t * chop.rate, chop.depth)
-  buf[idx] += wave(type, phase) * vol * env
+  // "脏"振荡器: 叠加少量白噪, 让纯音带毛刺。
+  // 关键: 任何纯振荡器都是极窄带源 (实测 Q≈57~149dB), 叠加后仍是尖锐单音高
+  // -> 听感"嗡嗡"。混入噪声后峰被填宽, 才有真实机械的粗糙感。
+  let s = wave(type, phase) * vol * env
+  if (dirty > 0) s += dirtyRnd() * dirty * vol * env
+  buf[idx] += s
   }
 }
 
@@ -276,13 +294,14 @@ function renderVehicleEngine(key) {
   for (const layer of spec.body) {
     const lChop = layer.chopDepth === undefined ? chop
       : (layer.chopDepth > 0 ? { rate, depth: layer.chopDepth } : null)
-    renderOsc(buf, 0, dur, layer.type, layer.freq, layer.freq, layer.vol, 0, true, lChop)
+    const lVib = layer.vibrato ? { rate: layer.vibrato, depth: layer.vibratoDepth || 0.01 } : null
+    renderOsc(buf, 0, dur, layer.type, layer.freq, layer.freq, layer.vol, 0, true, lChop, lVib, layer.dirty || 0)
   }
   // 涡轮啸叫 / 空化声: 以较浅深度参与节律 (保留持续感, 但不掩盖机械拍击)
   for (const layer of spec.whine) {
     const wd = layer.chopDepth || 0
     const wchop = wd > 0 ? { rate, depth: wd } : null
-    renderOsc(buf, 0, dur, layer.type, layer.freq, layer.freq, layer.vol, 0, true, wchop)
+    renderOsc(buf, 0, dur, layer.type, layer.freq, layer.freq, layer.vol, 0, true, wchop, null, layer.dirty || 0)
   }
   // 循环气流/水流噪声
   // **默认不做节律调制**: 被斩波调制的宽带噪声会变成"周期性嘶-嘶脉冲",

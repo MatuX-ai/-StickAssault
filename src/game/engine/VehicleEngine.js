@@ -40,87 +40,99 @@ export function buildChopCurve(depth, n = 1024) {
 export const VEHICLE_ENGINES = {
   // === 接应载具引擎声 (音色真源) ===
   //
-  // 踩过的坑与结论 (三轮调音):
-  //   1. **禁止 2kHz 以上宽带噪声** —— 那是电弧/电流的典型频段, 听感就是"电流声";
-  //      气流一律低通压到 1200Hz 以下。
-  //   2. **噪声不要深度参与 chop 调制** —— 被斩波调制的宽带噪声会变成
+  // 五轮调音踩过的坑与结论 (每一条都由实测数据支撑):
+  //   1. **禁止 2kHz 以上宽带噪声** —— 那是电弧/电流的典型频段, 听感是"电流声";
+  //      气流一律低通压到 1300Hz 以下。
+  //   2. **噪声不要深度参与 chop 调制** —— 被深度斩波调制的宽带噪声会变成
   //      "周期性嘶-嘶脉冲", 听感仍是电流。噪声只做很浅的调制 (≤0.3)。
   //   3. **机械感来自中频共振体 (250~520Hz) 被拍击**, 不是来自低频, 也不是
   //      来自高频噪声 —— 低频段的包络起伏人耳几乎感知不到, 中频段才"有劲"。
   //   4. **节律速率要落在"能听出快慢"的范围** (5~15Hz): 太快 (>18Hz) 变成颤音,
   //      太慢 (<4Hz) 变成脉冲。
   //   5. **主体不能压在 20~120Hz** —— 手机小喇叭还原不了, 会变成"闷嗡"。
+  //   6. **"嗡嗡"(蜂鸣)的真正根因: 纯振荡器本身就是极窄带源**。
+  //      实测每层单独渲染的锐度: 正弦/三角 Q≈140~149dB, 锯齿 Q≈57~81dB,
+  //      方波 Q≈81dB —— 全是尖锐的单频峰, 无论怎么失谐叠加仍是"几个单音高",
+  //      听起来就是嗡嗡。
+  //      => **必须让噪声成为主体, 纯音只做很轻的骨架**。
+  //      真实机械声的粗糙感来自"持续气流噪声 + 瞬态冲击", 纯音只是体量感。
+  //   7. **纯音层要用锯齿波** (富含谐波, 听感接近噪声), 不要用正弦/三角波
+  //      (近乎纯音, 最尖锐)。
+  //   8. **加频率抖动 (vibrato)** —— 真实机械的音高总在轻微波动, 静态纯音
+  //      一旦叠合必然产生"锁定"的蜂鸣感; 抖动打破锁定 => 有颗粒感。
   //
-  // 直升机: 旋翼 12Hz 叶片拍击 + 机体共振 + 柔和涡轮
+  // 直升机: 旋翼 12Hz 叶片拍击 + 宽频下洗气流(主体) + 轻骨架
   helicopter: {
     dur: 1.0,
     chop: { rate: 12, depth: 0.86 },
     body: [
-      // 中频共振体 (受强节律调制 -> 叶片拍击的"有劲"起伏)
-      { freq: 262, type: 'sawtooth', vol: 0.24 },
-      { freq: 349, type: 'square', vol: 0.14 },
-      { freq: 523, type: 'triangle', vol: 0.09 },
-      // 低频重量感 (少量, 浅调制)
-      { freq: 131, type: 'triangle', vol: 0.11, chopDepth: 0.35 }
+      // 骨架层: 锯齿波 (富含谐波), 音量克制
+      { freq: 127, type: 'sawtooth', vol: 0.11, dirty: 0.55 },
+      { freq: 173, type: 'sawtooth', vol: 0.08, dirty: 0.55 },
+      { freq: 241, type: 'sawtooth', vol: 0.05, dirty: 0.55 },
+      { freq: 349, type: 'sawtooth', vol: 0.03, dirty: 0.55, vibrato: 7, vibratoDepth: 0.014 }
     ],
     whine: [
-      // 涡轮体: 三角波柔和, 浅调制 (避免尖锐锯齿带来的电流感)
-      { freq: 784, type: 'triangle', vol: 0.10, chopDepth: 0.15 },
-      { freq: 1046, type: 'triangle', vol: 0.05, chopDepth: 0.15 }
+      // 涡轮: 锯齿 (不用三角波, 三角波太纯太尖)
+      { freq: 713, type: 'sawtooth', vol: 0.05, chopDepth: 0.15, dirty: 0.5 },
+      { freq: 379, type: 'sawtooth', vol: 0.03, chopDepth: 0.15, dirty: 0.5 }
     ],
     noise: [
-      // 下洗气流: 低通压住, 浅调制
-      { freq: 700, type: 'lowpass', vol: 0.15, chopDepth: 0.25 },
-      { freq: 1100, type: 'lowpass', vol: 0.04, chopDepth: 0.25 }
+      // **主体**: 宽频下洗气流 + 旋翼湍流 (低通压住, 浅调制)
+      { freq: 900, type: 'lowpass', vol: 0.34, chopDepth: 0.28 },
+      { freq: 1400, type: 'lowpass', vol: 0.14, chopDepth: 0.28 },
+      { freq: 420, type: 'lowpass', vol: 0.20, chopDepth: 0.28 }
     ],
     // 叶片拍击瞬态: 闷区, 避免电弧感
-    slap: { freq: 950, q: 0.8, vol: 0.24, decay: 0.022 }
+    slap: { freq: 950, q: 0.8, vol: 0.30, decay: 0.022 }
   },
-  // 深潜艇: 螺旋桨 5Hz 慢涌 + 船体共振 + 声呐提示音
+  // 深潜艇: 螺旋桨 5Hz 慢涌 + 水体涌动(主体) + 声呐提示音
   submarine: {
     dur: 1.0,
     chop: { rate: 5, depth: 0.72 },
     body: [
-      // 潜艇走"水下低频涌动"路线 (与直升机的高频拍击明确区分)
-      { freq: 147, type: 'sawtooth', vol: 0.17 },
-      { freq: 220, type: 'triangle', vol: 0.14 },
-      { freq: 294, type: 'square', vol: 0.10 },
-      { freq: 74, type: 'sine', vol: 0.13 }
+      // 骨架: 锯齿波
+      { freq: 83, type: 'sawtooth', vol: 0.11, dirty: 0.55 },
+      { freq: 118, type: 'sawtooth', vol: 0.09, dirty: 0.55 },
+      { freq: 191, type: 'sawtooth', vol: 0.05, dirty: 0.55 },
+      { freq: 271, type: 'sawtooth', vol: 0.03, dirty: 0.55, vibrato: 4, vibratoDepth: 0.016 }
     ],
     whine: [
-      // 水下空化 (中频, 比柴油机柔和、比直升机低沉)
-      { freq: 370, type: 'triangle', vol: 0.09, chopDepth: 0.18 },
-      { freq: 554, type: 'sine', vol: 0.05, chopDepth: 0.18 }
+      { freq: 331, type: 'sawtooth', vol: 0.04, chopDepth: 0.18, dirty: 0.5 },
+      { freq: 229, type: 'sawtooth', vol: 0.03, chopDepth: 0.18, dirty: 0.5 }
     ],
     noise: [
-      { freq: 620, type: 'lowpass', vol: 0.15, chopDepth: 0.22 },
-      { freq: 1050, type: 'lowpass', vol: 0.03, chopDepth: 0.22 }
+      // **主体**: 水体涌动 + 气泡
+      { freq: 780, type: 'lowpass', vol: 0.30, chopDepth: 0.24 },
+      { freq: 1200, type: 'lowpass', vol: 0.10, chopDepth: 0.24 },
+      { freq: 380, type: 'lowpass', vol: 0.22, chopDepth: 0.24 }
     ],
-    slap: { freq: 520, q: 1.0, vol: 0.18, decay: 0.05 },
+    slap: { freq: 520, q: 1.0, vol: 0.20, decay: 0.05 },
     // 声呐 ping (水下识别度, 每次循环一次)
     ping: { freq: 1180, vol: 0.20, decay: 0.16, at: 0.5 }
   },
-  // 步行战车: 柴油机 14Hz 活塞行程 + 排气轰鸣 + 金属敲击
+  // 步行战车: 柴油机 14Hz 活塞行程 + 排气轰鸣(主体) + 金属敲击
   walker: {
     dur: 1.0,
     chop: { rate: 14, depth: 0.88 },
     body: [
-      // 活塞中频体 (柴油机的"哒哒"感)
-      { freq: 233, type: 'sawtooth', vol: 0.20 },
-      { freq: 349, type: 'square', vol: 0.15 },
-      { freq: 466, type: 'triangle', vol: 0.09 },
-      { freq: 116, type: 'square', vol: 0.09, chopDepth: 0.35 }
+      // 骨架: 锯齿波 (柴油机的不规则 combustion)
+      { freq: 139, type: 'sawtooth', vol: 0.12, dirty: 0.6 },
+      { freq: 197, type: 'sawtooth', vol: 0.09, dirty: 0.6 },
+      { freq: 291, type: 'sawtooth', vol: 0.05, dirty: 0.6 },
+      { freq: 397, type: 'sawtooth', vol: 0.03, dirty: 0.6, vibrato: 9, vibratoDepth: 0.015 }
     ],
     whine: [
-      { freq: 660, type: 'triangle', vol: 0.09, chopDepth: 0.22 },
-      { freq: 880, type: 'triangle', vol: 0.05, chopDepth: 0.22 }
+      { freq: 457, type: 'sawtooth', vol: 0.05, chopDepth: 0.22, dirty: 0.55 },
+      { freq: 313, type: 'sawtooth', vol: 0.03, chopDepth: 0.22, dirty: 0.55 }
     ],
     noise: [
-      // 排气低频轰鸣 + 粗糙感
-      { freq: 620, type: 'lowpass', vol: 0.17, chopDepth: 0.26 },
-      { freq: 1000, type: 'lowpass', vol: 0.05, chopDepth: 0.26 }
+      // **主体**: 排气轰鸣 + 粗糙气流
+      { freq: 1000, type: 'lowpass', vol: 0.30, chopDepth: 0.28 },
+      { freq: 1600, type: 'lowpass', vol: 0.12, chopDepth: 0.28 },
+      { freq: 520, type: 'lowpass', vol: 0.22, chopDepth: 0.28 }
     ],
-    slap: { freq: 780, q: 0.9, vol: 0.28, decay: 0.02 }
+    slap: { freq: 780, q: 0.9, vol: 0.30, decay: 0.02 }
   }
 }
 

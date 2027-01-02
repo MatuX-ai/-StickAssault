@@ -172,6 +172,12 @@ console.log('\n=== C. Web 端信号路径校验 (整流会导致"完全听不到
       return curve[Math.max(0, Math.min(cn - 1, i))]
     }
     const out = []
+    // 确定性噪声 (与离线端同思路: 混入纯音层填宽窄带峰)
+    let dseed = 987654321
+    const dRnd = () => {
+      dseed = (dseed * 1664525 + 1013904223) % 4294967296
+      return dseed / 4294967296 * 2 - 1
+    }
     for (let i = 0; i < 0.4 * SR2; i++) {
       const t = i / SR2
       const p = (t * spec.chop.rate) % 1
@@ -184,6 +190,8 @@ console.log('\n=== C. Web 端信号路径校验 (整流会导致"完全听不到
           : l.type === 'triangle' ? (ph < 0.5 ? ph * 4 - 1 : 3 - ph * 4)
           : Math.sin(2 * Math.PI * l.freq * t)
         sig += w * l.vol
+        // 混入噪声 (dirty): 纯音层变"脏", 填宽窄带峰, 消除"嗡嗡"
+        if (l.dirty > 0) sig += dRnd() * l.vol * l.dirty
       }
       sig *= chopVal
       for (const l of spec.whine) {
@@ -193,6 +201,7 @@ console.log('\n=== C. Web 端信号路径校验 (整流会导致"完全听不到
           : l.type === 'sine' ? Math.sin(2 * Math.PI * l.freq * t)
           : (ph * 2 - 1)
         sig += w * l.vol * (wd > 0 ? shaper(p * 2 - 1) : 1)
+        if (l.dirty > 0) sig += dRnd() * l.vol * l.dirty
       }
       let v = sig * 0.98 * 0.9 * VG
       v = softLimit(v)
@@ -249,7 +258,111 @@ console.log('\n=== D. 电流声诊断 (用户反馈"听到的是电流声") ==='
   }
 }
 
-console.log('\n=== E. 三种载具音色互相区分 ===')
+console.log('\n=== E. 蜂鸣("嗡嗡")诊断: 谱平坦度 + 定义约束 ===')
+{
+  // "嗡嗡"= 蜂鸣 = 单一音高。判定用**谱平坦度** (几何均值/算术均值):
+  //   接近 1 => 宽带噪声 (真实机械声)
+  //   很低   => 能量集中在少数 bin (蜂鸣)
+  // 实测参考: 爆炸音 0.72 / 枪声 0.63 / 旧版载具 0.55 以下
+  //
+  // 根因 (实测): 任何纯振荡器单独渲染时都是极窄带源
+  //   (正弦/三角 Q≈140~149dB, 锯齿 Q≈57~81dB), 叠加后仍是尖锐单音高。
+  //   => 必须 (a) 噪声做主体, (b) 纯音层混入噪声 (dirty) 填宽峰。
+  function fftMag(re, im) {
+    const n = re.length
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1
+      for (; j & bit; bit >>= 1) j ^= bit
+      j ^= bit
+      if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]] }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = -2 * Math.PI / len
+      for (let i = 0; i < n; i += len) {
+        for (let k = 0; k < len / 2; k++) {
+          const c = Math.cos(ang * k), s = Math.sin(ang * k)
+          const ur = re[i + k], ui = im[i + k]
+          const vr = re[i + k + len / 2] * c - im[i + k + len / 2] * s
+          const vi = re[i + k + len / 2] * s + re[i + k + len / 2] * c
+          re[i + k] = ur + vr; im[i + k] = ui + vi
+          re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi
+        }
+      }
+    }
+  }
+  function spectralFlatness(d) {
+    const N = 8192
+    const re = new Float64Array(N), im = new Float64Array(N)
+    for (let i = 0; i < Math.min(N, d.length); i++) re[i] = d[i]
+    fftMag(re, im)
+    const mags = []
+    for (let i = 2; i < N / 2; i++) mags.push(Math.hypot(re[i], im[i]) / N)
+    const total = mags.reduce((a, b) => a + b, 0)
+    if (total <= 0) return 0
+    const logSum = mags.reduce((a, b) => a + Math.log(b + 1e-12), 0)
+    return Math.exp(logSum / mags.length) / (total / mags.length)
+  }
+  for (const [type, key] of Object.entries(VEHICLE_ENGINE_BY_TYPE)) {
+    const f = path.join(AUDIO_DIR, `${VEHICLE_SFX_NAMES[type]}.wav`)
+    if (!fs.existsSync(f)) continue
+    const d = loadWav(f)
+    const sf = spectralFlatness(d)
+    check(`${type} 谱平坦度 ${sf.toFixed(3)} ≥ 0.60 (宽带机械声, 非蜂鸣)`, sf >= 0.60, sf.toFixed(3))
+    // 定义约束: 纯音层必须混噪声 (dirty), 否则是窄带蜂鸣源
+    const spec = VEHICLE_ENGINES[key]
+    const pure = [...spec.body, ...spec.whine].filter(l => !(l.dirty > 0))
+    check(`${type} 所有纯音层都混入噪声 (dirty > 0, 填宽窄带峰)`, pure.length === 0,
+      pure.map(l => `${l.freq}Hz`).join(','))
+    // 噪声必须是主体 (纯音合计音量 < 噪声合计音量)
+    const bodyVol = spec.body.reduce((a, l) => a + l.vol, 0)
+    const whineVol = spec.whine.reduce((a, l) => a + l.vol, 0)
+    const noiseVol = spec.noise.reduce((a, l) => a + l.vol, 0)
+    check(`${type} 噪声为主体 (噪声 ${noiseVol.toFixed(2)} ≥ 纯音 ${(bodyVol + whineVol).toFixed(2)})`,
+      noiseVol >= bodyVol + whineVol,
+      `noise=${noiseVol.toFixed(2)} pure=${(bodyVol + whineVol).toFixed(2)}`)
+    // 纯音层之间不得成整数倍 (否则合成单音高)
+    const pureFreqs = spec.body.map(l => l.freq).sort((a, b) => a - b)
+    const base = pureFreqs[0]
+    let harmonic = false
+    for (const fr of pureFreqs.slice(1)) {
+      const ratio = fr / base
+      if (Math.abs(ratio - Math.round(ratio)) < 0.06) harmonic = true
+    }
+    check(`${type} 纯音层不成整数倍关系 (避免合成单音高)`, !harmonic,
+      pureFreqs.join('/'))
+  }
+}
+
+console.log('\n=== F. 浏览器端与离线端参数一致性 ===')
+{
+  // 两端必须用同一份参数, 否则用户在不同端听到的音色不同。
+  // 关键: Web 端每层独立的噪声 buffer (多层共用会让噪声相关, 叠加出窄带成分),
+  // 离线端每层独立随机种子。
+  const fs = await import('node:fs')
+  const path = await import('node:path')
+  const { fileURLToPath } = await import('node:url')
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+  const audioSrc = fs.readFileSync(path.join(root, 'src/game/engine/Audio.js'), 'utf-8')
+  const renderSrc = fs.readFileSync(path.join(root, 'scripts/render-audio.mjs'), 'utf-8')
+  check('Audio.js 支持 dirty (纯音层混噪声, 填宽窄带峰)', audioSrc.includes('layer.dirty'))
+  check('Audio.js 支持 vibrato (音高抖动, 打破蜂鸣锁定)', audioSrc.includes('layer.vibrato'))
+  check('Audio.js 每层独立噪声 buffer (避免噪声相关叠加)',
+    audioSrc.includes('newDirtyBuffer') && /src\.buffer = newDirtyBuffer\(\)/.test(audioSrc))
+  check('Audio.js 噪声层每层独立 buffer (避免相关叠加)',
+    /for \(const nl of spec\.noise\)[\s\S]{0,400}createBuffer/.test(audioSrc))
+  check('render-audio.mjs 支持 dirty', renderSrc.includes('layer.dirty'))
+  check('render-audio.mjs 支持 vibrato', renderSrc.includes('layer.vibrato'))
+  check('render-audio.mjs 噪声层独立随机种子', renderSrc.includes('seed += 137'))
+  // 定义层: 每个纯音层都必须 dirty > 0
+  let allDirty = true
+  for (const [k, spec] of Object.entries(VEHICLE_ENGINES)) {
+    const pure = [...spec.body, ...spec.whine].filter(l => !(l.dirty > 0))
+    if (pure.length) { allDirty = false }
+  }
+  check('全部纯音层都声明 dirty > 0', allDirty)
+}
+
+console.log('\n=== G. 三种载具音色互相区分 ===')
 {
   // 频谱指纹: 各频段能量比例互不相同
   const fingerprints = {}
