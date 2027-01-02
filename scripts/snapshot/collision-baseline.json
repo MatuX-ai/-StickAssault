@@ -4,7 +4,7 @@
     "seed": 20240601,
     "purpose": "visual-upgrade collision equivalence"
   },
-  "stateHash": "1e966161e7fcc8249c2ad5f192c52a21",
+  "stateHash": "f54ec42cc279b64f4985f625e659ebab",
   "balance": {
     "depth": 0,
     "maxDepth": 4,
@@ -42,7 +42,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -293,7 +293,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -544,7 +544,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -795,7 +795,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -1046,7 +1046,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -1297,7 +1297,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -1548,7 +1548,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -1799,7 +1799,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -2050,7 +2050,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -2301,7 +2301,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -2552,7 +2552,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -2803,7 +2803,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -3054,7 +3054,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -3305,7 +3305,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -3556,7 +3556,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -3807,7 +3807,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -4058,7 +4058,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -4309,7 +4309,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -4560,7 +4560,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -4811,7 +4811,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -5062,7 +5062,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -5313,7 +5313,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 110,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -5564,7 +5564,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 109,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -5815,7 +5815,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 108,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -6066,7 +6066,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 107,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -6317,7 +6317,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 106,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -6568,7 +6568,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 105,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -6819,7 +6819,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 104,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -7070,7 +7070,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 103,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -7321,7 +7321,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 102,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -7580,7 +7580,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 101,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -7839,7 +7839,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 100,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -8098,7 +8098,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 99,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -8357,7 +8357,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 98,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -8616,7 +8616,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 97,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -8875,7 +8875,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 96,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -9134,7 +9134,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 95,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -9393,7 +9393,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 94,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -9652,7 +9652,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 93,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -9911,7 +9911,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 92,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -10170,7 +10170,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 91,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -10429,7 +10429,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 90,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -10688,7 +10688,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 89,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -10947,7 +10947,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 88,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -11206,7 +11206,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 87,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -11465,7 +11465,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 86,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -11724,7 +11724,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 85,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -11983,7 +11983,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 84,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -12242,7 +12242,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 83,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -12501,7 +12501,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 82,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -12760,7 +12760,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 81,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -13019,7 +13019,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 80,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -13278,7 +13278,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 79,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -13537,7 +13537,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 78,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -13796,7 +13796,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 77,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -14055,7 +14055,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 76,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -14314,7 +14314,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 75,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -14573,7 +14573,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 74,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -14832,7 +14832,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 73,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -15091,7 +15091,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 72,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -15350,7 +15350,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 71,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -15609,7 +15609,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 70,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -15875,7 +15875,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 69,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -16141,7 +16141,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 68,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -16407,7 +16407,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 67,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -16673,7 +16673,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 66,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -16939,7 +16939,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 65,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -17205,7 +17205,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 64,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -17471,7 +17471,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 63,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -17737,7 +17737,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 62,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -18003,7 +18003,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 61,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -18269,7 +18269,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 60,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -18535,7 +18535,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 59,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -18801,7 +18801,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 58,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -19067,7 +19067,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 57,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -19333,7 +19333,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 56,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -19599,7 +19599,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 55,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -19865,7 +19865,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 54,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -20131,7 +20131,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 53,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -20397,7 +20397,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 52,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -20670,7 +20670,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 51,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -20943,7 +20943,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 50,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -21216,7 +21216,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 49,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -21489,7 +21489,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 48,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -21762,7 +21762,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 47,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -22035,7 +22035,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 46,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -22308,7 +22308,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 45,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -22581,7 +22581,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 44,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -22854,7 +22854,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 43,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -23127,7 +23127,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 42,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -23400,7 +23400,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 41,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -23673,7 +23673,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 40,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -23953,7 +23953,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 39,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -24233,7 +24233,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 38,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -24513,7 +24513,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 37,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -24793,7 +24793,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 36,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -25073,7 +25073,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 35,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -25353,7 +25353,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 34,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -25633,7 +25633,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 33,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -25913,7 +25913,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 32,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -26193,7 +26193,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 31,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -26473,7 +26473,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 30,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -26753,7 +26753,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 29,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -27033,7 +27033,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 28,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -27313,7 +27313,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 27,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -27593,7 +27593,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 26,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -27873,7 +27873,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 25,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -28160,7 +28160,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 24,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -28447,7 +28447,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 23,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -28734,7 +28734,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 22,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -29014,7 +29014,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 21,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -29294,7 +29294,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 20,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -29574,7 +29574,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 19,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -29854,7 +29854,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 18,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -30134,7 +30134,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 17,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -30414,7 +30414,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 16,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -30694,7 +30694,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 15,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -30974,7 +30974,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 14,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -31254,7 +31254,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 13,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -31534,7 +31534,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 12,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -31814,7 +31814,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 11,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -32094,7 +32094,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 10,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -32374,7 +32374,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 9,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -32654,7 +32654,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 8,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -32934,7 +32934,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 7,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -33214,7 +33214,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 6,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -33487,7 +33487,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 5,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -33760,7 +33760,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 4,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -34033,7 +34033,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 3,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -34306,7 +34306,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 2,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -34586,7 +34586,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 1,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -65339,5 +65339,5 @@
       }
     }
   ],
-  "hash": "fa29f18daa00eed11d7a5278095e98f5"
+  "hash": "8191e17fee73335d62b571e68582d69f"
 }

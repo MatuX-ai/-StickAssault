@@ -1,9 +1,13 @@
 import { TILE, GRENADE_ROLL_FRICTION } from '../constants.js'
 import { drawBullet } from '../engine/Sprites.js'
 
+// 全局递增 ID: 用于区分"同一发子弹" (受击无敌只免疫同一发子弹的重复结算)
+let bulletIdCounter = 0
+
 // 子弹 - 玩家或敌人发射
 export class Bullet {
   constructor(x, y, vx, vy, color, type, fromPlayer, extra = {}) {
+    this.id = ++bulletIdCounter
     this.x = x
     this.y = y
     this.vx = vx

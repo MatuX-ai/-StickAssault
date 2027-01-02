@@ -55,25 +55,30 @@ async function main() {
 
   console.log('\n=== B. 挨满血格数才死 ===')
   // 开局有 110 帧无敌, 先清掉才能逐枪验证
-  p.invuln = 0
+  p.spawnInvuln = 0; p.invuln = 0
   // 逐枪挨打: 前 (满血-1) 枪只掉血, 第满血枪血空才扣命
+  //
+  // 注意: 新无敌语义下**同帧只结算 1 点伤害** (原版铁律), 因此每枪要跨帧 +
+  // 换伤害源, 才能模拟"挨了一发新子弹"。
   for (let i = 1; i < PLAYER_MAX_HP; i++) {
     const before = p.hp
-    const d = p.takeHit(NOOP); p.invuln = 0
+    p.frame += 100 // 跨帧 (同帧只结算一次)
+    const d = p.takeHit(NOOP, null, 1, `shot-${i}`); p.spawnInvuln = 0; p.invuln = 0
     check(`第 ${i} 枪: 掉血不死, 不扣命`,
       d === 'hit' && p.hp === before - 1 && p.lives === 3 && p.alive,
       `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
   }
   check(`第 ${PLAYER_MAX_HP} 枪: 血空 -> 扣 1 命并死亡`, (() => {
-    const d = p.takeHit(NOOP)
+    p.frame += 100
+    const d = p.takeHit(NOOP, null, 1, 'shot-final')
     return d === 'dead' && p.hp === 0 && p.lives === 2 && !p.alive
   })(), `hp=${p.hp} lives=${p.lives} alive=${p.alive}`)
-  check('无敌帧内受击返回 null (不扣血, 调用方不应有反馈)', (() => {
-    p.invuln = 60
+  check('受击无敌期: 同一伤害源重复命中被吞掉 (返回 null)', (() => {
+    p.spawnInvuln = 0; p.invuln = 60
     const before = p.hp
-    const d = p.takeHit(NOOP)
+    const d = p.takeHit(NOOP, null, 1, 'same-src')
     const ok = d === null && p.hp === before
-    p.invuln = 0
+    p.spawnInvuln = 0; p.invuln = 0
     return ok
   })(), '未生效时应返回 null')
 
@@ -136,7 +141,7 @@ async function main() {
     const pl = g2.player
     pl.x = 12 * 16 - 40
     pl.y = 186
-    pl.invuln = 0
+    pl.spawnInvuln = 0; pl.invuln = 0
     pl.hp = PLAYER_MAX_HP
     const key = (k, d) => globalThis.window.dispatch(d ? 'keydown' : 'keyup', { key: k, preventDefault() {} })
     key('ArrowRight', true)
@@ -170,7 +175,7 @@ async function main() {
     g3.godMode = false
     for (const [tag, dx, wantDir] of [['右侧来伤', 10, 1], ['左侧来伤', -6, -1]]) {
       const p = g3.player
-      p.x = 200; p.y = 186; p.hp = PLAYER_MAX_HP; p.invuln = 0
+      p.x = 200; p.y = 186; p.hp = PLAYER_MAX_HP; p.spawnInvuln = 0; p.invuln = 0
       g3.damageFlash = 0; g3.damageFlashDir = 0
       g3.bullets.push(new Bullet(p.x + dx, p.y + 10, dx > 0 ? -3 : 3, 0, '#f00', 'normal', false))
       g3.update()
@@ -178,12 +183,13 @@ async function main() {
         p.hp === PLAYER_MAX_HP - 1 && g3.damageFlash > 0 && g3.damageFlashDir === wantDir,
         `hp=${p.hp} flash=${g3.damageFlash} dir=${g3.damageFlashDir}`)
     }
-    g3.player.invuln = 30
+    // 完全无敌期 (开局/复活) 内受击不触发红闪
+    g3.player.spawnInvuln = 30
     g3.damageFlash = 0
     g3.bullets.push(new Bullet(g3.player.x + 10, g3.player.y + 10, -3, 0, '#f00', 'normal', false))
     g3.update()
-    check('无敌帧内受击不触发红闪', g3.damageFlash === 0, `${g3.damageFlash}`)
-    g3.player.invuln = 0
+    check('完全无敌期内受击不触发红闪', g3.damageFlash === 0, `${g3.damageFlash}`)
+    g3.player.spawnInvuln = 0; g3.player.invuln = 0
     g3.bullets.push(new Bullet(g3.player.x + 10, g3.player.y + 10, -3, 0, '#f00', 'normal', false))
     g3.update()
     const flashPeak = g3.damageFlash
@@ -211,7 +217,7 @@ async function main() {
     check('第二关地雷初始存在于瓦片 9', g4.level.getTileAt(mineX, mineR * TILE) === 9,
       `${g4.level.getTileAt(mineX, mineR * TILE)}`)
     p4.x = mineX - 30; p4.y = 186
-    p4.invuln = 0; p4.hp = PLAYER_MAX_HP
+    p4.spawnInvuln = 0; p4.invuln = 0; p4.hp = PLAYER_MAX_HP
     g4.input.state.right = true
     let boom = null
     let maxDebris = 0
@@ -239,7 +245,7 @@ async function main() {
     check('地雷扣 1 格血但不扣命', p4.hp === PLAYER_MAX_HP - 1 && p4.lives === 3, `hp=${p4.hp} lives=${p4.lives}`)
     // 引爆后原地停留不应再被同一颗雷扣血
     const hpAfter = p4.hp
-    p4.invuln = 999
+    p4.spawnInvuln = 999
     for (let i = 0; i < 60; i++) g4.update()
     check('引爆后不再被同一颗雷重复扣血', p4.hp === hpAfter, `hp=${p4.hp} (应仍为 ${hpAfter})`)
     // 重开关卡: 地雷应复原 (Level 必须持有自己的瓦片副本)

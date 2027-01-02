@@ -341,7 +341,7 @@ export class Game {
     this.player.lives = prevLives
     this.player.weapon = prevWeapon
     this.player.variant = this.playerVariant
-    this.player.invuln = INVULN_FRAMES // 开局无敌约 1.83 秒
+    this.player.spawnInvuln = INVULN_FRAMES // 开局无敌约 1.83 秒 (完全免疫)
     this.resetCombo() // 每关从 0 开始, 不继承上一关连击
     // 检查点: 续关可指定恢复点, 否则为本关起点
     const cps = this.level.data.checkpoints || []
@@ -420,7 +420,7 @@ export class Game {
     p.y = saved.playerY
     p.vx = 0
     p.vy = 0
-    p.invuln = INVULN_FRAMES
+    p.spawnInvuln = INVULN_FRAMES
     // 还原快照基准, 防止反复重试刷分/刷续关
     this.levelStartSnapshot = { ...saved }
     this.setState('playing')
@@ -441,7 +441,7 @@ export class Game {
     this.player.weapon = DEFAULT_WEAPON
     this.player.x = cp.x
     this.player.y = cp.y
-    this.player.invuln = INVULN_FRAMES
+    this.player.spawnInvuln = INVULN_FRAMES
     this.setState('playing')
     this.audio.startMusic()
     this.emit()
@@ -573,7 +573,8 @@ export class Game {
     }
 
     // 玩家更新
-    if (this.godMode) this.player.invuln = 999
+    // GodMode: 完全免疫 (走 spawnInvuln, 与开局/复活无敌同语义)
+    if (this.godMode) this.player.spawnInvuln = 999
 
     this.player.update(this.input.state, this.level, this.audio, (x, y, vx, vy, c, t, fp, extra) => {
       // 激光不再取消旧光束: 每一发都是独立飞行的光束段, 可多段同时在途
@@ -637,7 +638,8 @@ export class Game {
         this.explosions.push(new Explosion(bx, by, true))
         this.spawnMineDebris(bx, by)
         this.audio.explosion()
-        const hitRes = this.player.takeHit(this.audio, 'oops')
+        // sourceKey: 地雷格坐标 (同一颗雷的多帧范围判定被吞掉)
+        const hitRes = this.player.takeHit(this.audio, 'oops', 1, `mine${hit.c},${hit.r}`)
         this.shake = hitRes === 'dead' ? 12 : 9
         if (hitRes === 'dead' || hitRes === 'hit') {
           this.flashDamageEdge(bx)
@@ -723,7 +725,8 @@ export class Game {
           const dx = this.player.x + this.player.w / 2 - (e.x + e.w / 2)
           const dy = this.player.y + this.player.h / 2 - (e.y + e.h / 2)
           if (dx * dx + dy * dy < 40 * 40) {
-            const res = this.player.takeHit(this.audio)
+            // sourceKey: 水雷实例标识
+            const res = this.player.takeHit(this.audio, null, 1, `wmine${e.id}`)
             if (res === 'dead' || res === 'hit') {
               this.flashDamageEdge(e.x + e.w / 2)
               if (res === 'dead') {
@@ -881,7 +884,9 @@ export class Game {
       if (this.aabb(b.x, b.y, b.w, b.h, this.player.x, this.player.y, this.player.w, this.player.h)) {
         b.dead = true
         // 受击: 掉血但没死时也给轻微反馈, 致死才播大爆炸
-        const res = this.player.takeHit(this.audio)
+        // sourceKey: 每发子弹独立标识 —— 受击无敌只免疫"同一发子弹"的重复
+        // 结算, 其他子弹/其他敌人照样扣血 (否则高密度火力下会被静默吞掉)
+        const res = this.player.takeHit(this.audio, null, 1, `b${b.id}`)
         if (res === 'dead' || res === 'hit') {
           this.flashDamageEdge(b.x + b.w / 2)
           if (res === 'dead') {
@@ -902,7 +907,8 @@ export class Game {
         ? e.getRects().some(r => this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, r.x, r.y, r.w, r.h))
         : this.aabb(this.player.x, this.player.y, this.player.w, this.player.h, e.x, e.y, e.w, e.h)
       if (touching) {
-        const res = this.player.takeHit(this.audio)
+        // sourceKey: 敌人实例标识 (同一敌人的持续接触被吞掉, 其他敌人可继续扣血)
+        const res = this.player.takeHit(this.audio, null, 1, `e${e.id}`)
         if (res === 'dead' || res === 'hit') {
           this.flashDamageEdge(e.x + e.w / 2)
           if (res === 'dead') {
@@ -1321,7 +1327,8 @@ export class Game {
       const pcx = this.player.x + this.player.w / 2
       const pcy = this.player.y + this.player.h / 2
       if (Math.hypot(pcx - cx, pcy - cy) <= R) {
-        const res = this.player.takeHit(this.audio)
+        // sourceKey: 爆炸中心坐标 (同一次爆炸的多帧判定被吞掉)
+        const res = this.player.takeHit(this.audio, null, 1, `exp${cx},${cy}`)
         if (res === 'dead' || res === 'hit') {
           this.flashDamageEdge(cx)
           if (res === 'dead') {

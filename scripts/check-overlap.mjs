@@ -48,7 +48,7 @@ async function main() {
     const p = g.player
     p.x = px; p.y = 12 * TILE
     p.vx = 0; p.vy = 0; p.onGround = true
-    p.invuln = 999; p.dir = dir; p.weapon = 'N'
+    p.spawnInvuln = 999; p.dir = dir; p.weapon = 'N'
     const e = g.enemies.find(x => x.type === 'frogman')
     e.x = p.x + dx; e.y = 208 - e.h
     e.spawnX = e.x; e.activated = false; e.fireTimer = 9999
@@ -82,7 +82,7 @@ async function main() {
   }
   {
     const { g, p } = setup(5, 1)
-    p.invuln = 0; p.hp = 3
+    p.spawnInvuln = 0; p.invuln = 0; p.hp = 3
     run(g, 2)
     check('重叠接触仍然结算伤害 (软分离不免除接触扣血)', p.hp < 3, `hp=${p.hp}`)
   }
@@ -123,7 +123,7 @@ async function main() {
     check('朝墙开枪不会误杀背后的敌人', e.alive, `alive=${e.alive}`)
 
     // 截图复现: 转身向右打被分离出来的青蛙兵
-    p.dir = 1; p.invuln = 999; p.fireTimer = 0
+    p.dir = 1; p.spawnInvuln = 999; p.fireTimer = 0
     run(g, 12)
     check('转身朝敌人开枪可击杀 (截图场景闭环)', !e.alive, `hp=${e.hp} alive=${e.alive}`)
   }

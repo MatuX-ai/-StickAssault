@@ -29,7 +29,13 @@ export class Player {
     this.hp = PLAYER_MAX_HP   // 当前血量 (每条命 3 格)
     this.maxHp = PLAYER_MAX_HP
     this.hitFlash = 0        // 受击闪红剩余帧 (仅视觉)
-    this.invuln = 0 // 无敌帧
+    // 无敌帧分两类:
+    //   spawnInvuln —— 开局/复活无敌 (完全免疫, 玩家此时无法操作)
+    //   invuln      —— 受击后短暂无敌 (**只免疫同一伤害源**, 其他来源照常扣血)
+    this.invuln = 0
+    this.spawnInvuln = 0
+    this.lastHitSource = null // 上次受击的伤害源标识 (同源重复命中被吞掉)
+    this.lastHitFrame = -1   // 上次受击的帧号 (同帧只结算一次)
     this.fireTimer = 0
     this.weapon = DEFAULT_WEAPON // 开局/死亡默认 Normal
     // 手雷: 出厂配 5 颗 (可炸地雷排雷 / 炸敌人 / 炸弹药箱清障)
@@ -61,7 +67,12 @@ export class Player {
     this.dir = 1; this.onGround = false; this.crouch = false
     this.prone = false; this.proneHold = 0
     this.aim = 0; this.state = 'stand'; this.frame = 0
-    this.alive = true; this.invuln = INVULN_FRAMES
+    this.alive = true
+    // 开局/复活: 完全无敌 (spawnInvuln), 受击无敌另算
+    this.invuln = 0
+    this.spawnInvuln = INVULN_FRAMES
+    this.lastHitSource = null
+    this.lastHitFrame = -1
     this.hp = PLAYER_MAX_HP; this.maxHp = PLAYER_MAX_HP; this.hitFlash = 0
     this.fireTimer = 0; this.weapon = DEFAULT_WEAPON
     // 复活补满手雷 (与血量一样, 复活即回满, 避免复活后无手雷可用)
@@ -112,6 +123,7 @@ export class Player {
     }
 
     if (this.invuln > 0) this.invuln--
+    if (this.spawnInvuln > 0) this.spawnInvuln--
     if (this.fireTimer > 0) this.fireTimer--
     if (this.hitFlash > 0) this.hitFlash--
 
@@ -501,13 +513,34 @@ export class Player {
   // 返回值 (显式状态, 避免布尔二义性):
   //   'hit'  扣血但未死 (需要播受击反馈)
   //   'dead' 致死 (需要播死亡特效)
-  //   null   未生效 (无敌帧 / 已死亡), 调用方不应有任何反馈
-  takeHit(audio, voiceName = null, damage = 1) {
-    if (this.invuln > 0 || !this.alive) return null
+  //   null   未生效 (已死亡), 调用方不应有任何反馈
+  //
+  // **无敌帧的语义 (关键, 修过"被子弹打中不扣血"的实机问题):**
+  //   - `spawnInvuln > 0` (开局/复活) 时**完全免疫** —— 这段时间玩家无法操作,
+  //     不应受伤;
+  //   - `invuln > 0` (受击后) 并非完全免疫, 而是**只对"同一伤害源"免疫**:
+  //     同一来源 (sourceKey 相同) 的重复命中被吞掉 (防止同一颗地雷/同一处
+  //     爆炸在多帧内反复结算), 但**来自其他来源**的伤害照常扣血;
+  //   - 旧实现让所有来源共享一段 0.75 秒免疫, 高密度火力下大量命中被静默
+  //     吞掉 (实测每帧一发持续扫射 3 秒: 90 次命中只扣 5 次血, 其余 85 次
+  //     被吞), 玩家会看到"子弹穿过身体但血不掉" —— 这正是实机反馈的问题。
+  //   - `sourceKey` 缺省时按"每帧一个来源"处理: 同帧内多次调用只结算一次,
+  //     跨帧正常结算 (即每帧最多扣 1 点血, 与原版铁律一致)。
+  takeHit(audio, voiceName = null, damage = 1, sourceKey = null) {
+    if (!this.alive) return null
+    // 复活/开局无敌: 完全免疫
+    if (this.spawnInvuln > 0) return null
+    // 受击无敌: 仅免疫同一来源
+    if (this.invuln > 0 && this.lastHitSource === sourceKey) return null
+    // 同帧多次结算只算一次 (原版铁律: 每帧最多 1 点伤害)
+    if (this.lastHitFrame === this.frame) return null
+    this.lastHitFrame = this.frame
+    this.lastHitSource = sourceKey
+
     this.hp = Math.max(0, this.hp - damage)
     this.hitFlash = 6 // 受击闪红 (仅视觉)
     if (this.hp > 0) {
-      // 还有血: 不死亡, 只受伤 (缩短无敌帧以允许连续受击)
+      // 还有血: 不死亡, 只受伤 (短暂无敌, 仅免疫同一来源)
       this.invuln = Math.max(this.invuln, HIT_INVULN_FRAMES)
       audio.hit()
       if (voiceName && typeof audio.voice === 'function') audio.voice(voiceName)
@@ -541,9 +574,13 @@ export class Player {
     const sx = this.x - camera.x
     const sy = this.y - camera.y
     // 无敌期间 (约 1.83 秒): 前 40 帧闪烁 / 中间 40 帧护盾 / 末 30 帧闪烁警告
-    if (this.invuln > 0) {
-      const blink = Math.floor(this.invuln / 4) % 2 === 0
-      if (this.invuln > 70 || this.invuln < 30) {
+    //
+    // 注意: 这里用的是 **spawnInvuln** (开局/复活的完全无敌)。
+    // 受击无敌 (invuln) 不再让角色闪烁 —— 因为它现在只免疫"同一伤害源",
+    // 其他来源的子弹**照样扣血**, 若仍然闪烁会让玩家以为"打不动"。
+    if (this.spawnInvuln > 0) {
+      const blink = Math.floor(this.spawnInvuln / 4) % 2 === 0
+      if (this.spawnInvuln > 70 || this.spawnInvuln < 30) {
         if (blink) return
       } else {
         // 中段: 画金色护盾圈

@@ -304,7 +304,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 102,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -565,7 +565,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 72,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -826,7 +826,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 42,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -1101,7 +1101,7 @@
           "weapon": "N",
           "lives": 3,
           "swimming": false,
-          "invuln": 12,
+          "invuln": 0,
           "deathTimer": 0
         },
         "enemies": [
@@ -2493,5 +2493,5 @@
     "e": 0,
     "f": 96
   },
-  "hash": "129a19595de86539d5d97a13d6fe2bf8"
+  "hash": "de0fd06b911873f42f90c42c0354af39"
 }

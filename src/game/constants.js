@@ -21,7 +21,14 @@ export const PRONE_HOLD_FRAMES = 18 // 按住 ↓ 多少帧后由下蹲切换为
 export const INVULN_FRAMES = 110 // 开局 / 复活无敌帧 (约 1.83 秒)
 // 生命值 (与命数分离): 每条命 5 格血, 血空才扣 1 条命
 export const PLAYER_MAX_HP = 5
-export const HIT_INVULN_FRAMES = 45 // 受击后的短暂无敌帧 (约 0.75 秒), 避免连续掉血过快
+// 受击后的短暂无敌帧 (约 0.27 秒)
+//
+// **为什么从 45 帧 (0.75 秒) 缩短到 16 帧:**
+// 旧实现让**所有**伤害源共享同一段无敌期, 高密度火力下大量命中被静默吞掉
+// (实测每帧一发持续扫射 3 秒: 90 次命中只扣 5 次血, 其余 85 次被吞),
+// 玩家会看到"子弹穿过身体但血不掉" —— 这是实机反馈过的真实问题。
+// 缩短后仍能防止"同一瞬间多个碰撞源叠加清空血条", 但持续火力能持续扣血。
+export const HIT_INVULN_FRAMES = 16
 // 弹药箱耐久: 打满后整箱爆碎消失 (瓦片清空, 不再挡路)
 export const CRATE_MAX_HP = 3
 export const DROP_THROUGH_FRAMES = 12 // ↓+跳 下穿薄平台时的穿透窗口

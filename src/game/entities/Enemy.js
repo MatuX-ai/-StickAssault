@@ -39,9 +39,13 @@ export function isHeavyVehicleType(type) {
 // 关卡1-2: soldier | turret | mech | heli | tank
 // 关卡3(水下): frogman | mine | jellyfish | torpedo | octopus | deepmech | submarine
 // 关卡4-10: 含 heli | tank | snowmobile (雪地关)
+// 全局递增 ID: 用于区分"同一个敌人实例" (受击无敌只免疫同一敌人的持续接触)
+let enemyIdCounter = 0
+
 export class Enemy {
   // x, y 为**脚底位置** (关卡配置用脚底坐标, 换算成碰撞盒顶部)
   constructor(x, y, type = 'soldier', opts = {}) {
+    this.id = ++enemyIdCounter
     this.x = x
     this.type = type
     this.spawnX = x
