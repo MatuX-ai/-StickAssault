@@ -162,7 +162,59 @@ for (const [type, key] of Object.entries(VEHICLE_ENGINE_BY_TYPE)) {
     Math.abs(cycles - Math.round(cycles)) < 0.05, cycles.toFixed(3))
 }
 
-console.log('\n=== C. 三种载具音色互相区分 ===')
+console.log('\n=== C. Web 端信号路径校验 (整流会导致"完全听不到") ===')
+{
+  // 致命 bug 回归: WaveShaper 串在音频信号路径上会把波形整流成单极性信号。
+  // 人耳对单极性信号几乎无感知 -> 听感是"完全听不到"。
+  // 判据: 模拟 Web 端接法, 直流分量必须远小于 RMS (比值 < 0.2)。
+  const { buildChopCurve, VEHICLE_ENGINES, softLimit } = await import('../src/game/engine/VehicleEngine.js')
+  const SR2 = 22050
+  const VG = 2.6
+  const MASTER = 0.55
+  for (const [k, spec] of Object.entries(VEHICLE_ENGINES)) {
+    const curve = buildChopCurve(spec.chop.depth)
+    const cn = curve.length
+    const shaper = (x) => {
+      const i = Math.round((x + 1) / 2 * (cn - 1))
+      return curve[Math.max(0, Math.min(cn - 1, i))]
+    }
+    const out = []
+    for (let i = 0; i < 0.4 * SR2; i++) {
+      const t = i / SR2
+      const p = (t * spec.chop.rate) % 1
+      const chopVal = shaper(p * 2 - 1)
+      let sig = 0
+      for (const l of spec.body) {
+        const ph = (t * l.freq) % 1
+        const w = l.type === 'square' ? (ph < 0.5 ? 1 : -1)
+          : l.type === 'sawtooth' ? (ph * 2 - 1)
+          : l.type === 'triangle' ? (ph < 0.5 ? ph * 4 - 1 : 3 - ph * 4)
+          : Math.sin(2 * Math.PI * l.freq * t)
+        sig += w * l.vol
+      }
+      sig *= chopVal
+      for (const l of spec.whine) {
+        const wd = l.chopDepth || 0
+        const ph = (t * l.freq) % 1
+        const w = l.type === 'triangle' ? (ph < 0.5 ? ph * 4 - 1 : 3 - ph * 4)
+          : l.type === 'sine' ? Math.sin(2 * Math.PI * l.freq * t)
+          : (ph * 2 - 1)
+        sig += w * l.vol * (wd > 0 ? shaper(p * 2 - 1) : 1)
+      }
+      let v = sig * 0.98 * 0.9 * VG
+      v = softLimit(v)
+      v *= MASTER
+      out.push(v)
+    }
+    const rms = Math.sqrt(out.reduce((a, b) => a + b * b, 0) / out.length)
+    const dc = out.reduce((a, b) => a + b, 0) / out.length
+    const ratio = Math.abs(dc) / Math.max(rms, 1e-9)
+    check(`${k} Web 端输出无双极性整流 (直流/RMS ${ratio.toFixed(3)} < 0.2)`, ratio < 0.2, ratio.toFixed(3))
+    check(`${k} Web 端输出有足够电平 (RMS ${rms.toFixed(3)} ≥ 0.05)`, rms >= 0.05, rms.toFixed(3))
+  }
+}
+
+console.log('\n=== D. 三种载具音色互相区分 ===')
 {
   // 频谱指纹: 各频段能量比例互不相同
   const fingerprints = {}

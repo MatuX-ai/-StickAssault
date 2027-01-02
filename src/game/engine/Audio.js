@@ -520,26 +520,29 @@ export class AudioSystem {
       }
       // 机械节律: 锯齿 LFO → WaveShaper 拍击包络 (快起 + 指数衰减)
       // 与离线预渲染端共用 buildChopCurve, 两端节律形状完全一致
+      //
+      // **关键: WaveShaper 必须串在"调制路径"上, 不能串在"音频信号路径"上。**
+      //   正确: LFO → WaveShaper → chop.gain   (WaveShaper 输出的是"增益值")
+      //   错误: 音频信号 → WaveShaper → ...      (WaveShaper 会把波形整流成
+      //         0.17~0.29 的近似直流, 引擎声被压成一层听不见的嗡)
       const chop = ctx.createGain()
       chop.gain.value = 1
       if (typeof ctx.createWaveShaper === 'function') {
         const shaper = ctx.createWaveShaper()
         shaper.curve = buildChopCurve(spec.chop.depth)
         shaper.oversample = '2x'
-        chop.connect(shaper)
-        shaper.connect(gain)
-      } else {
-        chop.connect(gain)
+        const lfo = ctx.createOscillator()
+        lfo.type = 'sawtooth'
+        lfo.frequency.value = spec.chop.rate
+        const lfoGain = ctx.createGain()
+        lfoGain.gain.value = 1
+        lfo.connect(lfoGain)
+        lfoGain.connect(shaper)
+        shaper.connect(chop.gain)
+        lfo.start()
+        oscs.push(lfo)
       }
-      const lfo = ctx.createOscillator()
-      lfo.type = 'sawtooth'
-      lfo.frequency.value = spec.chop.rate
-      const lfoGain = ctx.createGain()
-      lfoGain.gain.value = 0.5
-      lfo.connect(lfoGain)
-      lfoGain.connect(chop.gain)
-      lfo.start()
-      oscs.push(lfo)
+      chop.connect(gain)
       // 引擎体: 基频 + 中频谐波 (受节律调制 -> 活塞行程 / 叶片拍击的打击感)
       for (const layer of spec.body) mkOsc(layer.freq, layer.type, layer.vol, chop)
       // 涡轮啸叫 / 空化声: 以较浅深度参与节律 (保留持续感, 但不掩盖机械拍击)
@@ -549,26 +552,25 @@ export class AudioSystem {
           mkOsc(layer.freq, layer.type, layer.vol, gain)
           continue
         }
+        // 同样是"调制路径": LFO → WaveShaper → wchop.gain
         const wchop = ctx.createGain()
         wchop.gain.value = 1
-        const wlfo = ctx.createOscillator()
-        wlfo.type = 'sawtooth'
-        wlfo.frequency.value = spec.chop.rate
-        const wlfoGain = ctx.createGain()
-        wlfoGain.gain.value = 0.5
-        wlfo.connect(wlfoGain)
-        wlfoGain.connect(wchop.gain)
-        wlfo.start()
-        oscs.push(wlfo)
         if (typeof ctx.createWaveShaper === 'function') {
           const wshaper = ctx.createWaveShaper()
           wshaper.curve = buildChopCurve(wd)
           wshaper.oversample = '2x'
-          wchop.connect(wshaper)
-          wshaper.connect(gain)
-        } else {
-          wchop.connect(gain)
+          const wlfo = ctx.createOscillator()
+          wlfo.type = 'sawtooth'
+          wlfo.frequency.value = spec.chop.rate
+          const wlfoGain = ctx.createGain()
+          wlfoGain.gain.value = 1
+          wlfo.connect(wlfoGain)
+          wlfoGain.connect(wshaper)
+          wshaper.connect(wchop.gain)
+          wlfo.start()
+          oscs.push(wlfo)
         }
+        wchop.connect(gain)
         mkOsc(layer.freq, layer.type, layer.vol, wchop)
       }
       // 循环气流/水流噪声 (高频为主, 保证手机可听)
@@ -635,6 +637,10 @@ export class AudioSystem {
       if (typeof param.setValueAtTime === 'function' && typeof param.linearRampToValueAtTime === 'function') {
         param.setValueAtTime(prev, t)
         param.linearRampToValueAtTime(next, t + 0.08)
+        // 同时写 .value: 部分实现 (及测试 mock) 的 AudioParam 只在
+        // setValueAtTime 时排期, 不立即反映到 .value 上 —— 只写排期的话
+        // 增益会停留在建图时的 0, 载具全程静音。
+        param.value = next
       } else {
         param.value = next
       }

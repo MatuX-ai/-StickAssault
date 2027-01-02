@@ -30,7 +30,7 @@ function check(name, condition, detail = '') {
 // ---------------------------------------------------------------- mock Web Audio
 function createMockCtx() {
   const log = []
-  const nodes = { gain: [], filter: [], buffer: [] }
+  const nodes = { gain: [], filter: [], buffer: [], shaper: null, shapers: [] }
   let currentTime = 0
 
   const mkParam = (initial) => {
@@ -103,6 +103,19 @@ function createMockCtx() {
         stop(t) { rec.stop = t }
       }
       return s
+    },
+    createWaveShaper() {
+      const rec = { kind: 'shaper', curve: null, out: null }
+      const w = {
+        __shaperRec: rec,
+        get curve() { return rec.curve },
+        set curve(v) { rec.curve = v },
+        oversample: 'none',
+        connect(dst) { rec.out = dst; return dst }
+      }
+      nodes.shaper = rec
+      nodes.shapers.push(rec)
+      return w
     },
     createBiquadFilter() {
       const rec = { kind: 'filter', type: null, freq: null, out: null }
@@ -413,8 +426,49 @@ async function main() {
       const rates = keys.map(k => VEHICLE_ENGINES[k].chop.rate)
       check('三种载具节律速率互相区分', new Set(rates).size === 3, rates.join(','))
     }
-    check('载具声浪直连 master (不被 sfxBus 饱和压掉大声/怠机动态)',
-      nodes.gain.some(g => g.out === audio.master), '未找到直连 master 的增益节点')
+    // 载具链路: gain → srcGain → 软限幅(WaveShaper) → master
+    // 软限幅器在 mock 里不是 gain 节点, 所以直接查"连到 master 的 shaper"
+    const reachesMaster = nodes.shapers.some(sh => sh.out === audio.master) ||
+      nodes.gain.some(g => g.out === audio.master)
+    check('载具声浪最终连到 master (绕过 sfxBus 保留大声/怠机动态)',
+      reachesMaster, '未找到通往 master 的链路')
+    // === 致命 bug 回归: WaveShaper 不能串在音频信号路径上 ===
+    // 旧实现: 音频信号 → WaveShaper → gain, WaveShaper 会把波形整流成
+    // 0.17~0.29 的近似直流, 引擎声被压成一层听不见的嗡 (用户反馈"完全听不到")。
+    // 正确实现: LFO → WaveShaper → chop.gain, WaveShaper 只输出"增益调制值"。
+    {
+      const { buildChopCurve, VEHICLE_ENGINES } = await import('../src/game/engine/VehicleEngine.js')
+      const shapers = nodes.shapers || []
+      check('载具声图使用 WaveShaper (拍击包络 + 软限幅)', shapers.length >= 2, `shapers=${shapers.length}`)
+      // 关键区分: 两类 WaveShaper
+      //   调制型: LFO → shaper → chop.gain (输出是 gain 节点) —— 正确
+      //   限幅型: srcGain → shaper → master (输出是 master)   —— 正确
+      // 若出现"振荡器 → shaper"这种把音频信号直接送进 shaper 的接法,
+      // WaveShaper 会把波形整流成近似直流, 引擎声变成听不见的嗡。
+      const modShapers = shapers.filter(sh => sh.out && sh.out.__gainRec !== undefined)
+      const limitShapers = shapers.filter(sh => sh.out === audio.master)
+      check('拍击包络 WaveShaper 接在增益节点上 (调制路径)',
+        modShapers.length >= 1, `mod=${modShapers.length}`)
+      check('软限幅 WaveShaper 接在 master 之前 (末端保护)',
+        limitShapers.length >= 1, `limit=${limitShapers.length}`)
+      // 振荡器/噪声源的输出链上不得出现 WaveShaper
+      const srcOuts = log.filter(r => r.kind === 'osc' || r.kind === 'src').map(r => r.out)
+      const srcHitsShaper = srcOuts.filter(o => o && o.__shaperRec !== undefined).length
+      check('振荡器与噪声源未直接串入 WaveShaper (不会被整流成直流)',
+        srcHitsShaper === 0, `srcHitsShaper=${srcHitsShaper}`)
+      // 拍击包络曲线必须单调递增 (谷在 x=-1 端, 峰值在 x=+1 端), 否则节律方向反了
+      const spec = VEHICLE_ENGINES.helicopter
+      const curve = buildChopCurve(spec.chop.depth)
+      let mono = true
+      for (let i = 1; i < curve.length; i++) if (curve[i] < curve[i - 1] - 1e-9) mono = false
+      check('拍击包络曲线单调递增且峰值在 +1 端 (节律方向正确)',
+        mono && Math.abs(curve[curve.length - 1] - 1) < 1e-4,
+        `mono=${mono} peak=${curve[curve.length - 1]}`)
+    }
+    // 载具主增益必须真正被写入 (旧实现只排期不写 .value, 增益停在 0 → 全程静音)
+    check('setVehicleLevel 实际写入载具主增益 (非仅排期)',
+      Math.abs(audio.vehicle.gain.gain.value - 0.882) < 1e-6,
+      String(audio.vehicle.gain.gain.value))
     audio.stopVehicle()
     check('stopVehicle 释放循环声图', audio.vehicle === null)
     check('stopVehicle 停止全部声源 (振荡器 + 噪声)',
