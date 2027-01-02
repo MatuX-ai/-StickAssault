@@ -631,6 +631,39 @@ async function main() {
     g.stop()
   }
 
+  console.log('\n=== Z. Service Worker 缓存版本 (发布后用户必须拿到新代码) ===')
+  {
+    // 背景: 曾出现"接应载具声浪改完完全听不到" —— 根因是浏览器仍由旧 SW 控制,
+    // 从旧缓存取到几周前的 bundle, 里面根本没有 startVehicle 方法。
+    // 修复: 构建时自动注入唯一版本号 => sw.js 内容必变 => 浏览器必定更新 SW。
+    const fs = await import('node:fs')
+    const path = await import('node:path')
+    const { fileURLToPath } = await import('node:url')
+    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+    const tpl = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf-8')
+    check('public/sw.js 含 __SW_CACHE_NAME__ 占位符 (模板不写死版本号)',
+      tpl.includes("'__SW_CACHE_NAME__'"))
+    check('public/sw.js 的缓存名不写死版本号 (否则发布后 SW 不更新)',
+      !/CACHE_NAME\s*=\s*'stick-assault-v\d+'/.test(tpl),
+      (tpl.match(/CACHE_NAME\s*=\s*'[^']+'/) || [])[0])
+    // 构建脚本必须在产出 dist/sw.js 时注入唯一版本号
+    const viteCfg = fs.readFileSync(path.join(root, 'vite.config.js'), 'utf-8')
+    check('vite.config.js 含 SW 版本注入插件 (closeBundle 写 dist/sw.js)',
+      viteCfg.includes('sw-cache-version') && viteCfg.includes('dist/sw.js'))
+    // 产物 (若已构建) 必须是真实版本号而非占位符
+    const distSw = path.join(root, 'dist/sw.js')
+    if (fs.existsSync(distSw)) {
+      const code = fs.readFileSync(distSw, 'utf-8')
+      const m = code.match(/CACHE_NAME\s*=\s*'([^']+)'/)
+      check('dist/sw.js 已注入具体版本号 (非占位符)',
+        !!m && m[1] !== '__SW_CACHE_NAME__', m ? m[1] : '未找到')
+      // 带内容哈希的 JS/CSS 不得被缓存 (否则旧 bundle 会命中)
+      check('SW 不缓存带哈希的 JS/CSS (避免旧 bundle 命中)',
+        code.includes('isHtml') && code.includes('isHtml) {'),
+        'SW 缓存条件未按 isHtml 限定')
+    }
+  }
+
   console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)
   if (failures > 0) {
     console.error(`[web-flow] ${failures} 项失败`)

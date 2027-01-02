@@ -203,6 +203,17 @@ npm run audio:check
 
 实测指标（`npm run test:vehicleaudio`，28 项）：频谱重心 ≥25%、波峰因数 ≥2.0、包络节律起伏 ≥0.8、响度与枪声/爆炸可比、循环接缝电平差 <60%、循环含整数节律周期、三种载具频谱指纹互不相同，以及 **Web 端输出无双极性整流**（直流/RMS < 0.2）与电平充足（RMS ≥ 0.05）——这两项直接对应「完全听不到」这个故障。
 
+### Service Worker 缓存策略（发布后必须拿到新代码）
+
+浏览器只在 `sw.js` **内容发生变化**时才会检测到 Service Worker 更新。若缓存名写死，发布新版本后浏览器仍由旧 SW 控制、从旧缓存取旧 bundle——表现为「代码改了但功能完全没变」。
+
+- `public/sw.js` 是**模板**，`CACHE_NAME` 保持占位符 `__SW_CACHE_NAME__`，不写死版本号
+- `vite.config.js` 的 `sw-cache-version` 插件在构建收尾时生成 `dist/sw.js`，注入唯一版本号 `stick-assault-<时间戳>`
+- `sw.js` 内容随之改变 → 浏览器必定更新 SW → `skipWaiting` + `clients.claim()` 接管页面 → `activate` 阶段清空所有旧缓存
+- 缓存只写 HTML，带内容哈希的 JS/CSS 永不缓存（避免旧 bundle 命中）
+
+回归用例见 `npm run test:webflow` 的 Z 组。
+
 ### 场景主题一览
 
 | 主题 | 中文 | 背景要点 | 天气/氛围 | 地形材质 |
