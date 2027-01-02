@@ -41,13 +41,13 @@ export const ENEMY_FIRE_INTERVAL = 90
 //
 // 手感基准 (按 60fps): 引信 42 帧 (0.7 秒) + 水平初速 4.0px/帧
 //   -> 空中飞行约 84px, 落地后靠摩擦再滑 30-50px, 最终落点距投掷点 ~120px。
-//   爆炸半径 46px 覆盖落点周边, 正好能炸到"投过去的那颗地雷/那个敌人"。
+//   爆炸半径 72px (约 4.5 格) 覆盖落点周边一大片, 视觉爆炸半径与判定范围一致。
 export const PLAYER_GRENADES = 5      // 每条命携带的手雷上限
 export const GRENADE_FUSE = 42        // 引信帧数 (约 0.7 秒)
 export const GRENADE_SPEED = 4.0      // 投掷初速 (逻辑 px/帧)
 export const GRENADE_LIFT = 2.2       // 抛掷上抛量 (形成抛物线)
 export const GRENADE_GRAVITY = 0.30   // 手雷重力
-export const GRENADE_RADIUS = 46      // 爆炸半径 (px)
+export const GRENADE_RADIUS = 72      // 爆炸半径 (px, 约 4.5 格; 视觉爆炸同样按此半径展开)
 export const GRENADE_DAMAGE = 2       // 爆炸对单个敌人造成的伤害
 export const GRENADE_ROLL_FRICTION = 0.62 // 贴地滚动摩擦 (越小停得越快)
 
@@ -150,6 +150,10 @@ export const FALCON_MECH_DAMAGE = 1 // Falcon 对载具/机械/Boss 仅造成 1 
 
 // 原版 1UP 得分阶梯 (共 7 级, 非每 20000 分固定奖命), 无命数封顶
 export const EXTRA_LIFE_THRESHOLDS = [20000, 40000, 80000, 120000, 150000, 170000, 200000]
+// 通关奖命: 每打过 N 关送 1 条命 (第 3、6 关通关时触发)
+export const LEVEL_CLEAR_LIFE_INTERVAL = 3
+// 击杀奖命: 累计击杀每满 100 个敌人送 1 条命 (跨关累计, 重试本关回退)
+export const KILLS_PER_EXTRA_LIFE = 100
 // 击杀连击 Combo (仅计连续击杀, 不改 1UP 阈值; 60fps 逻辑帧计时)
 export const COMBO_TIMEOUT_FRAMES = 210 // 3.5 秒无新击杀则清零
 export const COMBO_MULT_STEP = 0.1 // 每多 1 连击 +0.1 倍

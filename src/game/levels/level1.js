@@ -1,4 +1,5 @@
 import { TILE, GAME_HEIGHT } from '../constants.js'
+import { makeHeavyVehicle, addExtraFootSoldiers } from './buildLevel.js'
 
 // 关卡 - 瓦片地图 + 实体生成配置
 // 瓦片类型: 0 空, 1 草地地面, 2 泥土, 3 岩石, 4 草丛平台, 5 水(致命坑), 6 木板
@@ -80,25 +81,73 @@ function buildTiles() {
   return grid
 }
 
+// 步兵基础配置 + 重型载具 (10 弹击毁) + 步兵再 +50% 的增援波
+const SOLDIER_ENEMIES = [
+    // 开场 (cols 18-27): 单兵 + 双人组 (安全区仍留 cols 0-17)
+    { x: 19 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 50, speed: 0.72, fireInterval: 125, fireDelay: 40 } },
+    { x: 22 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 55, speed: 0.78, fireInterval: 120, fireDelay: 28 } },
+    { x: 24 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 45, speed: 0.76, fireInterval: 118, fireDelay: 36 } },
+    // 坑1 (28-30) 后: 双人组 (左侧到坑边 48px, range 控制在 42 内)
+    { x: 34 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 40, speed: 0.75, fireInterval: 115, fireDelay: 20 } },
+    { x: 37 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 42, speed: 0.80, fireInterval: 110, fireDelay: 30 } },
+    // 高地1 (44-49) 前后: 三人组 (后排 range 70 主动推进)
+    { x: 42 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 70, speed: 0.85, fireInterval: 110, fireDelay: 10 } },
+    { x: 45 * TILE, y: 196, type: 'soldier', opts: { dir: -1, range: 60, speed: 0.82, fireInterval: 105, fireDelay: 24 } },
+    { x: 47 * TILE, y: 196, type: 'soldier', opts: { dir: -1, range: 55, speed: 0.80, fireInterval: 105, fireDelay: 36 } },
+    { x: 52 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 60, speed: 0.80, fireInterval: 110, fireDelay: 16 } },
+    { x: 55 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 80, speed: 0.88, fireInterval: 105, fireDelay: 34 } },
+    { x: 58 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 75, speed: 0.84, fireInterval: 108, fireDelay: 14 } },
+    { x: 60 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 85, speed: 0.90, fireInterval: 102, fireDelay: 30 } },
+    { x: 62 * TILE, y: 212, type: 'turret', opts: { fireInterval: 100, fireDelay: 30 } },
+    { x: 64 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 80, speed: 0.85, fireInterval: 105, fireDelay: 12 } },
+    { x: 66 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 90, speed: 0.90, fireInterval: 100, fireDelay: 26 } },
+    { x: 68 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 70, speed: 0.86, fireInterval: 104, fireDelay: 38 } },
+    // 坑2 (70-72) 后
+    { x: 76 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 40, speed: 0.76, fireInterval: 115, fireDelay: 16 } },
+    { x: 79 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 60, speed: 0.82, fireInterval: 110, fireDelay: 28 } },
+    { x: 84 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 70, speed: 0.85, fireInterval: 105, fireDelay: 8 } },
+    { x: 87 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 80, speed: 0.88, fireInterval: 105, fireDelay: 22 } },
+    // 高地2 (90-96)
+    { x: 89 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 75, speed: 0.86, fireInterval: 106, fireDelay: 34 } },
+    { x: 92 * TILE, y: 196, type: 'soldier', opts: { dir: -1, range: 55, speed: 0.82, fireInterval: 110, fireDelay: 12 } },
+    { x: 99 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 80, speed: 0.88, fireInterval: 100, fireDelay: 10 } },
+    { x: 102 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 60, speed: 0.80, fireInterval: 105, fireDelay: 26 } },
+    { x: 105 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 85, speed: 0.88, fireInterval: 102, fireDelay: 18 } },
+    { x: 108 * TILE, y: 212, type: 'turret', opts: { fireInterval: 90, fireDelay: 0 } },
+    // 关底 Boss 前最后双人组 (坑3 115-117 之前)
+    { x: 111 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 60, speed: 0.85, fireInterval: 100, fireDelay: 20 } },
+    { x: 113 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 50, speed: 0.85, fireInterval: 100, fireDelay: 34 } }
+]
+const HEAVIES = [
+  // 重型坦克 (10 弹击毁): 坑1 后路面，巡逻范围压到坑边安全距离
+  Object.assign(makeHeavyVehicle('tank', 31), { opts: { dir: -1, range: 20, speed: 0.5, fireInterval: 98, fireDelay: 28, hp: 10 } }),
+  // 武装直升机 (10 弹击毁): 中段低空悬停
+  makeHeavyVehicle('heli', 81)
+]
+const ENEMIES = [...SOLDIER_ENEMIES, ...HEAVIES]
+const BASE_REINFORCEMENTS = [
+    { triggerX: 32 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 95, speed: 0.90, fireInterval: 110, fireDelay: 18 }, delay: 0 },
+    { triggerX: 32 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 125, speed: 0.96, fireInterval: 105, fireDelay: 30 }, delay: 16 },
+    { triggerX: 32 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 105, speed: 0.86, fireInterval: 108, fireDelay: 40 }, delay: 28 },
+    { triggerX: 62 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 100, speed: 0.90, fireInterval: 105, fireDelay: 18 }, delay: 0 },
+    { triggerX: 62 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 130, speed: 0.96, fireInterval: 100, fireDelay: 28 }, delay: 16 },
+    { triggerX: 62 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 110, speed: 0.86, fireInterval: 106, fireDelay: 38 }, delay: 28 },
+    { triggerX: 92 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 90, speed: 0.90, fireInterval: 100, fireDelay: 16 }, delay: 0 },
+    { triggerX: 92 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 120, speed: 0.96, fireInterval: 96, fireDelay: 26 }, delay: 14 },
+    { triggerX: 92 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 80, speed: 0.86, fireInterval: 100, fireDelay: 36 }, delay: 28 },
+    { triggerX: 92 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 100, speed: 0.88, fireInterval: 102, fireDelay: 44 }, delay: 42 }
+]
+const REINFORCEMENTS = addExtraFootSoldiers(ENEMIES, BASE_REINFORCEMENTS, COLS, "grassland", 1, { endCol: 113, targetFoot: 54 })
+
 export const LEVEL1 = {
   tiles: buildTiles(),
   cols: COLS,
   rows: ROWS,
   get width() { return this.cols * TILE },
   get height() { return this.rows * TILE },
-  // 敌人配置 (y 设为站在地面行13: y=208-20=188)
-  enemies: [
-    { x: 20 * TILE, y: 208, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 130, fireDelay: 40 } },
-    { x: 38 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 60, fireInterval: 120, fireDelay: 20 } },
-    { x: 52 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 50, fireInterval: 110, fireDelay: 0 } },
-    { x: 62 * TILE, y: 212, type: 'turret', opts: { fireInterval: 100, fireDelay: 30 } },
-    { x: 82 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 70, fireInterval: 100, fireDelay: 10 } },
-    { x: 98 * TILE, y: 208, type: 'soldier', opts: { dir: -1, range: 50, fireInterval: 120, fireDelay: 50 } },
-    { x: 108 * TILE, y: 212, type: 'turret', opts: { fireInterval: 90, fireDelay: 0 } },
-    { x: 124 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 60, fireInterval: 100, fireDelay: 30 } },
-    { x: 140 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 50, fireInterval: 110, fireDelay: 0 } },
-    { x: 145 * TILE, y: 212, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 90, fireDelay: 20 } }
-  ],
+  // 敌人配置 (重新规划: 以步兵班组为主, 一路保持接敌; y 为脚底, 高地 cols44-49/90-96 顶部 192 用 196)
+  enemies: ENEMIES,
+  reinforcements: REINFORCEMENTS,
   // 道具 (拾取替换当前武器; 无手动切枪)
   powerUps: [
     // 首个武器箱贴地放置 (y=198 = 地面线 208 - 箱高 10), 新手一路向右即可拿到 M 机枪
@@ -109,11 +158,7 @@ export const LEVEL1 = {
     { x: 88 * TILE, y: 9 * TILE, letter: 'M' },
     { x: 52 * TILE, y: 9 * TILE, letter: 'N' }
   ],
-  // 屏幕内增援: 玩家推进到 triggerX 后, 在屏幕外刷出 (不改变关卡长度)
-  reinforcements: [
-    { triggerX: 60 * TILE, y: 208, type: 'soldier', opts: { dir: -1, range: 40, fireInterval: 110, fireDelay: 20 } },
-    { triggerX: 118 * TILE, y: 208, type: 'turret', opts: { fireInterval: 100, fireDelay: 20 } }
-  ],
+  // 屏幕内增援: 3 波步兵小队从屏幕右外冲入, 同波用 delay 错开 (共 10 名)
   // 检查点 (死亡/续关从最近通过的检查点重开)
   checkpoints: [
     { x: 60 * TILE, y: 11 * TILE },

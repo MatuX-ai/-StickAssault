@@ -1,34 +1,28 @@
-import { COLORS, bossHpStage8Main, bossHpStage8Mouth, bossHpStage8Pods, bossHpStage6 } from '../constants.js'
+import { COLORS } from '../constants.js'
+import { getBossDef } from './BossDefs.js'
 
-// 多部位 Boss: 单一真源的位置/判定/绘制 + 原版弱点状态机 + 每帧 1 伤上限
-function makePart(id, label, x, y, w, h, hp, shape, color, extra = {}) {
-  return {
-    id, label, x, y, w, h,
-    hp, maxHp: hp, shape, color,
-    flash: 0, hidden: false, vulnerable: false, active: true, countHp: true,
-    ...extra
-  }
-}
+// 多部位 Boss 执行引擎:
+//   - 数据定义来自 BossDefs.js (部位/阶段/攻击/位移/主题色)
+//   - 统一状态机: 未激活 -> 入场预警(intro) -> 战斗(多阶段) -> 死亡
+//   - 攻击带前摇预警 (warnLine / warnCircle / warnCone), 命中判定与绘制共用部位矩形
+//   - 每帧最多 1 点伤害, 仅可击打弱点结算
 
-const STAGE_META = {
-  1: { name: '激震炮破坏者', shortName: 'CANNON', activateRange: 340, arenaOffset: 270 },
-  2: { name: '独炎眼加尔玛奇尔玛', shortName: 'GARMA', activateRange: 340, arenaOffset: 270 },
-  3: { name: '阴兽魔神像格鲁梅迪斯', shortName: 'GRUMEDIS', activateRange: 340, arenaOffset: 270 },
-  4: { name: '分幻鬼格德姆加', shortName: 'GEDEMGA', activateRange: 340, arenaOffset: 270 },
-  5: { name: '重装甲扫讨车与格鲁塔夫', shortName: 'TANK / UFO', activateRange: 340, arenaOffset: 280 },
-  6: { name: '兜鬼巨神兵格鲁蒂亚', shortName: 'GRUTIA', activateRange: 340, arenaOffset: 300 },
-  7: { name: 'WALL', shortName: 'WALL', activateRange: 340, arenaOffset: 270 },
-  '8a': { name: '天王鬼龙神加瓦', shortName: 'GAWA', activateRange: 340, arenaOffset: 280 },
-  '8b': { name: '天王创魔心格美拉莫斯王', shortName: 'GEMERAMOS', activateRange: 340, arenaOffset: 300 }
-}
+const DEFAULT_INTRO = 42
 
 export class Boss {
   constructor(stageId, x, y, opts = {}) {
     this.type = 'boss'
     this.stageId = stageId
-    this.meta = STAGE_META[stageId] || STAGE_META[1]
+    this.def = getBossDef(stageId)
+    this.meta = {
+      name: this.def.name,
+      shortName: this.def.shortName,
+      activateRange: this.def.activateRange || 340,
+      arenaOffset: this.def.arenaOffset || 270
+    }
     this.name = this.meta.name
     this.shortName = this.meta.shortName
+    this.themeColor = this.def.themeColor || COLORS.explosion
     this.x = x
     this.y = y
     this.w = 96
@@ -39,106 +33,41 @@ export class Boss {
     this.gun = opts.gun || 0
     this.alive = true
     this.activated = false
-    this.score = 5000
+    this.score = this.def.score || 5000
     this.frame = 0
+    this.time = 0
     this.lastHitFrame = -1
     this.fireTimer = 40
-    this.phase = 0
+    this.phase = 0 // 兼容旧字段: 战斗帧计时 (每帧递增)
+    this.stagePhase = 0 // 当前阶段序号
     this.facing = -1
     this.turnTimer = 180
-    this.parts = []
+    this.parts = [makeEmpty()]
     this.hp = 0
     this.maxHp = 0
     this.arenaX = x + this.meta.arenaOffset
     this.activateRange = this.meta.activateRange
-    this.gate = opts.gate || null // 前置 Boss (如第 8 关中 Boss 加瓦未败则最终 Boss 不激活)
+    this.gate = opts.gate || null
     this.parasiteCooldown = 0
+    this.introTimer = 0
+    this.phaseFlash = 0
+    this.telegraphs = []
+    this.attackStates = null
+    this._attackPhase = -1
+    this.pendingPhaseFx = false
     this.initParts(this.finished, this.gun)
   }
 
-  // 按原版公式初始化各部位 HP (FINISHED=周目数, GUN=武器编号)
+  // 按公式初始化各部位 (FINISHED=周目数, GUN=武器编号)
   initParts(finished, gun) {
     this.finished = finished
     this.gun = gun
-    const x = this.spawnX
-    const y = this.spawnY
-    const s = this.stageId
-    if (s === 1) {
-      // 弱点顺序: 先顶兵, 再炮, 最后门
-      // 由左至右分层: 顶兵 -> 炮 -> 门, 弱点顺序同时由状态机与物理遮挡保证
-      this.parts = [
-        makePart('top', '顶兵', x, y + 64, 26, 26, 6, 'soldier', COLORS.enemy),
-        makePart('cannon', '炮', x + 30, y + 48, 44, 42, 10, 'cannon', COLORS.mineBody),
-        makePart('door', '门', x + 78, y + 32, 28, 64, 8, 'door', COLORS.rustMetal)
-      ]
-    } else if (s === 2) {
-      // 先 4 能量核, 再独眼
-      const cores = [
-        makePart('core0', '核', x + 8, y + 16, 18, 18, 3, 'core', COLORS.playerAccent),
-        makePart('core1', '核', x + 76, y + 16, 18, 18, 3, 'core', COLORS.playerAccent),
-        makePart('core2', '核', x + 8, y + 72, 18, 18, 3, 'core', COLORS.playerAccent),
-        makePart('core3', '核', x + 76, y + 72, 18, 18, 3, 'core', COLORS.playerAccent)
-      ]
-      this.parts = [...cores, makePart('eye', '独眼', x + 34, y + 34, 34, 34, 12, 'eye', COLORS.player)]
-    } else if (s === 3) {
-      // 先触手, 再嘴
-      this.parts = [
-        makePart('tentacleL', '左触手', x + 2, y + 24, 20, 60, 6, 'tentacle', COLORS.coralDark),
-        makePart('tentacleR', '右触手', x + 78, y + 24, 20, 60, 6, 'tentacle', COLORS.coralDark),
-        makePart('mouth', '嘴', x + 28, y + 42, 44, 38, 14, 'mouth', COLORS.coral)
-      ]
-    } else if (s === 4) {
-      // 幻影合并时核心开关才可打, 打掉开关后本体核心暴露
-      this.parts = [
-        makePart('phantomA', '幻影A', x + 4, y + 20, 24, 50, 4, 'phantom', COLORS.underwaterSkyLight, { countHp: false }),
-        makePart('phantomB', '幻影B', x + 72, y + 20, 24, 50, 4, 'phantom', COLORS.underwaterSkyLight, { countHp: false }),
-        makePart('switch', '核心开关', x + 40, y + 28, 20, 20, 4, 'core', COLORS.player),
-        makePart('core', '本体核心', x + 34, y + 56, 32, 32, 10, 'core', COLORS.player)
-      ]
-    } else if (s === 5) {
-      // 坦克限时变色可打; 飞碟悬浮隐身, 现身时可打
-      this.parts = [
-        makePart('tank', '扫讨车', x, y + 62, 76, 36, 18, 'tank', COLORS.mechBody),
-        makePart('ufo', '格鲁塔夫', x + 48, y + 12, 44, 22, 12, 'ufo', COLORS.mechCockpit)
-      ]
-    } else if (s === 6) {
-      // 绕背: 正面无敌装甲, 背心 HP = 64 + 8*GUN
-      const backHp = bossHpStage6(gun)
-      // 初始朝向 facing=-1 (面向左侧), 正面装甲在左, 背心在右 -> 必须绕背
-      this.parts = [
-        makePart('armor', '正面装甲', x + 8, y + 20, 44, 76, 1, 'armor', COLORS.mineBody, { countHp: false }),
-        makePart('back', '背心', x + 68, y + 32, 28, 50, backHp, 'core', COLORS.player, { vulnerable: true })
-      ]
-    } else if (s === 7) {
-      // 能量核循环开启, 击中全部核后 Wall 崩塌
-      this.parts = [
-        makePart('wall', 'Wall', x, y + 8, 96, 96, 1, 'wall', COLORS.rockDark, { countHp: false }),
-        makePart('core0', '能量核', x + 38, y + 18, 20, 22, 9, 'core', COLORS.player),
-        makePart('core1', '能量核', x + 38, y + 44, 20, 24, 9, 'core', COLORS.player),
-        makePart('core2', '能量核', x + 38, y + 78, 20, 22, 9, 'core', COLORS.player)
-      ]
-    } else if (s === '8a') {
-      // 中 Boss 加瓦: 先荚舱(24+2F+2G), 再嘴部(4+2F+G), 最后本体(55+16F+16G), 击败开墙
-      const podHp = bossHpStage8Pods(finished, gun)
-      const mouthHp = bossHpStage8Mouth(finished, gun)
-      const mainHp = bossHpStage8Main(finished, gun)
-      this.parts = [
-        makePart('podL', '荚舱', x + 4, y + 48, 22, 26, podHp, 'pod', COLORS.coralDark),
-        makePart('podR', '荚舱', x + 74, y + 48, 22, 26, podHp, 'pod', COLORS.coralDark),
-        makePart('mouth', '嘴部', x + 36, y + 66, 26, 22, mouthHp, 'mouth', COLORS.player),
-        makePart('body', '本体', x + 28, y + 12, 44, 48, mainHp, 'eye', COLORS.playerAccent)
-      ]
-    } else if (s === '8b') {
-      // 最终 Boss: 先左下母体/孵化器, 跳跃会引把妖虫, 最后本体核心
-      const podHp = bossHpStage8Pods(finished, gun)
-      const mouthHp = bossHpStage8Mouth(finished, gun)
-      const mainHp = bossHpStage8Main(finished, gun)
-      this.parts = [
-        makePart('mother', '左下母体', x + 2, y + 72, 30, 26, podHp, 'mother', COLORS.coralDark, { vulnerable: true }),
-        makePart('incubator', '孵化器', x + 62, y + 70, 30, 28, mouthHp, 'pod', COLORS.playerAccent),
-        makePart('core', '创魔心', x + 32, y + 16, 38, 44, mainHp, 'core', COLORS.player)
-      ]
-    }
+    this.parts = this.def.build(finished, gun, this.spawnX, this.spawnY)
+    this.stagePhase = 0
+    this.attackStates = null
+    this._attackPhase = -1
+    this.telegraphs = []
+    this.phaseFlash = 0
     this.applyPhase()
     this.recalcHp()
   }
@@ -152,61 +81,26 @@ export class Boss {
   part(id) { return this.parts.find(p => p.id === id) }
   isDead(id) { const p = this.part(id); return !p || !p.active || p.hp <= 0 }
 
-  // 根据已破坏部位设置可击打弱点 (弱点顺序状态机)
+  // 根据已破坏部位/血量计算阶段并应用弱点状态 (每帧调用, 兼顾动态阶段)
   applyPhase() {
-    const s = this.stageId
-    for (const p of this.parts) { p.vulnerable = false; p.hidden = false }
-    if (s === 1) {
-      if (!this.isDead('top')) this.part('top').vulnerable = true
-      else if (!this.isDead('cannon')) this.part('cannon').vulnerable = true
-      else if (!this.isDead('door')) this.part('door').vulnerable = true
-    } else if (s === 2) {
-      for (let i = 0; i < 4; i++) if (!this.isDead('core' + i)) this.part('core' + i).vulnerable = true
-      if (['core0', 'core1', 'core2', 'core3'].every(id => this.isDead(id)) && !this.isDead('eye')) {
-        this.part('eye').vulnerable = true
-      }
-    } else if (s === 3) {
-      if (!this.isDead('tentacleL')) this.part('tentacleL').vulnerable = true
-      if (!this.isDead('tentacleR')) this.part('tentacleR').vulnerable = true
-      if (this.isDead('tentacleL') && this.isDead('tentacleR') && !this.isDead('mouth')) {
-        this.part('mouth').vulnerable = true
-      }
-    } else if (s === 4) {
-      if (!this.isDead('switch')) {
-        const a = this.part('phantomA'), b = this.part('phantomB')
-        if (a && b && Math.abs(a.x - b.x) < 14) this.part('switch').vulnerable = true
-      } else if (!this.isDead('core')) {
-        this.part('core').vulnerable = true
-      }
-    } else if (s === 5) {
-      if (this.phase % 120 < 45 && !this.isDead('tank')) this.part('tank').vulnerable = true
-      if (this.phase % 100 < 50 && !this.isDead('ufo')) this.part('ufo').vulnerable = true
-      else if (!this.isDead('ufo')) this.part('ufo').hidden = true
-    } else if (s === 6) {
-      this.part('back').vulnerable = true
-    } else if (s === 7) {
-      const idx = Math.floor(this.phase / 100) % 3
-      for (let i = 0; i < 3; i++) {
-        const p = this.part('core' + i)
-        if (!p || p.hp <= 0) continue
-        if (i !== idx) p.hidden = true
-        else if (this.phase % 100 < 60) p.vulnerable = true
-        else p.hidden = true
-      }
-    } else if (s === '8a') {
-      if (!this.isDead('podL')) this.part('podL').vulnerable = true
-      if (!this.isDead('podR')) this.part('podR').vulnerable = true
-      if (this.isDead('podL') && this.isDead('podR') && !this.isDead('mouth')) {
-        this.part('mouth').vulnerable = true
-      }
-      if (this.isDead('podL') && this.isDead('podR') && this.isDead('mouth') && !this.isDead('body')) {
-        this.part('body').vulnerable = true
-      }
-    } else if (s === '8b') {
-      if (!this.isDead('mother')) this.part('mother').vulnerable = true
-      else if (!this.isDead('incubator')) this.part('incubator').vulnerable = true
-      else if (!this.isDead('core')) this.part('core').vulnerable = true
+    const next = this.def.phaseOf ? this.def.phaseOf(this) : 0
+    if (next !== this.stagePhase) {
+      this.stagePhase = next
+      this.phaseFlash = 18
+      this.attackStates = null
+      this._attackPhase = -1
+      this.pendingPhaseFx = true
     }
+    if (this.def.apply) this.def.apply(this, this.stagePhase)
+  }
+
+  // 当前可击打弱点标签 (供 HUD 显示)
+  getWeakLabels() {
+    const out = []
+    for (const p of this.parts) {
+      if (p.active && p.vulnerable && !p.hidden && p.hp > 0) out.push(p.label)
+    }
+    return out
   }
 
   // 部位世界矩形 (判定与绘制单一真源)
@@ -216,12 +110,55 @@ export class Boss {
     }))
   }
 
+  // === 攻击预警 ===
+  warnLine(x, y, angle, len, color = '#ff5a3c', life = 30) {
+    this.telegraphs.push({ shape: 'line', x, y, angle, len, color, life, maxLife: life })
+  }
+  warnCircle(x, y, r, color = '#ff5a3c', life = 30) {
+    this.telegraphs.push({ shape: 'circle', x, y, r, color, life, maxLife: life })
+  }
+  warnCone(x, y, angle, half, len, color = '#ff5a3c', life = 30) {
+    this.telegraphs.push({ shape: 'cone', x, y, angle, half, len, color, life, maxLife: life })
+  }
+
+  makeAttackCtx(player, audio, spawnBullet, spawnEnemy) {
+    const fireOne = (x, y, vx, vy, color, type = 'normal') => {
+      spawnBullet(x, y, vx, vy, color, type, false)
+    }
+    return {
+      spawnBullet, spawnEnemy, audio,
+      fireAt(px, py, p, speed, color, type = 'normal') {
+        const a = Math.atan2(p.y + p.h / 2 - py, p.x + p.w / 2 - px)
+        fireOne(px, py, Math.cos(a) * speed, Math.sin(a) * speed, color, type)
+      },
+      fireAimed(px, py, a, speed, color, type = 'normal') {
+        fireOne(px, py, Math.cos(a) * speed, Math.sin(a) * speed, color, type)
+      },
+      fireFan(px, py, a0, speed, color, type, count, step) {
+        for (let i = 0; i < count; i++) {
+          const a = a0 + (i - (count - 1) / 2) * step
+          fireOne(px, py, Math.cos(a) * speed, Math.sin(a) * speed, color, type)
+        }
+      },
+      fireRing(px, py, speed, color, type, count, offset = 0) {
+        for (let i = 0; i < count; i++) {
+          const a = offset + i * (Math.PI * 2 / count)
+          fireOne(px, py, Math.cos(a) * speed, Math.sin(a) * speed, color, type)
+        }
+      },
+      fire(x, y, vx, vy, color, type = 'normal') {
+        fireOne(x, y, vx, vy, color, type)
+      }
+    }
+  }
+
   update(level, player, audio, spawnBullet, spawnEnemy, input) {
     if (!this.alive) return
     if (!this.activated) {
       const gateOpen = !this.gate || !this.gate.alive
       if (gateOpen && player.x >= this.spawnX - this.activateRange) {
         this.activated = true
+        this.introTimer = this.def.introFrames != null ? this.def.introFrames : DEFAULT_INTRO
         // 激活瞬间按玩家当前武器计算原版 GUN 相关 HP
         this.initParts(this.finished, player.weaponGun != null ? player.weaponGun : this.gun)
       }
@@ -230,130 +167,70 @@ export class Boss {
     this.frame++
     this.phase++
     if (this.parasiteCooldown > 0) this.parasiteCooldown--
+    if (this.phaseFlash > 0) this.phaseFlash--
     for (const p of this.parts) if (p.flash > 0) p.flash--
-    this.moveParts(player)
-    this.applyPhase()
-    this.updateFire(player, audio, spawnBullet)
-    if (this.stageId === '8b') this.updateParasites(player, spawnEnemy, input)
-  }
-
-  moveParts(player) {
-    const s = this.stageId
-    const x = this.spawnX
-    const y = this.spawnY
-    if (s === 4) {
-      // 幻影周期性合并/分离
-      const d = 34 + Math.sin(this.phase * 0.05) * 34
-      this.part('phantomA').x = x + 46 - d
-      this.part('phantomB').x = x + 46 + d - 24
-    } else if (s === 5) {
-      this.part('ufo').x = x + 48 + Math.sin(this.phase * 0.04) * 28
-      this.part('ufo').y = y + 12 + Math.sin(this.phase * 0.07) * 10
-    } else if (s === 3) {
-      this.part('tentacleL').y = y + 24 + Math.sin(this.phase * 0.08) * 8
-      this.part('tentacleR').y = y + 24 + Math.cos(this.phase * 0.08) * 8
-    } else if (s === 6) {
-      // 缓慢转身, 给玩家绕背窗口; 背心随朝向换边
-      this.turnTimer--
-      if (this.turnTimer <= 0) {
-        this.facing = player.x < this.spawnX + 48 ? -1 : 1
-        this.turnTimer = 180
-      }
-      const armor = this.part('armor')
-      const back = this.part('back')
-      // 正面装甲朝向玩家, 背心在反侧 -> 必须绕到背后才能击打
-      if (this.facing < 0) { armor.x = x + 8; back.x = x + 68 }
-      else { armor.x = x + 48; back.x = x + 8 }
+    // 预警残留计时
+    for (const t of this.telegraphs) t.life--
+    if (this.telegraphs.length) this.telegraphs = this.telegraphs.filter(t => t.life > 0)
+    // 入场预警阶段: 只播提示不攻击, 允许被击打 (保证 Boss 不拖节奏)
+    if (this.introTimer > 0) {
+      this.introTimer--
+      return
     }
-  }
-
-  fireAt(px, py, player, speed, color, audio, spawnBullet) {
-    const a = Math.atan2(player.y + player.h / 2 - py, player.x + player.w / 2 - px)
-    spawnBullet(px, py, Math.cos(a) * speed, Math.sin(a) * speed, color, 'normal', false)
-  }
-
-  updateFire(player, audio, spawnBullet) {
-    this.fireTimer--
-    if (this.fireTimer > 0) return
-    const s = this.stageId
-    const cx = this.spawnX + 48
-    const cy = this.spawnY + 50
-    if (s === 1) {
-      this.fireTimer = 75
-      if (!this.isDead('cannon')) this.fireAt(this.part('cannon').x, this.part('cannon').y + 16, player, 3.6, COLORS.explosion, audio, spawnBullet)
-      if (!this.isDead('top')) this.fireAt(this.part('top').x + 12, this.part('top').y + 12, player, 3.0, COLORS.playerAccent, audio, spawnBullet)
-    } else if (s === 2) {
-      this.fireTimer = 65
-      if (!this.isDead('eye')) {
-        for (const da of [-0.25, 0, 0.25]) {
-          const a = Math.atan2(player.y - cy, player.x - cx) + da
-          spawnBullet(cx, cy, Math.cos(a) * 3.4, Math.sin(a) * 3.4, COLORS.player, 'normal', false)
-        }
+    if (this.pendingPhaseFx) {
+      this.pendingPhaseFx = false
+      if (audio) {
+        audio.explosion()
+        audio.enemyDie()
       }
-    } else if (s === 3) {
-      this.fireTimer = 70
-      if (this.isDead('tentacleL') && this.isDead('tentacleR') && !this.isDead('mouth')) {
-        for (const da of [-0.3, 0, 0.3]) {
-          const a = Math.atan2(player.y - cy, player.x - cx) + da
-          spawnBullet(cx, cy, Math.cos(a) * 3.5, Math.sin(a) * 3.5, COLORS.coral, 'normal', false)
+    }
+    if (this.def.move) this.def.move(this, player)
+    this.applyPhase()
+    const ctx = this.makeAttackCtx(player, audio, spawnBullet, spawnEnemy)
+    this.updateAttacks(player, ctx)
+    if (this.def.afterUpdate) this.def.afterUpdate(this, player, ctx, input)
+  }
+
+  updateAttacks(player, ctx) {
+    const phases = this.def.phases || []
+    const pdef = phases[Math.min(this.stagePhase, phases.length - 1)]
+    if (!pdef) return
+    if (!this.attackStates || this._attackPhase !== this.stagePhase) {
+      this._attackPhase = this.stagePhase
+      this.attackStates = pdef.attacks.map((a, i) => ({
+        a,
+        cd: a.initial != null ? a.initial : (a.cd || 60) + i * 16,
+        windup: 0,
+        data: null
+      }))
+    }
+    for (const st of this.attackStates) {
+      if (st.windup > 0) {
+        st.windup--
+        if (st.windup === 0) {
+          try {
+            if (st.a.fire) st.a.fire(this, player, ctx, st.data || {})
+          } catch (e) {
+            // 攻击数据异常不应让整局崩溃
+            console.error('[boss attack]', this.shortName, st.a.id, e)
+          }
+          st.cd = st.a.cd || 60
+          st.data = null
         }
       } else {
-        this.fireAt(cx - 36, cy - 10, player, 3.2, COLORS.coralDark, audio, spawnBullet)
-        this.fireAt(cx + 36, cy - 10, player, 3.2, COLORS.coralDark, audio, spawnBullet)
-      }
-    } else if (s === 4) {
-      this.fireTimer = 80
-      if (Math.abs(this.part('phantomA').x - this.part('phantomB').x) >= 14) {
-        this.fireAt(this.part('phantomA').x + 12, cy, player, 3.2, COLORS.underwaterSkyLight, audio, spawnBullet)
-        this.fireAt(this.part('phantomB').x + 12, cy, player, 3.2, COLORS.underwaterSkyLight, audio, spawnBullet)
-      }
-    } else if (s === 5) {
-      this.fireTimer = 70
-      if (!this.isDead('tank')) this.fireAt(this.part('tank').x + 36, this.part('tank').y + 8, player, 3.4, COLORS.explosion, audio, spawnBullet)
-      if (!this.isDead('ufo') && !this.part('ufo').hidden) {
-        const u = this.part('ufo')
-        this.fireAt(u.x + 22, u.y + 20, player, 3.8, COLORS.mechCockpit, audio, spawnBullet)
-      }
-    } else if (s === 6) {
-      this.fireTimer = 60
-      const front = this.facing < 0 ? this.part('armor').x : this.part('armor').x + this.part('armor').w
-      this.fireAt(front, cy, player, 3.6, COLORS.explosion, audio, spawnBullet)
-    } else if (s === 7) {
-      this.fireTimer = 85
-      this.fireAt(cx + 34, cy, player, 3.2, COLORS.explosion, audio, spawnBullet)
-    } else if (s === '8a') {
-      this.fireTimer = 65
-      if (!this.isDead('podL')) this.fireAt(this.part('podL').x + 10, this.part('podL').y + 12, player, 3.3, COLORS.coralDark, audio, spawnBullet)
-      if (!this.isDead('podR')) this.fireAt(this.part('podR').x + 10, this.part('podR').y + 12, player, 3.3, COLORS.coralDark, audio, spawnBullet)
-      if (!this.isDead('body')) this.fireAt(cx, this.part('body').y + 24, player, 3.8, COLORS.player, audio, spawnBullet)
-    } else if (s === '8b') {
-      this.fireTimer = 62
-      if (!this.isDead('core')) {
-        for (const da of [-0.22, 0, 0.22]) {
-          const a = Math.atan2(player.y - cy, player.x - cx) + da
-          spawnBullet(cx, cy, Math.cos(a) * 3.6, Math.sin(a) * 3.6, COLORS.player, 'normal', false)
+        st.cd--
+        if (st.cd <= 0) {
+          st.data = st.a.start ? (st.a.start(this, player, ctx) || {}) : {}
+          st.windup = st.a.windup != null ? st.a.windup : 16
+          if (st.windup <= 0) st.windup = 1
         }
-      } else if (!this.isDead('incubator')) {
-        const p = this.part('incubator')
-        this.fireAt(p.x + 14, p.y + 12, player, 3.2, COLORS.playerAccent, audio, spawnBullet)
       }
     }
-  }
-
-  // 最终 Boss: 孵化器存活时跳跃会引出把妖虫 (冷却按帧递减)
-  updateParasites(player, spawnEnemy, input) {
-    if (this.isDead('incubator') || !spawnEnemy) return
-    if (!input || !input.jumpPressed || this.parasiteCooldown > 0) return
-    this.parasiteCooldown = 60
-    const p = this.part('incubator')
-    // 敌人 y 为**脚底位置** (从脚下往上长), 故传孵化器底边
-    spawnEnemy(p.x + 8, p.y + 18, 'soldier', { dir: -1, range: 80, fireInterval: 120, speed: 1.1 })
   }
 
   // 每帧最多 1 点伤害; 仅命中当前可击打弱点才结算
   takeHit(dmg, audio, frame, hitTest) {
     if (!this.alive || !this.activated) return false
-    // 每帧最多 1 点伤害: 仅在真正命中弱点时才占用该帧额度
     if (frame >= 0 && this.lastHitFrame === frame) return false
     for (const r of this.getRects()) {
       const p = r.part
@@ -362,16 +239,24 @@ export class Boss {
       if (frame >= 0) this.lastHitFrame = frame
       p.hp -= dmg
       p.flash = 3
-      audio.hit()
+      if (audio) audio.hit()
+      const prevPhase = this.stagePhase
       if (p.hp <= 0) {
         p.active = false
+        p.hp = 0
         this.applyPhase()
+        if (this.stagePhase !== prevPhase) {
+          this.phaseFlash = 18
+          if (audio) audio.explosion()
+        }
       }
       this.recalcHp()
       if (this.hp <= 0) {
         this.alive = false
-        audio.explosion()
-        audio.enemyDie()
+        if (audio) {
+          audio.explosion()
+          audio.enemyDie()
+        }
       }
       return true
     }
@@ -383,15 +268,15 @@ export class Boss {
     this.alive = false
     for (const p of this.parts) p.active = false
     this.hp = 0
-    audio.explosion()
+    if (audio) audio.explosion()
   }
 
   draw(ctx, camera) {
     if (!this.alive) return
     const sx = this.spawnX - camera.x
     const sy = this.spawnY - camera.y
-    // 未激活时只画所在区域的剪影轮廓 (激活后完整绘制)
     ctx.save()
+    this.drawTelegraphs(ctx, camera)
     for (const r of this.getRects()) {
       const p = r.part
       const bx = r.x - camera.x
@@ -400,7 +285,7 @@ export class Boss {
       this.drawPart(ctx, bx, by, r.w, r.h, p)
       if (p.vulnerable && this.activated) {
         // 弱点脉动描边, 提示可击打部位
-        ctx.strokeStyle = this.frame % 20 < 10 ? COLORS.text : COLORS.player
+        ctx.strokeStyle = this.frame % 20 < 10 ? COLORS.text : this.themeColor
         ctx.lineWidth = 1.5
         ctx.strokeRect(bx - 1.5, by - 1.5, r.w + 3, r.h + 3)
       }
@@ -408,6 +293,14 @@ export class Boss {
         ctx.globalAlpha = 0.45
         ctx.fillStyle = COLORS.text
         ctx.fillRect(bx, by, r.w, r.h)
+      }
+    }
+    // 阶段切换闪光
+    if (this.phaseFlash > 0) {
+      ctx.globalAlpha = Math.min(0.5, this.phaseFlash / 24)
+      ctx.fillStyle = COLORS.text
+      for (const r of this.getRects()) {
+        ctx.fillRect(r.x - camera.x, r.y - camera.y, r.w, r.h)
       }
     }
     if (this.activated) {
@@ -420,52 +313,303 @@ export class Boss {
     ctx.restore()
   }
 
+  drawTelegraphs(ctx, camera) {
+    if (!this.telegraphs.length) return
+    ctx.save()
+    for (const t of this.telegraphs) {
+      const k = t.life / t.maxLife
+      const pulse = 0.5 + 0.5 * Math.sin(t.life * 0.75)
+      ctx.globalAlpha = 0.25 + 0.55 * pulse
+      ctx.strokeStyle = t.color || '#ff5a3c'
+      ctx.lineWidth = 1.4
+      const x = t.x - camera.x
+      const y = t.y - camera.y
+      if (t.shape === 'line') {
+        const ex = x + Math.cos(t.angle) * t.len
+        const ey = y + Math.sin(t.angle) * t.len
+        ctx.beginPath()
+        ctx.moveTo(x, y)
+        ctx.lineTo(ex, ey)
+        ctx.stroke()
+        // 末端十字刻度
+        ctx.beginPath()
+        ctx.arc(ex, ey, 3, 0, Math.PI * 2)
+        ctx.stroke()
+      } else if (t.shape === 'circle') {
+        const r = t.r * (0.55 + 0.45 * k)
+        ctx.beginPath()
+        ctx.arc(x, y, r, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.moveTo(x - 4, y)
+        ctx.lineTo(x + 4, y)
+        ctx.moveTo(x, y - 4)
+        ctx.lineTo(x, y + 4)
+        ctx.stroke()
+      } else if (t.shape === 'cone') {
+        const a0 = t.angle - t.half
+        const a1 = t.angle + t.half
+        ctx.beginPath()
+        ctx.moveTo(x, y)
+        ctx.lineTo(x + Math.cos(a0) * t.len, y + Math.sin(a0) * t.len)
+        ctx.moveTo(x, y)
+        ctx.lineTo(x + Math.cos(a1) * t.len, y + Math.sin(a1) * t.len)
+        ctx.stroke()
+      }
+    }
+    ctx.restore()
+  }
+
+  // 各部位精细绘制 (与主题/地形风格统一: 金属/冰霜/岩石/能量/生物)
   drawPart(ctx, x, y, w, h, p) {
     const c = p.color || COLORS.enemy
+    const cx = x + w / 2
+    const cy = y + h / 2
     ctx.fillStyle = c
     ctx.strokeStyle = COLORS.shadow
     ctx.lineWidth = 1.5
+    const box = (rx, ry, rw, rh, fill, stroke) => {
+      ctx.fillStyle = fill
+      ctx.fillRect(rx, ry, rw, rh)
+      if (stroke) { ctx.strokeStyle = stroke; ctx.strokeRect(rx, ry, rw, rh) }
+    }
     switch (p.shape) {
-      case 'eye':
-        ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) / 2, 0, Math.PI * 2)
-        ctx.fill(); ctx.stroke()
+      case 'soldier': {
+        // 顶兵: 头盔 + 躯干 + 持枪
+        ctx.beginPath(); ctx.arc(cx, y + 8, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+        box(x + 6, y + 13, w - 12, h - 14, c, COLORS.shadow)
+        box(cx - 5, y + 4, 10, 4, '#3a2a1a', COLORS.shadow)
+        ctx.strokeStyle = COLORS.text
+        ctx.lineWidth = 2
+        ctx.beginPath(); ctx.moveTo(x + 4, y + 19); ctx.lineTo(x + w - 3, y + 19); ctx.stroke()
+        break
+      }
+      case 'door': {
+        // 掩体门: 门框 + 铆钉 + 中央观察缝 (可击打时透出红光)
+        box(x, y, w, h, c, COLORS.shadow)
+        box(x + 3, y + 4, w - 6, h - 8, '#4a3620', COLORS.shadow)
+        ctx.strokeStyle = '#2c1e12'
+        ctx.lineWidth = 1
+        for (let ry = y + 10; ry < y + h - 6; ry += 10) {
+          ctx.beginPath(); ctx.moveTo(x + 4, ry); ctx.lineTo(x + w - 4, ry); ctx.stroke()
+        }
+        box(cx - 4, y + 18, 8, 16, p.vulnerable ? '#ff6a3c' : '#241a12', COLORS.shadow)
+        break
+      }
+      case 'cannon': {
+        // 重型火炮: 底座 + 炮管 + 炮口
+        box(x, y + h * 0.28, w, h * 0.5, c, COLORS.shadow)
+        box(x + 4, y + h * 0.36, w - 8, h * 0.3, '#565050')
+        box(x + w - 8, y + h * 0.16, 12, h * 0.72, '#3e3a3a', COLORS.shadow)
+        box(x + 2, y + h * 0.78, w - 4, h * 0.16, '#2e2a2a')
+        break
+      }
+      case 'core': {
+        // 能量核心: 外环 + 内球 + 高光 (按可击打状态亮度变化)
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+        ctx.fillStyle = p.vulnerable ? '#ffffff' : 'rgba(255,255,255,0.55)'
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) / 4.2, 0, Math.PI * 2); ctx.fill()
+        ctx.strokeStyle = COLORS.shadow
+        ctx.lineWidth = 1
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * 0.36, 0, Math.PI * 2); ctx.stroke()
+        ctx.fillStyle = 'rgba(255,255,255,0.7)'
+        ctx.beginPath(); ctx.arc(cx - w * 0.14, cy - h * 0.14, 2, 0, Math.PI * 2); ctx.fill()
+        break
+      }
+      case 'eye': {
+        // 独眼/眼球: 眼白 + 虹膜 + 瞳孔 + 高光
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+        ctx.fillStyle = '#fcfcfc'
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * 0.36, 0, Math.PI * 2); ctx.fill()
         ctx.fillStyle = COLORS.shadow
-        ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) / 5, 0, Math.PI * 2)
-        ctx.fill()
+        ctx.beginPath(); ctx.arc(cx - w * 0.06, cy, Math.min(w, h) * 0.17, 0, Math.PI * 2); ctx.fill()
+        ctx.fillStyle = '#fcfcfc'
+        ctx.beginPath(); ctx.arc(cx - w * 0.12, cy - h * 0.1, 2, 0, Math.PI * 2); ctx.fill()
         break
-      case 'ufo':
-        // 用 arc+scale 代替 ctx.ellipse, 兼容老版小游戏 canvas 与测试 harness
-        ctx.save()
-        ctx.translate(x + w / 2, y + h / 2)
-        ctx.scale(1, h / w)
-        ctx.beginPath(); ctx.arc(0, 0, w / 2, 0, Math.PI * 2)
-        ctx.fill(); ctx.stroke()
-        ctx.restore()
+      }
+      case 'mouth': {
+        // 嘴部: 圆形口器 + 暗腔 + 利齿
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+        ctx.fillStyle = '#2a1010'
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * 0.28, 0, Math.PI * 2); ctx.fill()
+        ctx.fillStyle = '#fcfcfc'
+        for (let i = 0; i < 4; i++) {
+          const tw = w / 6
+          const tx = x + w * 0.16 + i * (tw * 1.15)
+          ctx.beginPath()
+          ctx.moveTo(tx, cy - h * 0.08)
+          ctx.lineTo(tx + tw / 2, cy - h * 0.28)
+          ctx.lineTo(tx + tw, cy - h * 0.08)
+          ctx.closePath(); ctx.fill()
+        }
         break
-      case 'tentacle':
+      }
+      case 'tentacle': {
+        // 触手: 弯曲粗线 + 吸盘点
+        ctx.strokeStyle = c
+        ctx.lineWidth = 6
+        ctx.lineCap = 'round'
         ctx.beginPath()
         ctx.moveTo(x + w / 2, y)
         ctx.quadraticCurveTo(x - 6, y + h / 2, x + w / 2, y + h)
-        ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.strokeStyle = c; ctx.stroke()
+        ctx.stroke()
+        ctx.fillStyle = '#c8e8e0'
+        for (let i = 1; i <= 3; i++) {
+          ctx.beginPath(); ctx.arc(x + w / 2 + (i - 2) * 2, y + h * (i / 4), 1.4, 0, Math.PI * 2); ctx.fill()
+        }
         break
-      case 'cannon':
-        ctx.fillRect(x, y + h * 0.25, w, h * 0.5); ctx.strokeRect(x, y + h * 0.25, w, h * 0.5)
-        ctx.fillRect(x + w - 6, y + h * 0.15, 10, h * 0.7)
+      }
+      case 'phantom': {
+        // 幻影: 半透明鬼火 + 尾焰
+        ctx.globalAlpha *= 0.72
+        ctx.beginPath(); ctx.arc(cx, y + h * 0.35, w / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+        ctx.beginPath()
+        ctx.moveTo(x + 2, y + h * 0.45)
+        ctx.quadraticCurveTo(cx, y + h, x + w - 2, y + h * 0.45)
+        ctx.closePath(); ctx.fill()
+        ctx.fillStyle = '#ffffff'
+        ctx.beginPath(); ctx.arc(cx - 3, y + h * 0.32, 2, 0, Math.PI * 2); ctx.fill()
+        ctx.beginPath(); ctx.arc(cx + 3, y + h * 0.32, 2, 0, Math.PI * 2); ctx.fill()
         break
-      case 'wall':
-        ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h)
-        ctx.strokeStyle = 'rgba(0,0,0,0.25)'
-        for (let yy = y + 12; yy < y + h; yy += 12) { ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke() }
+      }
+      case 'tank': {
+        // 装甲扫讨车: 履带 + 车体 + 炮塔 + 炮管
+        box(x, y + h * 0.68, w, h * 0.32, '#2e2e2e', COLORS.shadow)
+        for (let i = 0; i < 6; i++) box(x + 4 + i * (w - 12) / 6, y + h * 0.76, 4, 4, '#6a6a6a')
+        box(x + 4, y + h * 0.24, w - 12, h * 0.48, c, COLORS.shadow)
+        ctx.beginPath(); ctx.arc(x + w * 0.42, y + h * 0.28, h * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+        box(x - 4, y + h * 0.26, 18, 5, '#3a3a3a', COLORS.shadow)
+        box(x + 8, y + h * 0.4, w - 24, 5, '#565656')
         break
-      case 'core':
-      case 'pod':
-      case 'mother':
-        ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) / 2, 0, Math.PI * 2)
-        ctx.fill(); ctx.stroke()
+      }
+      case 'ufo': {
+        // 悬浮飞碟: 碟身 + 透明舱盖 + 灯环
+        ctx.save()
+        ctx.translate(cx, cy)
+        ctx.scale(1, h / w)
+        ctx.beginPath(); ctx.arc(0, 0, w / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+        ctx.restore()
+        ctx.fillStyle = 'rgba(200,240,255,0.45)'
+        ctx.beginPath(); ctx.arc(cx, cy - h * 0.1, w * 0.22, Math.PI, 0); ctx.fill()
+        ctx.fillStyle = '#ffe070'
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath(); ctx.arc(cx + i * w * 0.16, cy + h * 0.16, 1.6, 0, Math.PI * 2); ctx.fill()
+        }
         break
-      default:
-        ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h)
+      }
+      case 'armor': {
+        // 重装甲: 钢板 + 铆钉 + 警示斜纹
+        box(x, y, w, h, c, COLORS.shadow)
+        box(x + 4, y + 4, w - 8, h - 8, '#7c7666', COLORS.shadow)
+        ctx.fillStyle = '#f4c838'
+        ctx.fillRect(x + 6, y + h - 14, w - 12, 7)
+        ctx.strokeStyle = '#1c1610'
+        ctx.lineWidth = 1.5
+        ctx.beginPath()
+        for (let i = 0; i < 4; i++) {
+          ctx.moveTo(x + 8 + i * 10, y + h - 7)
+          ctx.lineTo(x + 14 + i * 10, y + h - 14)
+        }
+        ctx.stroke()
+        ctx.fillStyle = '#2a2a2a'
+        for (let i = 0; i < 4; i++) {
+          ctx.fillRect(x + 8, y + 10 + i * 12, 2, 2)
+          ctx.fillRect(x + w - 10, y + 10 + i * 12, 2, 2)
+        }
         break
+      }
+      case 'wall': {
+        // 能量墙/岩壁: 墙体 + 横向层理 + 能量裂缝
+        box(x, y, w, h, c, COLORS.shadow)
+        ctx.strokeStyle = 'rgba(0,0,0,0.28)'
+        ctx.lineWidth = 1.2
+        for (let yy = y + 10; yy < y + h; yy += 10) {
+          ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke()
+        }
+        ctx.strokeStyle = 'rgba(200,240,255,0.5)'
+        ctx.lineWidth = 1
+        for (let i = 0; i < 3; i++) {
+          const ly = y + 16 + i * 26
+          ctx.beginPath()
+          ctx.moveTo(x + 8, ly)
+          ctx.lineTo(x + 26, ly + 8)
+          ctx.lineTo(x + 20, ly + 18)
+          ctx.stroke()
+        }
+        break
+      }
+      case 'pod': {
+        // 荚舱/发生器: 胶囊 + 能量缝 + 呼吸灯
+        box(x, y, w, h, c, COLORS.shadow)
+        box(x + 3, y + 3, w - 6, h - 6, '#3a4a5a', COLORS.shadow)
+        ctx.fillStyle = p.vulnerable ? '#ffffff' : 'rgba(255,255,255,0.45)'
+        ctx.fillRect(cx - 2, y + 5, 4, h - 10)
+        ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill()
+        break
+      }
+      case 'shield': {
+        // 能量护盾: 多边形盾面 + 菱形能量核心
+        ctx.beginPath()
+        ctx.moveTo(cx, y)
+        ctx.lineTo(x + w - 2, y + h * 0.22)
+        ctx.lineTo(x + w - 4, y + h * 0.78)
+        ctx.lineTo(cx, y + h)
+        ctx.lineTo(x + 4, y + h * 0.78)
+        ctx.lineTo(x + 2, y + h * 0.22)
+        ctx.closePath(); ctx.fill(); ctx.stroke()
+        ctx.fillStyle = 'rgba(180,240,255,0.55)'
+        ctx.beginPath()
+        ctx.moveTo(cx, y + h * 0.2)
+        ctx.lineTo(x + w - 8, y + h * 0.5)
+        ctx.lineTo(cx, y + h * 0.8)
+        ctx.lineTo(x + 8, y + h * 0.5)
+        ctx.closePath(); ctx.fill()
+        break
+      }
+      case 'drill': {
+        // 钻地机械臂/臂炮: 机械臂 + 钻头 + 炮口
+        box(x, y, w, h, c, COLORS.shadow)
+        box(x + 3, y + 4, w - 6, h * 0.5, '#d8a050', COLORS.shadow)
+        ctx.fillStyle = '#8a5a24'
+        ctx.beginPath()
+        ctx.moveTo(cx - 6, y + h * 0.58)
+        ctx.lineTo(cx, y + h * 0.94)
+        ctx.lineTo(cx + 6, y + h * 0.58)
+        ctx.closePath(); ctx.fill(); ctx.stroke()
+        ctx.fillStyle = '#ffe070'
+        ctx.fillRect(cx - 2, y + h * 0.28, 4, h * 0.2)
+        break
+      }
+      case 'mother': {
+        // 母体: 肉块 + 触须 + 复眼
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) / 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
+        ctx.strokeStyle = c
+        ctx.lineWidth = 3
+        for (let i = 0; i < 3; i++) {
+          const tx = x + 6 + i * (w - 12) / 2
+          ctx.beginPath()
+          ctx.moveTo(tx, y + h - 3)
+          ctx.lineTo(tx - 3, y + h + 4)
+          ctx.stroke()
+        }
+        ctx.fillStyle = '#ffd070'
+        ctx.beginPath(); ctx.arc(cx - 5, cy - 3, 2, 0, Math.PI * 2); ctx.fill()
+        ctx.beginPath(); ctx.arc(cx + 5, cy - 3, 2, 0, Math.PI * 2); ctx.fill()
+        break
+      }
+      default: {
+        box(x, y, w, h, c, COLORS.shadow)
+        break
+      }
     }
+  }
+}
+
+// 占位部件 (构造完成前避免空数组访问异常)
+function makeEmpty() {
+  return {
+    id: '__init__', label: '', x: 0, y: 0, w: 0, h: 0, hp: 1, maxHp: 1,
+    shape: 'core', color: COLORS.enemy, flash: 0, hidden: true, vulnerable: false,
+    active: false, countHp: false
   }
 }

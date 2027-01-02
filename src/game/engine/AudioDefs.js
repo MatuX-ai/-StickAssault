@@ -89,15 +89,20 @@ export const SFX_DEFS = {
     { op: 'tone', freq: 440, dur: 0.035, type: 'square', vol: 0.14 }
   ],
   // 爆炸: 以宽带高频爆裂为主体 (短促撕裂 + 中高频轰响 + 碎片噼啪), 低频只做短促冲击垫底,
-  // 避免长段低频正弦下潜听起来像"放屁"
+  // 避免长段低频正弦下潜听起来像"放屁"。
+  // 手雷/大型爆炸加强: 增加短促低频冲击波 (150→42Hz 正弦) + 更长轰鸣残响, 峰值拉满。
   explosion: [
-    { op: 'noise', dur: 0.05, vol: 0.95, filter: 5000, filterType: 'highpass' },
-    { op: 'noise', dur: 0.22, vol: 0.95, filter: 2800 },
-    { op: 'sweep', from: 520, to: 90, dur: 0.14, type: 'square', vol: 0.55 },
-    { op: 'noise', dur: 0.42, vol: 0.80, filter: 1200, when: 0.02 },
-    { op: 'sweep', from: 240, to: 64, dur: 0.22, type: 'triangle', vol: 0.40, when: 0.01 },
-    { op: 'noise', dur: 0.28, vol: 0.40, filter: 3600, filterType: 'highpass', when: 0.07 },
-    { op: 'noise', dur: 0.50, vol: 0.30, filter: 800, when: 0.14 }
+    { op: 'noise', dur: 0.06, vol: 1.0, filter: 5200, filterType: 'highpass' },
+    { op: 'noise', dur: 0.28, vol: 1.0, filter: 2800 },
+    { op: 'sweep', from: 640, to: 72, dur: 0.20, type: 'square', vol: 0.80 },
+    // 低频冲击波: 短促下潜的"轰"体感, 音量拉满
+    { op: 'sweep', from: 150, to: 42, dur: 0.38, type: 'sine', vol: 1.0 },
+    // 中频轰鸣 + 长尾回响
+    { op: 'noise', dur: 0.56, vol: 0.92, filter: 1100, when: 0.02 },
+    { op: 'sweep', from: 260, to: 58, dur: 0.30, type: 'triangle', vol: 0.65, when: 0.015 },
+    // 碎片噼啪 + 低频残响
+    { op: 'noise', dur: 0.34, vol: 0.52, filter: 3800, filterType: 'highpass', when: 0.08 },
+    { op: 'noise', dur: 0.76, vol: 0.44, filter: 700, when: 0.16 }
   ],
   // 拾取: 急促五音上行琶音 (D 大调)
   powerUp: [
@@ -117,6 +122,43 @@ export const SFX_DEFS = {
     { op: 'noise', dur: 0.09, vol: 0.50, filter: 2200 },
     { op: 'noise', dur: 0.06, vol: 0.36, filter: 4500, filterType: 'highpass', when: 0.01 },
     { op: 'sweep', from: 900, to: 200, dur: 0.11, type: 'square', vol: 0.36 }
+  ],
+  // 过关庆祝: 胜利号角琶音 (C 大调上行 + 高八度呼应) 叠加人群欢呼噪声
+  levelClear: [
+    { op: 'notes', notes: [523, 659, 784, 1047], dur: 0.14, type: 'square', vol: 0.32, step: 0.11 },
+    { op: 'notes', notes: [659, 784, 988, 1319, 1568], dur: 0.16, type: 'triangle', vol: 0.26, step: 0.10, when: 0.42 },
+    { op: 'sweep', from: 392, to: 1568, dur: 0.24, type: 'square', vol: 0.24, when: 0.02 },
+    // 观众欢呼: 带通噪声 (齐声爆出 + 两声拖尾)
+    { op: 'noise', dur: 0.95, vol: 0.46, filter: 1400, filterType: 'bandpass', q: 0.7, when: 0.06 },
+    { op: 'noise', dur: 0.50, vol: 0.36, filter: 2400, filterType: 'bandpass', q: 1.5, when: 0.28 },
+    { op: 'noise', dur: 0.80, vol: 0.40, filter: 1050, filterType: 'bandpass', q: 0.8, when: 0.62 }
+  ],
+  // 接应载具引擎/旋翼声 (小游戏端循环播放; 浏览器端由 Audio.startVehicle 实时合成同音色)
+  // sustain: 循环资源用持续包络 (不做衰减), 避免每秒出现一次"掉音量"的脉冲;
+  // 多层谐波 + 双层噪声让声浪厚重有压迫感 (与 VEHICLE_SPECS 对齐)
+  vehicleHelicopter: [
+    { op: 'sweep', from: 52, to: 54, dur: 0.9, type: 'triangle', vol: 0.55, sustain: true },
+    { op: 'sweep', from: 104, to: 108, dur: 0.9, type: 'sawtooth', vol: 0.46, sustain: true },
+    { op: 'sweep', from: 156, to: 160, dur: 0.9, type: 'square', vol: 0.22, sustain: true },
+    { op: 'sweep', from: 300, to: 320, dur: 0.9, type: 'sawtooth', vol: 0.24, sustain: true },
+    { op: 'noise', dur: 0.9, vol: 0.80, filter: 780, sustain: true },
+    { op: 'noise', dur: 0.9, vol: 0.45, filter: 1650, filterType: 'bandpass', q: 0.7, sustain: true }
+  ],
+  vehicleSubmarine: [
+    { op: 'sweep', from: 38, to: 41, dur: 1.0, type: 'sine', vol: 0.62, sustain: true },
+    { op: 'sweep', from: 76, to: 80, dur: 1.0, type: 'sawtooth', vol: 0.46, sustain: true },
+    { op: 'sweep', from: 114, to: 120, dur: 1.0, type: 'triangle', vol: 0.24, sustain: true },
+    { op: 'sweep', from: 90, to: 96, dur: 1.0, type: 'triangle', vol: 0.30, sustain: true },
+    { op: 'noise', dur: 1.0, vol: 0.66, filter: 260, sustain: true },
+    { op: 'noise', dur: 1.0, vol: 0.42, filter: 720, sustain: true }
+  ],
+  vehicleWalker: [
+    { op: 'sweep', from: 64, to: 68, dur: 0.9, type: 'square', vol: 0.50, sustain: true },
+    { op: 'sweep', from: 128, to: 132, dur: 0.9, type: 'sawtooth', vol: 0.38, sustain: true },
+    { op: 'sweep', from: 192, to: 198, dur: 0.9, type: 'triangle', vol: 0.18, sustain: true },
+    { op: 'sweep', from: 150, to: 165, dur: 0.9, type: 'sawtooth', vol: 0.22, sustain: true },
+    { op: 'noise', dur: 0.9, vol: 0.66, filter: 950, sustain: true },
+    { op: 'noise', dur: 0.9, vol: 0.36, filter: 1850, filterType: 'bandpass', q: 0.8, sustain: true }
   ]
 }
 
@@ -302,6 +344,19 @@ export const MIX = {
   master: 0.55,
   sfxBus: 1.0,
   musicBus: 1.0
+}
+
+// 音效整体增益 (只作用于一次性音效, 不影响 BGM / 台词; 浏览器实时合成与离线预渲染共用)
+// master 提升到 0.55 后, 音效源电平再走 3.0x 经 WaveShaper 软饱和: 小信号原样放大,
+// 大信号被削在满幅附近 —— 峰值不炸耳朵但 RMS 显著抬高, 枪声/爆炸才真正"响"。
+export const SFX_BOOST = 3.0
+export const SFX_BOOST_BY_NAME = { explosion: 1.7, machineGun: 1.0, shoot: 1.0 }
+
+// 接应载具类型 → 音效资源名 (小游戏端循环资源; 浏览器端 Audio.startVehicle 按同一类型实时合成)
+export const VEHICLE_SFX_NAMES = {
+  helicopter: 'vehicleHelicopter',
+  submarine: 'vehicleSubmarine',
+  walker: 'vehicleWalker'
 }
 
 // 音效名清单 (小游戏端需要逐个预渲染)

@@ -1,4 +1,5 @@
 import { TILE, GAME_HEIGHT } from '../constants.js'
+import { makeHeavyVehicle, addExtraFootSoldiers } from './buildLevel.js'
 
 // 第三关 - 水下场景
 // 瓦片类型: 0 空, 13 珊瑚礁地面, 14 锈蚀金属(高地), 15 海藻平台(浮空),
@@ -104,6 +105,90 @@ function buildTiles() {
   return grid
 }
 
+// 步兵基础配置 + 重型载具 (10 弹击毁) + 步兵再 +50% 的增援波
+const SOLDIER_ENEMIES = [
+    // === 段1 (cols 0-23, 平台区) — 开场蛙兵班组 ===
+    { x: 9 * TILE, y: 180, type: 'frogman', opts: { dir: -1, range: 55, speed: 0.82, fireInterval: 106, fireDelay: 20 } },
+    { x: 11 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 60, speed: 0.75, fireInterval: 120, fireDelay: 30 } },
+    { x: 14 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 80, speed: 0.84, fireInterval: 115, fireDelay: 15 } },
+    { x: 16 * TILE, y: 9 * TILE, type: 'octopus', opts: { fireInterval: 110, fireDelay: 60 } },
+    { x: 17 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 65, speed: 0.80, fireInterval: 110, fireDelay: 28 } },
+    { x: 19 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 60, speed: 0.82, fireInterval: 108, fireDelay: 36 } },
+    { x: 22 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 70, speed: 0.85, fireInterval: 105, fireDelay: 12 } },
+
+    // === 段2 (cols 30-44, 深水区) ===
+    { x: 33 * TILE, y: 5 * TILE, type: 'jellyfish', opts: {} },
+    { x: 37 * TILE, y: 10 * TILE, type: 'mine', opts: {} },
+    { x: 39 * TILE, y: 4 * TILE, type: 'jellyfish', opts: {} },
+    { x: 41 * TILE, y: 8 * TILE, type: 'torpedo', opts: { dir: -1, speed: 4.0 } },
+
+    // === 段3 (cols 45-63, 平台区) ===
+    { x: 45 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 65, speed: 0.82, fireInterval: 108, fireDelay: 24 } },
+    { x: 46 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 65, speed: 0.80, fireInterval: 110, fireDelay: 18 } },
+    { x: 50 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 80, speed: 0.86, fireInterval: 105, fireDelay: 26 } },
+    { x: 53 * TILE, y: 180, type: 'frogman', opts: { dir: -1, range: 45, speed: 0.82, fireInterval: 106, fireDelay: 32 } },
+    { x: 57 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 70, speed: 0.85, fireInterval: 104, fireDelay: 18 } },
+    { x: 58 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 75, speed: 0.86, fireInterval: 102, fireDelay: 30 } },
+    { x: 57 * TILE, y: 9 * TILE, type: 'octopus', opts: { fireInterval: 100, fireDelay: 40 } },
+    { x: 60 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 85, speed: 0.88, fireInterval: 100, fireDelay: 12 } },
+    { x: 62 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 60, speed: 0.84, fireInterval: 104, fireDelay: 34 } },
+
+    // === 段4 (cols 67-74, 平台区) ===
+    { x: 67 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 20, speed: 0.80, fireInterval: 110, fireDelay: 24 } },
+    { x: 69 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 24, speed: 0.78, fireInterval: 110, fireDelay: 16 } },
+    { x: 72 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 70, speed: 0.86, fireInterval: 105, fireDelay: 28 } },
+
+    // === 段5 (cols 75-94, 深水区, 最长) ===
+    { x: 80 * TILE, y: 8 * TILE, type: 'torpedo', opts: { dir: -1, speed: 4.0 } },
+    { x: 87 * TILE, y: 3 * TILE, type: 'jellyfish', opts: {} },
+    { x: 91 * TILE, y: 5 * TILE, type: 'jellyfish', opts: {} },
+
+    // === 段6 (cols 95-114, 平台区) ===
+    { x: 96 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 70, speed: 0.82, fireInterval: 105, fireDelay: 18 } },
+    { x: 99 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 80, speed: 0.88, fireInterval: 100, fireDelay: 28 } },
+    { x: 101 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 55, speed: 0.84, fireInterval: 104, fireDelay: 20 } },
+    { x: 103 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 60, speed: 0.84, fireInterval: 105, fireDelay: 10 } },
+    { x: 107 * TILE, y: 180, type: 'frogman', opts: { dir: -1, range: 40, speed: 0.82, fireInterval: 106, fireDelay: 22 } },
+    { x: 105 * TILE, y: 9 * TILE, type: 'octopus', opts: { fireInterval: 95, fireDelay: 30 } },
+    { x: 110 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 65, speed: 0.85, fireInterval: 100, fireDelay: 22 } },
+
+    // === 段7 (cols 125-144, 深水区, 最难) ===
+    { x: 127 * TILE, y: 4 * TILE, type: 'jellyfish', opts: {} },
+    { x: 139 * TILE, y: 5 * TILE, type: 'jellyfish', opts: {} },
+    { x: 143 * TILE, y: 8 * TILE, type: 'torpedo', opts: { dir: 1, speed: 4.5 } },
+
+    // === 段8 (cols 145-154, 平台区, 精英, Boss 激活列 155.8 之前) ===
+    { x: 146 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 60, speed: 0.85, fireInterval: 95, fireDelay: 20 } },
+    { x: 150 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 75, speed: 0.90, fireInterval: 90, fireDelay: 8 } },
+    { x: 152 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 50, speed: 0.86, fireInterval: 92, fireDelay: 30 } },
+    { x: 155 * TILE, y: 180, type: 'frogman', opts: { dir: -1, range: 40, speed: 0.84, fireInterval: 94, fireDelay: 16 } }
+]
+const HEAVIES = [
+  // 敌方潜艇 ×4 (10 弹击毁): 三段深水区水下巡弋
+  makeHeavyVehicle('submarine', 32),
+  makeHeavyVehicle('submarine', 79),
+  makeHeavyVehicle('submarine', 128),
+  makeHeavyVehicle('submarine', 140)
+]
+const ENEMIES = [...SOLDIER_ENEMIES, ...HEAVIES]
+const BASE_REINFORCEMENTS = [
+    { triggerX: 40 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 85, speed: 0.90, fireInterval: 100, fireDelay: 18 }, delay: 0 },
+    { triggerX: 40 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 110, speed: 0.96, fireInterval: 95, fireDelay: 28 }, delay: 16 },
+    { triggerX: 40 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 95, speed: 0.86, fireInterval: 98, fireDelay: 36 }, delay: 28 },
+    { triggerX: 70 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 90, speed: 0.90, fireInterval: 98, fireDelay: 18 }, delay: 0 },
+    { triggerX: 70 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 115, speed: 0.96, fireInterval: 92, fireDelay: 28 }, delay: 16 },
+    { triggerX: 70 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 100, speed: 0.86, fireInterval: 96, fireDelay: 36 }, delay: 28 },
+    { triggerX: 100 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 90, speed: 0.90, fireInterval: 96, fireDelay: 16 }, delay: 0 },
+    { triggerX: 100 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 115, speed: 0.96, fireInterval: 92, fireDelay: 26 }, delay: 14 },
+    { triggerX: 100 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 80, speed: 0.86, fireInterval: 98, fireDelay: 36 }, delay: 28 },
+    { triggerX: 100 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 100, speed: 0.88, fireInterval: 94, fireDelay: 44 }, delay: 42 },
+    { triggerX: 136 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 85, speed: 0.90, fireInterval: 92, fireDelay: 16 }, delay: 0 },
+    { triggerX: 136 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 110, speed: 0.96, fireInterval: 88, fireDelay: 26 }, delay: 14 },
+    { triggerX: 136 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 95, speed: 0.86, fireInterval: 90, fireDelay: 36 }, delay: 28 },
+    { triggerX: 136 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 80, speed: 0.88, fireInterval: 92, fireDelay: 44 }, delay: 42 }
+]
+const REINFORCEMENTS = addExtraFootSoldiers(ENEMIES, BASE_REINFORCEMENTS, COLS, "underwater", 3, { endCol: 152, targetFoot: 62 })
+
 export const LEVEL3 = {
   tiles: buildTiles(),
   cols: COLS,
@@ -117,54 +202,11 @@ export const LEVEL3 = {
     { x: 75 * TILE, y: 0, w: 20 * TILE, h: GAME_HEIGHT },
     { x: 125 * TILE, y: 0, w: 20 * TILE, h: GAME_HEIGHT }
   ],
-  // 敌人配置 - 水下主题敌人
-  // 平台区: frogman(青蛙兵), octopus(章鱼炮台), mine(水雷)
-  // 深水区: jellyfish(水母), torpedo(鱼雷), mine(水雷)
-  // BOSS区: deepmech(深海机甲)
-  enemies: [
-    // === 段1 (cols 0-29, 平台区) ===
-    { x: 8 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 40, fireInterval: 120, fireDelay: 30 } },
-    { x: 16 * TILE, y: 9 * TILE, type: 'octopus', opts: { fireInterval: 110, fireDelay: 60 } },
-    { x: 22 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 36, fireInterval: 110, fireDelay: 10 } },
-
-    // === 段2 (cols 30-44, 深水区) ===
-    { x: 33 * TILE, y: 5 * TILE, type: 'jellyfish', opts: {} },
-    { x: 37 * TILE, y: 10 * TILE, type: 'mine', opts: {} },
-
-    // === 段3 (cols 45-74, 平台区) ===
-    { x: 48 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 40, fireInterval: 110, fireDelay: 20 } },
-    { x: 57 * TILE, y: 9 * TILE, type: 'octopus', opts: { fireInterval: 100, fireDelay: 40 } },
-    { x: 68 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 36, fireInterval: 100, fireDelay: 0 } },
-
-    // === 段4 (cols 75-94, 深水区, 最长) ===
-    { x: 80 * TILE, y: 8 * TILE, type: 'torpedo', opts: { dir: -1, speed: 4.0 } },
-    { x: 83 * TILE, y: 196, type: 'mine', opts: {} },
-    { x: 87 * TILE, y: 3 * TILE, type: 'jellyfish', opts: {} },
-
-    // === 段5 (cols 95-124, 平台区) ===
-    { x: 98 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 40, fireInterval: 100, fireDelay: 20 } },
-    { x: 105 * TILE, y: 9 * TILE, type: 'octopus', opts: { fireInterval: 95, fireDelay: 30 } },
-    { x: 120 * TILE, y: 212, type: 'mine', opts: {} },
-
-    // === 段6 (cols 125-144, 深水区, 最难) ===
-    { x: 127 * TILE, y: 4 * TILE, type: 'jellyfish', opts: {} },
-    { x: 131 * TILE, y: 7 * TILE, type: 'torpedo', opts: { dir: -1, speed: 4.5 } },
-    { x: 135 * TILE, y: 10 * TILE, type: 'mine', opts: {} },
-    { x: 143 * TILE, y: 8 * TILE, type: 'torpedo', opts: { dir: 1, speed: 4.5 } },
-
-    // === 段7 (cols 145-174, 平台区, 精英) ===
-    { x: 148 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 40, fireInterval: 90, fireDelay: 20 } },
-    { x: 162 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 36, fireInterval: 85, fireDelay: 0 } },
-    { x: 168 * TILE, y: 212, type: 'mine', opts: {} },
-
-    // === 段8 (cols 175-199, BOSS区, 平台区) ===
-    // Boss 由 bosses 配置生成 (阴兽魔神像格鲁梅迪斯)
-  ],
-  // 屏幕内增援: 玩家推进到 triggerX 后, 在屏幕外刷出 (不改变关卡长度)
-  reinforcements: [
-    { triggerX: 60 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 40, fireInterval: 100, fireDelay: 0 } },
-    { triggerX: 145 * TILE, y: 212, type: 'frogman', opts: { dir: -1, range: 36, fireInterval: 90, fireDelay: 10 } }
-  ],
+  // 敌人配置 (重新规划: 青蛙兵 = 水下步兵, 数量翻倍并覆盖每一段平台区; 深水区加鱼雷/水母/水雷)
+  // 坑 (深海沟): [24-26][64-66][115-117][168-170]; 高地 8-10/52-55/105-108 顶部 176 用 y=180
+  enemies: ENEMIES,
+  // 屏幕内增援: 4 波青蛙兵小队 (共 14 条), 触发点均位于平台区/Boss 激活列之前
+  reinforcements: REINFORCEMENTS,
   // 道具 (放在海藻平台上方)
   powerUps: [
     { x: 17 * TILE, y: 9 * TILE, letter: 'M' },

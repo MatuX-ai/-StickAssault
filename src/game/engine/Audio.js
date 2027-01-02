@@ -14,18 +14,63 @@
 //   - 小游戏端: backend.setTimer 由平台层实现, 可退化为"帧驱动"模式
 //   两种模式下 BGM 音序完全一致, 且平台层不支持定时器时会自动降级为静默。
 import platform from '../../platform/index.js'
-import { SFX_DEFS, MUSIC_DEF, MIX, VOICE_DEFS } from './AudioDefs.js'
+import { SFX_DEFS, MUSIC_DEF, MIX, VOICE_DEFS, SFX_BOOST, SFX_BOOST_BY_NAME, VEHICLE_SFX_NAMES } from './AudioDefs.js'
 
 // 主角台词整体增益: 共振峰带通链 (Q 5~8) 只保留窄带能量, 原始输出峰值远低于枪声,
 // 再经 master 0.35 衰减后几乎被 BGM/枪声淹没。这里在声源包络端统一提升,
 // 让台词清晰高于音效与 BGM (峰值约 0.4~0.6, 不削波)。
 const VOICE_GAIN = 1.6
 
-// 音效整体增益 (只作用于 playVoice, 不影响 BGM / 台词)
-// master 提升到 0.55 后, 音效源电平再走 3.0x 经 WaveShaper 软饱和: 小信号原样放大,
-// 大信号被削在满幅附近 —— 峰值不炸耳朵但 RMS 显著抬高, 枪声/爆炸才真正"响"。
-const SFX_BOOST = 3.0
-const SFX_BOOST_BY_NAME = { explosion: 1.15, machineGun: 1.0, shoot: 1.0 }
+// 音效增益系数 (SFX_BOOST / SFX_BOOST_BY_NAME) 统一在 AudioDefs.js 导出,
+// 与离线预渲染脚本共用同一份参数, 避免两端增益漂移
+
+// 接应载具循环声规格 (Web 实时合成)
+// 声浪设计: 低频基频 + 中频谐波叠层 (保证手机小喇叭也能听到轰鸣) + 高频啸叫 +
+// 周期斩波 (旋翼/桨叶/活塞, 同时调制引擎与噪声) + 双层滤波噪声 (低频轰鸣 + 高频气流)
+const VEHICLE_SPECS = {
+  helicopter: {
+    layers: [
+      { freq: 52, type: 'triangle', vol: 0.55 },
+      { freq: 104, type: 'sawtooth', vol: 0.46 },
+      { freq: 156, type: 'square', vol: 0.22 }
+    ],
+    whine: 310, whineType: 'sawtooth', whineVol: 0.24,
+    lfoRate: 11, lfoDepth: 0.34, chopBase: 0.58,
+    engineLfoDepth: 0.22, engineChopBase: 0.76,
+    noiseLayers: [
+      { freq: 780, type: 'lowpass', vol: 0.8 },
+      { freq: 1650, type: 'bandpass', q: 0.7, vol: 0.45 }
+    ]
+  },
+  submarine: {
+    layers: [
+      { freq: 38, type: 'sine', vol: 0.62 },
+      { freq: 76, type: 'sawtooth', vol: 0.46 },
+      { freq: 114, type: 'triangle', vol: 0.24 }
+    ],
+    whine: 92, whineType: 'triangle', whineVol: 0.3,
+    lfoRate: 3.2, lfoDepth: 0.26, chopBase: 0.64,
+    engineLfoDepth: 0.14, engineChopBase: 0.84,
+    noiseLayers: [
+      { freq: 260, type: 'lowpass', vol: 0.66 },
+      { freq: 720, type: 'lowpass', vol: 0.42 }
+    ]
+  },
+  walker: {
+    layers: [
+      { freq: 64, type: 'square', vol: 0.5 },
+      { freq: 128, type: 'sawtooth', vol: 0.38 },
+      { freq: 192, type: 'triangle', vol: 0.18 }
+    ],
+    whine: 158, whineType: 'sawtooth', whineVol: 0.22,
+    lfoRate: 2.8, lfoDepth: 0.3, chopBase: 0.6,
+    engineLfoDepth: 0.24, engineChopBase: 0.74,
+    noiseLayers: [
+      { freq: 950, type: 'lowpass', vol: 0.66 },
+      { freq: 1850, type: 'bandpass', q: 0.8, vol: 0.36 }
+    ]
+  }
+}
 
 export class AudioSystem {
   constructor() {
@@ -207,7 +252,7 @@ export class AudioSystem {
           break
         case 'notes':
           step.notes.forEach((f, i) => {
-            this.tone(f, step.dur, step.type, vol, i * step.step)
+            this.tone(f, step.dur, step.type, vol, (step.when || 0) + i * step.step)
           })
           break
         default:
@@ -324,6 +369,7 @@ export class AudioSystem {
   splash() { this.playVoice('splash') }
   hit() { this.playVoice('hit') }
   explosion() { this.playVoice('explosion') }
+  levelClear() { this.playVoice('levelClear') }
   powerUp() { this.playVoice('powerUp') }
   swapWeapon() { this.playVoice('swapWeapon') }
   playerDie() { this.playVoice('playerDie') }
@@ -458,6 +504,141 @@ export class AudioSystem {
     }
   }
 
+  // === 接应载具引擎循环声 (过关接送: 大声接近 → 小声怠机 → 大声离开) ===
+  // 音量由外部逐帧调用 setVehicleLevel(0..1) 平滑控制 (电平曲线由 Extraction 给出)。
+  //   - 浏览器端: Web Audio 实时合成 (基频 + 啸叫 + 周期斩波噪声), 增益节点平滑斜坡
+  //   - 小游戏端: 平台后端播放预渲染循环 WAV, 直接改 InnerAudioContext.volume
+  // 类型对应: helicopter 旋翼 / submarine 潜艇螺旋桨 / walker 步行战车活塞
+  startVehicle(type) {
+    this.stopVehicle()
+    if (!this.enabled) return
+    const key = VEHICLE_SFX_NAMES[type] ? type : 'helicopter'
+    if (!this.ctx) {
+      if (typeof this.backend.startVehicleLoop === 'function') {
+        this.backend.startVehicleLoop(VEHICLE_SFX_NAMES[key])
+      }
+      return
+    }
+    // 音频未解锁时不预建循环 (解锁后由 Extraction 下一帧仍会继续调用 setVehicleLevel;
+    // 但节点不存在则无声, 这里仍尝试建图, suspended 状态下起播也不会叠加爆音)
+    try {
+      const ctx = this.ctx
+      const spec = VEHICLE_SPECS[key]
+      const gain = ctx.createGain()
+      gain.gain.value = 0
+      // 直连 master (绕过 sfxBus 的 tanh 软饱和): 载具声浪需要大动态 ——
+      // 进场/离开时接近满幅轰鸣, 怠机时仍能明显降下来
+      gain.connect(this.master || this.sfxOut)
+      const oscs = []
+      const sources = []
+      const mkOsc = (freq, wave, vol, node) => {
+        const o = ctx.createOscillator()
+        o.type = wave
+        o.frequency.value = freq
+        const g = ctx.createGain()
+        g.gain.value = vol
+        o.connect(g)
+        g.connect(node)
+        o.start()
+        oscs.push(o)
+        return o
+      }
+      // 周期振幅调制 (旋翼斩波 / 桨叶拍水 / 活塞节奏): 同时调制引擎层与噪声层
+      const lfo = ctx.createOscillator()
+      lfo.type = 'sine'
+      lfo.frequency.value = spec.lfoRate
+      const lfoGain = ctx.createGain()
+      lfoGain.gain.value = spec.lfoDepth
+      const chop = ctx.createGain()
+      chop.gain.value = spec.chopBase
+      lfo.connect(lfoGain)
+      lfoGain.connect(chop.gain)
+      const engineChop = ctx.createGain()
+      engineChop.gain.value = spec.engineChopBase
+      engineChop.connect(gain)
+      const engineLfoGain = ctx.createGain()
+      engineLfoGain.gain.value = spec.engineLfoDepth
+      lfo.connect(engineLfoGain)
+      engineLfoGain.connect(engineChop.gain)
+      lfo.start()
+      oscs.push(lfo)
+      // 引擎轰鸣: 基频 + 中频谐波多层叠加 (手机小喇叭也能听到厚实轰鸣)
+      for (const layer of spec.layers) mkOsc(layer.freq, layer.type, layer.vol, engineChop)
+      // 高频啸叫 (涡轮 / 螺旋桨 / 活塞高频)
+      mkOsc(spec.whine, spec.whineType, spec.whineVol, gain)
+      // 循环气流/水流噪声 (双层: 低频轰鸣 + 高频气流/水声), 全部经斩波调制
+      const sr = ctx.sampleRate || 44100
+      const buf = ctx.createBuffer(1, Math.floor(sr), sr)
+      const data = buf.getChannelData(0)
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+      for (const nl of spec.noiseLayers) {
+        const src = ctx.createBufferSource()
+        src.buffer = buf
+        src.loop = true
+        const filter = ctx.createBiquadFilter()
+        filter.type = nl.type || 'lowpass'
+        filter.frequency.value = nl.freq
+        if (nl.q && filter.Q) filter.Q.value = nl.q
+        const nGain = ctx.createGain()
+        nGain.gain.value = nl.vol
+        src.connect(filter)
+        filter.connect(nGain)
+        nGain.connect(chop)
+        src.start()
+        sources.push(src)
+      }
+      chop.connect(gain)
+      this.vehicle = { key, gain, oscs, src: sources[0] || null, srcs: sources, level: 0 }
+      // 初始音量为 0 (随后由 setVehicleLevel 平滑拉起)
+    } catch (e) {
+      this.vehicle = null
+    }
+  }
+
+  setVehicleLevel(level = 1) {
+    const v = Math.max(0, Math.min(1, level))
+    if (!this.ctx) {
+      if (typeof this.backend.setVehicleVolume === 'function') this.backend.setVehicleVolume(v)
+      return
+    }
+    const veh = this.vehicle
+    if (!veh) return
+    try {
+      const t = this.ctx.currentTime
+      const param = veh.gain.gain
+      const prev = veh.level * 0.9
+      const next = Math.max(0.0001, v * 0.9)
+      if (typeof param.setValueAtTime === 'function' && typeof param.linearRampToValueAtTime === 'function') {
+        param.setValueAtTime(prev, t)
+        param.linearRampToValueAtTime(next, t + 0.08)
+      } else {
+        param.value = next
+      }
+    } catch (e) { /* 静默 */ }
+    veh.level = v
+  }
+
+  stopVehicle() {
+    if (!this.ctx) {
+      if (typeof this.backend.stopVehicleLoop === 'function') this.backend.stopVehicleLoop()
+      return
+    }
+    const veh = this.vehicle
+    this.vehicle = null
+    if (!veh) return
+    try {
+      veh.gain.gain.value = 0
+      for (const o of veh.oscs) {
+        try { o.stop() } catch (e) { /* 已停止 */ }
+      }
+      const srcs = veh.srcs || (veh.src ? [veh.src] : [])
+      for (const s of srcs) {
+        try { s.stop() } catch (e) { /* 已停止 */ }
+      }
+      try { veh.gain.disconnect && veh.gain.disconnect() } catch (e) { /* 忽略 */ }
+    } catch (e) { /* 静默 */ }
+  }
+
   toggleMusic() {
     this.musicEnabled = !this.musicEnabled
     if (this.musicEnabled) this.startMusic()
@@ -470,7 +651,10 @@ export class AudioSystem {
 
   toggleSound() {
     this.enabled = !this.enabled
-    if (!this.enabled) this.stopMusic()
+    if (!this.enabled) {
+      this.stopMusic()
+      this.stopVehicle()
+    }
     if (typeof this.backend.setSoundEnabled === 'function') {
       this.backend.setSoundEnabled(this.enabled)
     }

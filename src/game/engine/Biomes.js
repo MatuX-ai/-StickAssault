@@ -1241,6 +1241,308 @@ function drawSiberia(ctx, cx, W, frame) {
   treeLine(ctx, cx, 0.64, 216, 22, 44, 52, '#1d2f3a', 0.92, 9.3)
 }
 
+// 太空基地: 深空星海 / 星云 / 行星与光环 / 轨道空间站与太阳能板 / 金属桁架
+function drawSpacebase(ctx, cx, W, frame) {
+  skyGradient(ctx, [[0, '#040716'], [0.45, '#0a1530'], [0.8, '#13264c'], [1, '#1d3a68']])
+  // 星云柔光
+  glow(ctx, 140 - cx * 0.02, 70, 120, '90,120,255', 0.16)
+  glow(ctx, 420 - cx * 0.03, 120, 100, '180,90,255', 0.12)
+  // 星空 (视差 0.03, 闪烁)
+  ctx.save()
+  const span = 1200
+  const starOff = -cx * 0.03
+  for (let i = 0; i < 96; i++) {
+    const wx = rnd(i * 3.1 + 0.7) * span
+    const sx = ((wx + starOff) % span + span) % span - 120
+    if (sx < -4 || sx > VIEW_W + 4) continue
+    const sy = rnd(i * 5.7 + 1.3) * 178
+    const tw = 0.4 + 0.55 * Math.sin(frame * 0.04 + i * 1.9)
+    ctx.globalAlpha = Math.max(0.08, tw) * 0.95
+    ctx.fillStyle = i % 7 === 0 ? '#bfe4ff' : i % 11 === 0 ? '#ffd8a8' : '#ffffff'
+    const s = rnd(i * 7.3 + 2.1) > 0.85 ? 1.8 : 1
+    ctx.fillRect(sx, sy, s, s)
+  }
+  ctx.restore()
+  // 行星 (带大气辉光与横向云带)
+  ctx.save()
+  const px = 402 - cx * 0.05
+  const py = 104
+  const pr = 58
+  glow(ctx, px, py, pr * 2.1, '120,190,255', 0.28)
+  const pg = ctx.createRadialGradient(px - pr * 0.35, py - pr * 0.35, pr * 0.1, px, py, pr)
+  pg.addColorStop(0, '#8fd0f0')
+  pg.addColorStop(0.45, '#3c86c8')
+  pg.addColorStop(1, '#123a6e')
+  ctx.fillStyle = pg
+  ctx.beginPath()
+  ctx.arc(px, py, pr, 0, Math.PI * 2)
+  ctx.fill()
+  // 云带 (横向弧带)
+  ctx.globalAlpha = 0.22
+  ctx.fillStyle = '#e8f6ff'
+  for (let k = -2; k <= 2; k++) {
+    ctx.beginPath()
+    ctx.arc(px, py + k * 14, pr * 0.88, Math.PI * 0.12, Math.PI * 0.88)
+    ctx.lineTo(px + pr * 0.88, py + k * 14)
+    ctx.closePath()
+    ctx.fill()
+  }
+  // 背光暗面
+  ctx.globalAlpha = 0.34
+  ctx.fillStyle = '#061a34'
+  ctx.beginPath()
+  ctx.arc(px + pr * 0.32, py + pr * 0.22, pr * 0.82, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+  // 远景轨道空间站 (视差 0.18): 中枢舱 + 太阳能板 + 桁架 + 信号灯
+  ctx.save()
+  const stOff = -cx * 0.18
+  for (let i = Math.floor(stOff / 520) - 1; i < Math.floor((VIEW_W - stOff) / 520) + 2; i++) {
+    const x = i * 520 + stOff + 60
+    if (x < -180 || x > VIEW_W + 120) continue
+    const y = 74 + (i % 2) * 22
+    ctx.globalAlpha = 0.72
+    ctx.fillStyle = '#5c7694'
+    ctx.fillRect(x, y, 70, 16)
+    ctx.fillStyle = '#8aa6c2'
+    ctx.fillRect(x + 6, y + 3, 58, 4)
+    // 桁架
+    ctx.strokeStyle = '#49627c'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.moveTo(x + 70, y + 8)
+    ctx.lineTo(x + 118, y + 8)
+    ctx.moveTo(x + 70, y)
+    ctx.lineTo(x + 118, y + 16)
+    ctx.moveTo(x + 70, y + 16)
+    ctx.lineTo(x + 118, y)
+    ctx.stroke()
+    // 太阳能板 (蓝色网格)
+    ctx.fillStyle = '#1e4e8c'
+    for (const bx of [x - 66, x + 122]) {
+      ctx.fillRect(bx, y - 12, 62, 32)
+      ctx.strokeStyle = '#5c9ae0'
+      ctx.lineWidth = 0.8
+      for (let gx = bx + 10; gx < bx + 62; gx += 10) {
+        ctx.beginPath(); ctx.moveTo(gx, y - 12); ctx.lineTo(gx, y + 20); ctx.stroke()
+      }
+      ctx.beginPath()
+      ctx.moveTo(bx, y + 4); ctx.lineTo(bx + 62, y + 4)
+      ctx.stroke()
+      ctx.fillStyle = '#2a5ea8'
+      ctx.fillRect(bx, y - 12, 62, 32)
+      ctx.fillStyle = '#1e4e8c'
+      ctx.fillRect(bx + 1, y - 11, 60, 30)
+    }
+    // 信号灯 (闪烁)
+    ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(frame * 0.06 + i))
+    ctx.fillStyle = '#ff5a3c'
+    ctx.beginPath(); ctx.arc(x + 35, y - 4, 2, 0, Math.PI * 2); ctx.fill()
+    ctx.fillStyle = '#5ce8ff'
+    ctx.beginPath(); ctx.arc(x - 66, y - 14, 1.6, 0, Math.PI * 2); ctx.fill()
+    ctx.beginPath(); ctx.arc(x + 184, y - 14, 1.6, 0, Math.PI * 2); ctx.fill()
+  }
+  ctx.restore()
+  // 中景基地设施 (视差 0.34): 塔台 / 天线 / 停泊臂
+  ctx.save()
+  const baseOff = -cx * 0.34
+  for (let i = Math.floor(baseOff / 380) - 1; i < Math.floor((VIEW_W - baseOff) / 380) + 2; i++) {
+    const x = i * 380 + baseOff + 90
+    if (x < -120 || x > VIEW_W + 80) continue
+    ctx.globalAlpha = 0.9
+    ctx.fillStyle = '#243c5c'
+    // 基座与塔身
+    ctx.fillRect(x, 186, 54, 34)
+    ctx.fillRect(x + 18, 132, 18, 54)
+    ctx.fillRect(x + 24, 112, 6, 22)
+    // 平台横梁
+    ctx.fillRect(x - 14, 168, 82, 6)
+    // 窗灯
+    ctx.fillStyle = '#ffd66a'
+    for (let k = 0; k < 4; k++) ctx.fillRect(x + 7 + k * 12, 194, 5, 8)
+    ctx.fillStyle = '#5ce8ff'
+    ctx.fillRect(x + 24, 142, 6, 4)
+    // 天线
+    ctx.strokeStyle = '#3a587c'
+    ctx.lineWidth = 1.4
+    ctx.beginPath()
+    ctx.moveTo(x + 27, 112); ctx.lineTo(x + 27, 96)
+    ctx.moveTo(x + 19, 102); ctx.lineTo(x + 35, 102)
+    ctx.moveTo(x + 23, 98); ctx.lineTo(x + 31, 98)
+    ctx.stroke()
+    ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(frame * 0.08 + i * 1.7))
+    ctx.fillStyle = '#ff5a3c'
+    ctx.beginPath(); ctx.arc(x + 27, 94, 2, 0, Math.PI * 2); ctx.fill()
+    // 停泊臂
+    ctx.globalAlpha = 0.8
+    ctx.fillStyle = '#1e3450'
+    ctx.fillRect(x + 72, 176, 46, 8)
+    ctx.fillRect(x + 110, 168, 8, 20)
+  }
+  ctx.restore()
+  // 近景金属结构剪影 (视差 0.58): 甲板护栏与管线
+  ctx.save()
+  ctx.globalAlpha = 0.92
+  ctx.fillStyle = '#0e1c30'
+  const nearOff = -cx * 0.58
+  for (let i = Math.floor(nearOff / 160) - 1; i < Math.floor((VIEW_W - nearOff) / 160) + 2; i++) {
+    const x = i * 160 + nearOff
+    ctx.fillRect(x, 218, 100, 24)
+    ctx.fillRect(x + 12, 198, 6, 22)
+    ctx.fillRect(x + 78, 198, 6, 22)
+    ctx.fillRect(x, 196, 96, 4)
+    ctx.fillStyle = '#28507c'
+    ctx.fillRect(x + 4, 220, 60, 3)
+    ctx.fillStyle = '#0e1c30'
+  }
+  ctx.restore()
+}
+
+// 地下军事基地: 岩洞穹顶 / 钟乳石 / 混凝土掩体墙 / 管线与警示灯 / 钢梁支护
+function drawUnderground(ctx, cx, W, frame) {
+  skyGradient(ctx, [[0, '#070605'], [0.35, '#14100c'], [0.72, '#221a12'], [1, '#302418']])
+  // 远景隧道微光 (视差 0.08)
+  for (let i = 0; i < 4; i++) {
+    const span = 760
+    const gx = ((i * 210 + 90 - cx * 0.08) % span + span) % span - 90
+    glow(ctx, gx, 132, 74, '255,176,96', 0.1)
+  }
+  // 顶部岩层与钟乳石 (视差 0.12)
+  ctx.save()
+  ctx.globalAlpha = 0.95
+  ctx.fillStyle = '#120e0a'
+  ctx.beginPath()
+  ctx.moveTo(0, 0)
+  ctx.lineTo(VIEW_W, 0)
+  for (let x = VIEW_W; x >= 0; x -= 24) {
+    const wx = x - cx * 0.12
+    ctx.lineTo(x, 34 + Math.sin(wx * 0.03) * 12 + Math.sin(wx * 0.071 + 1.2) * 6)
+  }
+  ctx.closePath()
+  ctx.fill()
+  const stalOff = -cx * 0.12
+  for (let i = Math.floor(stalOff / 46) - 1; i < Math.floor((VIEW_W - stalOff) / 46) + 2; i++) {
+    const x = i * 46 + stalOff + 12
+    const len = 18 + rnd(i * 2.9 + 1.1) * 34
+    ctx.beginPath()
+    ctx.moveTo(x - 7, 26)
+    ctx.lineTo(x + rnd(i * 4.3) * 6 - 3, 26 + len)
+    ctx.lineTo(x + 8, 26)
+    ctx.closePath()
+    ctx.fill()
+  }
+  ctx.restore()
+  // 远景隧道拱形钢架 (视差 0.2)
+  ctx.save()
+  const archOff = -cx * 0.2
+  for (let i = Math.floor(archOff / 210) - 1; i < Math.floor((VIEW_W - archOff) / 210) + 2; i++) {
+    const x = i * 210 + archOff + 40
+    if (x < -120 || x > VIEW_W + 120) continue
+    ctx.globalAlpha = 0.75
+    ctx.strokeStyle = '#2c241a'
+    ctx.lineWidth = 6
+    ctx.beginPath()
+    ctx.arc(x + 70, 168, 78, Math.PI, Math.PI * 2)
+    ctx.stroke()
+    ctx.strokeStyle = '#3c3224'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.arc(x + 70, 168, 78, Math.PI, Math.PI * 2)
+    ctx.stroke()
+    // 拱顶灯
+    ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(frame * 0.05 + i * 1.4))
+    ctx.fillStyle = '#ffb450'
+    ctx.beginPath()
+    ctx.arc(x + 70, 90, 3, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
+  // 中景混凝土掩体墙 + 管线 + 警示斜纹 (视差 0.34)
+  ctx.save()
+  const wallOff = -cx * 0.34
+  ctx.globalAlpha = 0.9
+  ctx.fillStyle = '#2a241c'
+  ctx.fillRect(0, 168, VIEW_W, 50)
+  // 墙体分缝
+  ctx.strokeStyle = '#17130e'
+  ctx.lineWidth = 1.4
+  for (let i = Math.floor(wallOff / 64) - 1; i < Math.floor((VIEW_W - wallOff) / 64) + 2; i++) {
+    const x = i * 64 + wallOff
+    ctx.beginPath()
+    ctx.moveTo(x, 168)
+    ctx.lineTo(x, 218)
+    ctx.stroke()
+  }
+  // 水平管线
+  ctx.strokeStyle = '#4a3e2e'
+  ctx.lineWidth = 4
+  ctx.beginPath()
+  ctx.moveTo(0, 180)
+  ctx.lineTo(VIEW_W, 180)
+  ctx.stroke()
+  ctx.strokeStyle = '#6a5a40'
+  ctx.lineWidth = 1.2
+  ctx.beginPath()
+  ctx.moveTo(0, 178.6)
+  ctx.lineTo(VIEW_W, 178.6)
+  ctx.stroke()
+  // 管道法兰/阀门与警示块
+  for (let i = Math.floor(wallOff / 128) - 1; i < Math.floor((VIEW_W - wallOff) / 128) + 2; i++) {
+    const x = i * 128 + wallOff + 30
+    if (x < -40 || x > VIEW_W + 40) continue
+    ctx.fillStyle = '#5c5040'
+    ctx.fillRect(x, 172, 8, 16)
+    // 警示斜纹条
+    ctx.fillStyle = '#d8a028'
+    ctx.fillRect(x + 40, 196, 26, 8)
+    ctx.strokeStyle = '#1c1610'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    for (let k = 0; k < 4; k++) {
+      ctx.moveTo(x + 40 + k * 7, 204)
+      ctx.lineTo(x + 46 + k * 7, 196)
+    }
+    ctx.stroke()
+    // 警示红灯
+    ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(frame * 0.09 + i * 2.1))
+    ctx.fillStyle = '#ff4430'
+    ctx.beginPath()
+    ctx.arc(x + 64, 168 + 6, 2.4, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalAlpha = 0.9
+  }
+  ctx.restore()
+  // 近景竖向钢梁与箱体剪影 (视差 0.55)
+  ctx.save()
+  const beamOff = -cx * 0.55
+  for (let i = Math.floor(beamOff / 190) - 1; i < Math.floor((VIEW_W - beamOff) / 190) + 2; i++) {
+    const x = i * 190 + beamOff + 50
+    if (x < -60 || x > VIEW_W + 60) continue
+    ctx.globalAlpha = 0.95
+    ctx.fillStyle = '#14110d'
+    ctx.fillRect(x, 0, 12, 218)
+    ctx.fillRect(x + 3, 0, 2, 218)
+    // 斜撑
+    ctx.strokeStyle = '#14110d'
+    ctx.lineWidth = 4
+    ctx.beginPath()
+    ctx.moveTo(x, 70)
+    ctx.lineTo(x + 40, 40)
+    ctx.moveTo(x + 12, 70)
+    ctx.lineTo(x - 28, 40)
+    ctx.stroke()
+    // 弹药箱/物资堆剪影
+    ctx.fillStyle = '#1c1813'
+    ctx.fillRect(x + 34, 200, 34, 18)
+    ctx.fillRect(x + 40, 188, 22, 14)
+    ctx.strokeStyle = '#2e2820'
+    ctx.lineWidth = 1
+    ctx.strokeRect(x + 34, 200, 34, 18)
+    ctx.strokeRect(x + 40, 188, 22, 14)
+  }
+  ctx.restore()
+}
+
 // === 主题注册表 ===
 const THEMES = {
   jungle: {
@@ -1332,6 +1634,32 @@ const THEMES = {
       high: { pattern: 'frozenrock', base: '#55606a', lite: '#7e8c98', dark: '#363f48', speck: '#9fb4c2', accent: '#d8e8f2' },
       platform: { pattern: 'frostplank', top: '#dbe7f0', topHi: '#ffffff', topLo: '#9fb4c4', body: '#6a5338', bodyLo: '#463522', accent: '#8e7250' },
       pit: { pattern: 'frozenlake', deep: '#0d2034', mid: '#183850', surf: '#4a7a9a', foam: '#c0e0f2', sparkle: '#e8f8ff' }
+    }
+  },
+  underground: {
+    label: '地下军事基地',
+    skyColor: '#141413',
+    weather: 'embers',
+    draw: drawUnderground,
+    tiles: {
+      ground: { pattern: 'concrete', top: '#9a9488', topHi: '#c8c2b4', topLo: '#5e584e', body: '#4e4a44', bodyHi: '#6e6860', bodyLo: '#2e2a26', speck: '#b0a48c', accent: '#f4c838' },
+      fill: { pattern: 'brickwork', body: '#3a3632', bodyHi: '#56504a', bodyLo: '#201e1c', speck: '#6a6054' },
+      high: { pattern: 'bulkhead', base: '#4a5058', lite: '#76808c', dark: '#262c34', speck: '#a0b0c0', accent: '#f4c838' },
+      platform: { pattern: 'grate', top: '#c8a040', topHi: '#f0d070', topLo: '#6a5018', body: '#3e4650', bodyLo: '#242a32', accent: '#f43018' },
+      pit: { pattern: 'sump', deep: '#050a04', mid: '#0e1a0c', surf: '#2c4a18', foam: '#7ab030', sparkle: '#d0f070' }
+    }
+  },
+  spacebase: {
+    label: '太空基地',
+    skyColor: '#0a1530',
+    weather: 'sparks',
+    draw: drawSpacebase,
+    tiles: {
+      ground: { pattern: 'deck', top: '#8fb8d8', topHi: '#d8f0ff', topLo: '#4a6e8c', body: '#3a4e60', bodyHi: '#5c7a92', bodyLo: '#253340', speck: '#ffd050', accent: '#28e8fc' },
+      fill: { pattern: 'hull', body: '#2c3c4c', bodyHi: '#48607a', bodyLo: '#18242e', speck: '#6a8ca8' },
+      high: { pattern: 'machine', base: '#3c5468', lite: '#668aa8', dark: '#1f3040', speck: '#9cc8e8', accent: '#28e8fc' },
+      platform: { pattern: 'catwalk', top: '#e8b038', topHi: '#ffe078', topLo: '#8a5e14', body: '#4a5e72', bodyLo: '#2a3a4c', accent: '#28e8fc' },
+      pit: { pattern: 'void', deep: '#02040c', mid: '#071226', surf: '#0e2648', foam: '#3a78b8', sparkle: '#9cd8ff' }
     }
   },
   desert: {
@@ -1480,6 +1808,22 @@ export function drawThemeWeather(ctx, themeId, cameraX, frame = 0) {
       particleWeather(ctx, cameraX, frame, {
         count: 16, seed: 5.5, color: 'rgba(255,232,170,0.7)', shape: 'streak',
         yBase: 140, yRange: 60, driftX: 10, driftY: 4, sway: 0.03, swayY: 0.02, speedX: 1.1, factor: 0.45, alpha: 0.45
+      })
+      break
+    case 'sparks':
+      particleWeather(ctx, cameraX, frame, {
+        count: 14, seed: 6.1, color: '#bfe8ff', shape: 'fly', pulse: true,
+        yBase: 40, yRange: 170, driftX: 10, driftY: 8, sway: 0.03, swayY: 0.04, speedX: 0.25, factor: 0.4, alpha: 0.6
+      })
+      particleWeather(ctx, cameraX, frame, {
+        count: 8, seed: 9.3, color: '#ffd66a', shape: 'dot', size: 0.9,
+        yBase: 20, yRange: 150, driftX: 14, driftY: 6, sway: 0.02, swayY: 0.03, speedX: 0.35, factor: 0.5, alpha: 0.4
+      })
+      break
+    case 'embers':
+      particleWeather(ctx, cameraX, frame, {
+        count: 12, seed: 7.7, color: 'rgba(255,180,96,0.75)', shape: 'dot', size: 1,
+        yBase: 120, yRange: 110, driftX: 12, driftY: 10, sway: 0.025, swayY: 0.04, speedX: 0.18, factor: 0.45, alpha: 0.5
       })
       break
     case 'mist':

@@ -14,7 +14,7 @@
 //
 // 用法: node scripts/check-ui-hit.mjs
 
-import { installBrowserMock, makeCanvas } from './snapshot/harness.mjs'
+import { installBrowserMock, makeCanvas, makeCtx } from './snapshot/harness.mjs'
 
 let failures = 0
 let checks = 0
@@ -221,6 +221,110 @@ async function main() {
     }
   }
   check('竖屏全部采样点往返映射一致', cornerOk)
+
+  // ---------- E. HUD 图标与顶部音乐/音效按钮 ----------
+  console.log('\n=== E. HUD: 命数火柴人 / 红色手雷 / STAGE 面板 / 音乐按钮 × ===')
+  const game4 = new Game(makeCanvas(1024, 576))
+  game4.start()
+  game4.startGame()
+  game4.render() // 用画布实际尺寸刷新平台层 ViewTransform (前序用例曾切换为竖屏)
+  const c4 = game4.canvas
+  function clickLogical4(lx, ly) {
+    const s = toScreen(platform.getViewTransform(), lx, ly)
+    for (const type of ['pointerdown', 'pointerup']) {
+      c4.dispatch(type, {
+        clientX: s.x, clientY: s.y, button: 0, pointerId: 1, pointerType: 'mouse', preventDefault() {}
+      })
+    }
+  }
+  function renderHudOps(g) {
+    const rec = makeCtx()
+    g.ui.renderHud(rec.ctx, g)
+    return rec.ops
+  }
+  // 按钮面板 (fillRect x,y,w,h) 到对应 restore 之间的绘制指令
+  function opsInButton(ops, x, y) {
+    const start = ops.findIndex(o => o.op === 'fillRect' && o.a[0] === x && o.a[1] === y)
+    if (start < 0) return []
+    const end = ops.findIndex((o, i) => i > start && o.op === 'restore')
+    return ops.slice(start, end + 1)
+  }
+  // 统计按钮区域内红色 × 的笔画段 (beginPath → moveTo → lineTo → stroke)
+  function redCrossSegments(slice, bx, by) {
+    const si = slice.findIndex(o => o.op === 'style' && o.key === 'strokeStyle' && o.v === '#f43018')
+    if (si < 0) return []
+    const segs = []
+    for (let i = si + 1; i < slice.length - 3; i++) {
+      if (slice[i].op === 'beginPath' && slice[i + 1].op === 'moveTo' &&
+          slice[i + 2].op === 'lineTo' && slice[i + 3].op === 'stroke') {
+        const a = slice[i + 1].a, b = slice[i + 2].a
+        if (a[0] >= bx && a[0] <= bx + 20 && a[1] >= by && a[1] <= by + 16 &&
+            b[0] >= bx && b[0] <= bx + 20 && b[1] >= by && b[1] <= by + 16) {
+          segs.push([a, b])
+        }
+      }
+    }
+    return segs
+  }
+
+  // 音乐按钮 (RECT.music = x478 y4 w20 h16 -> 中心 488,12)
+  clickLogical4(488, 12)
+  check('点击音乐按钮后 musicEnabled 变为 false', game4.audio.musicEnabled === false,
+    String(game4.audio.musicEnabled))
+  let hudOps = renderHudOps(game4)
+  let musicSegs = redCrossSegments(opsInButton(hudOps, 478, 4), 478, 4)
+  check('音乐关闭时按钮绘制红色 × (两笔交叉)', musicSegs.length === 2 &&
+    (musicSegs[0][1][0] - musicSegs[0][0][0]) * (musicSegs[1][1][0] - musicSegs[1][0][0]) < 0,
+    `segments=${musicSegs.length}`)
+  clickLogical4(488, 12)
+  check('再次点击音乐按钮恢复 musicEnabled=true', game4.audio.musicEnabled === true)
+  hudOps = renderHudOps(game4)
+  musicSegs = redCrossSegments(opsInButton(hudOps, 478, 4), 478, 4)
+  check('音乐开启时按钮不再绘制 ×', musicSegs.length === 0, `segments=${musicSegs.length}`)
+
+  // 音效按钮 (RECT.sound = x456 y4 w20 h16 -> 中心 466,12)
+  game4.audio.enabled = true
+  clickLogical4(466, 12)
+  check('点击音效按钮关闭音效', game4.audio.enabled === false)
+  hudOps = renderHudOps(game4)
+  const soundSegs = redCrossSegments(opsInButton(hudOps, 456, 4), 456, 4)
+  check('音效关闭时按钮同样绘制红色 ×', soundSegs.length === 2, `segments=${soundSegs.length}`)
+  clickLogical4(466, 12)
+  check('再次点击音效按钮恢复音效', game4.audio.enabled === true)
+
+  // 命数: 3 命 → 3 个火柴人图标, 不再有 ♥ 字符
+  game4.player.lives = 3
+  hudOps = renderHudOps(game4)
+  const headArcs = hudOps.filter(o => o.op === 'arc' && Math.abs(o.a[2] - 1.7) < 0.01 &&
+    o.a[0] >= 10 && o.a[0] <= 45 && o.a[1] > 34 && o.a[1] < 42)
+  check('命数以小火柴人图标绘制 (3 命 → 3 个头)', headArcs.length === 3, `count=${headArcs.length}`)
+  check('HUD 不再绘制 ♥ 字符',
+    !hudOps.some(o => o.op === 'fillText' && String(o.a[0]).includes('♥')))
+  // 手雷: 红色雷体
+  check('手雷图标使用红色雷体 (#fc2828)',
+    hudOps.some(o => o.op === 'style' && o.key === 'fillStyle' && o.v === '#fc2828'))
+
+  // STAGE 面板: 加宽 + 数值右对齐, 10/10 不出框; WPN 面板右移不重叠
+  game4.currentLevel = 10
+  game4.totalLevels = 10
+  hudOps = renderHudOps(game4)
+  const stagePanel = hudOps.find(o => o.op === 'fillRect' && o.a[0] === 130 && o.a[1] === 4)
+  const wpnPanel = hudOps.find(o => o.op === 'fillRect' && o.a[0] >= 192 && o.a[1] === 4)
+  check('STAGE 面板加宽到 68px 且与 WPN 面板不重叠',
+    !!stagePanel && stagePanel.a[2] === 68 && !!wpnPanel && wpnPanel.a[0] >= stagePanel.a[0] + stagePanel.a[2],
+    stagePanel && wpnPanel ? `stage=${stagePanel.a} wpn=${wpnPanel.a}` : 'panel not found')
+  const valIdx = hudOps.findIndex(o => o.op === 'fillText' && String(o.a[0]) === '10/10')
+  let valAlignRight = false
+  for (let i = valIdx; i >= 0; i--) {
+    if (hudOps[i].op === 'style' && hudOps[i].key === 'textAlign') {
+      valAlignRight = hudOps[i].v === 'right'
+      break
+    }
+  }
+  const valX = valIdx >= 0 ? hudOps[valIdx].a[1] : -1
+  check('STAGE 数值 10/10 右对齐且不超出面板 (面板右界 198)',
+    valIdx >= 0 && valAlignRight && valX <= 193 && valX - 5 * 5.5 >= 130 + 5 * 5.4,
+    `idx=${valIdx} alignRight=${valAlignRight} x=${valX}`)
 
   console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)
   if (failures > 0) {

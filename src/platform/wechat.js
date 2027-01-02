@@ -313,7 +313,8 @@ const AUDIO_SFX_FILES = [
   'shoot.wav', 'machineGun.wav', 'spread.wav', 'laser.wav', 'fireball.wav',
   'flash.wav', 'jump.wav', 'splash.wav', 'hit.wav', 'explosion.wav',
   'powerUp.wav', 'swapWeapon.wav', 'playerDie.wav', 'enemyDie.wav',
-  'throwGrenade.wav'
+  'throwGrenade.wav', 'levelClear.wav',
+  'vehicleHelicopter.wav', 'vehicleSubmarine.wav', 'vehicleWalker.wav'
 ]
 const AUDIO_MUSIC_FILE = 'bgm_loop.wav'
 const AUDIO_BASE_PATH = 'assets/audio/'
@@ -431,6 +432,44 @@ export function createAudio() {
     } catch (e) { /* 静默 */ }
   }
 
+  // === 接应载具循环声 (过关接送): 独立循环上下文 + 实时改 volume ===
+  // 音量变化 (大声接近 → 小声怠机 → 大声离开) 由 Audio.setVehicleLevel 逐帧写入
+  let vehicleCtx = null
+  function ensureVehicle() {
+    if (!supported || !soundEnabled) return null
+    if (vehicleCtx) return vehicleCtx
+    try {
+      vehicleCtx = wx.createInnerAudioContext()
+      vehicleCtx.loop = true
+      vehicleCtx.volume = 0
+    } catch (e) {
+      vehicleCtx = null
+    }
+    return vehicleCtx
+  }
+  function startVehicleLoop(name) {
+    const cv = ensureVehicle()
+    if (!cv) return
+    try {
+      cv.stop()
+      cv.src = `${AUDIO_BASE_PATH}${name}.wav`
+      cv.volume = 0
+      cv.play()
+    } catch (e) { /* 静默 */ }
+  }
+  function setVehicleVolume(v) {
+    if (!vehicleCtx) return
+    try {
+      vehicleCtx.volume = Math.max(0, Math.min(1, v))
+    } catch (e) { /* 静默 */ }
+  }
+  function stopVehicleLoop() {
+    if (!vehicleCtx) return
+    try {
+      vehicleCtx.stop()
+    } catch (e) { /* 静默 */ }
+  }
+
   return {
     init() {
       if (inited) return
@@ -453,6 +492,9 @@ export function createAudio() {
     stopMusic,
     pauseMusic,
     resumeMusic,
+    startVehicleLoop,
+    setVehicleVolume,
+    stopVehicleLoop,
     setSoundEnabled(on) { soundEnabled = !!on },
     setMusicEnabled(on) { musicEnabled = !!on },
     // 供测试/调试观察内部状态

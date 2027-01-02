@@ -95,7 +95,7 @@ async function main() {
     const platform = await import('../src/platform/douyin.js')
 
     const manifest = platform.getAudioResourceManifest()
-    check(`资源清单含 ${manifest.sfx.length} 个音效`, manifest.sfx.length === 15, String(manifest.sfx.length))
+    check(`资源清单含 ${manifest.sfx.length} 个音效`, manifest.sfx.length === 19, String(manifest.sfx.length))
     check('资源清单含 BGM', manifest.music === 'bgm_loop.wav', manifest.music)
 
     const backend = platform.createAudio()

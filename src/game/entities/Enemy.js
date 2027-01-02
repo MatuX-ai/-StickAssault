@@ -1,15 +1,44 @@
 import { COLORS, TILE } from '../constants.js'
 import {
   drawSoldier, drawTurret, drawMech,
-  drawFrogman, drawMine, drawJellyfish, drawTorpedo, drawOctopus, drawDeepMech
+  drawFrogman, drawMine, drawJellyfish, drawTorpedo, drawOctopus, drawDeepMech,
+  drawEnemyHeli, drawTank, drawSnowmobile, drawSubmarine,
+  HEAVY_VEHICLE_GEO, getVehicleMuzzle
 } from '../engine/Sprites.js'
 
 // 敌人开火射程上限 (px): 玩家超出此距离时敌人不开火, 避免屏外偷袭
 const ENEMY_FIRE_RANGE = 360
 
+// 机甲炮弹 (mechball) 每帧下坠加速度, 与 Bullet 中保持一致
+const SHELL_GRAVITY = 0.16
+
+// 给定水平距离 dx (朝向为正) 与高度差 dy (向下为正), 求初速 speed 命中目标的发射角。
+// 解抛物线方程 K*tan²a + dx*tan a + (K - dy) = 0, K = g*dx²/(2v²); 取低伸弹道 (较小仰角)。
+// 返回局部前向坐标系角度: 0 为水平前向, 负值向上抬升。
+function solveShellAngle(dx, dy, speed, gravity = SHELL_GRAVITY) {
+  if (dx <= 0.001) return 0
+  const k = (gravity * dx * dx) / (2 * speed * speed)
+  if (k < 1e-6) return Math.atan2(dy, dx)
+  const disc = dx * dx - 4 * k * (k - dy)
+  if (disc < 0) {
+    // 超出该初速最大射程: 以 45° 最大射程角发射
+    return -Math.PI / 4
+  }
+  const u = (-dx + Math.sqrt(disc)) / (2 * k)
+  return Math.atan(u)
+}
+
+// 重型载具 (需 10 弹击毁): 敌方武装直升机 / 坦克 / 雪地车 / 潜艇
+export const HEAVY_VEHICLE_TYPES = ['heli', 'tank', 'snowmobile', 'submarine']
+export const HEAVY_VEHICLE_HP = 10
+export function isHeavyVehicleType(type) {
+  return HEAVY_VEHICLE_TYPES.includes(type)
+}
+
 // 敌人类型集合
-// 关卡1-2: soldier | turret | mech
-// 关卡3(水下): frogman | mine | jellyfish | torpedo | octopus | deepmech
+// 关卡1-2: soldier | turret | mech | heli | tank
+// 关卡3(水下): frogman | mine | jellyfish | torpedo | octopus | deepmech | submarine
+// 关卡4-10: 含 heli | tank | snowmobile (雪地关)
 export class Enemy {
   // x, y 为**脚底位置** (关卡配置用脚底坐标, 换算成碰撞盒顶部)
   constructor(x, y, type = 'soldier', opts = {}) {
@@ -27,7 +56,8 @@ export class Enemy {
     const sizes = {
       turret: [20, 16], mech: [26, 36],
       frogman: [16, 34], mine: [18, 18], jellyfish: [18, 16],
-      torpedo: [20, 12], octopus: [22, 20], deepmech: [30, 40]
+      torpedo: [20, 12], octopus: [22, 20], deepmech: [30, 40],
+      heli: [46, 26], tank: [40, 26], snowmobile: [38, 24], submarine: [46, 22]
     }
     const sz = sizes[type] || [16, 40]
     this.w = sz[0]; this.h = sz[1]
@@ -46,18 +76,25 @@ export class Enemy {
     this.patrolRange = opts.range || 48
     this.activated = false
     this.aimAngle = 0
+    this.shotAge = 999 // 距上次开火的帧数 (重型载具炮管后坐动画用, 999 = 未开火)
     this.onGround = false
     this.color = opts.color
     this.telegraph = 0 // 开火前摇剩余帧数 (炮台/机甲/深海机甲)
     this.staggerTimer = 0 // Boss 受闪光弹冲击后的短硬直
 
-    // HP 配置
-    const hpMap = { turret: 3, mech: 5, frogman: 1, mine: 1, jellyfish: 2, torpedo: 2, octopus: 4, deepmech: 14 }
+    // HP 配置 (重型载具 heli/tank/snowmobile/submarine 需 10 弹击毁)
+    const hpMap = {
+      turret: 3, mech: 5, frogman: 1, mine: 1, jellyfish: 2, torpedo: 2, octopus: 4, deepmech: 14,
+      heli: HEAVY_VEHICLE_HP, tank: HEAVY_VEHICLE_HP, snowmobile: HEAVY_VEHICLE_HP, submarine: HEAVY_VEHICLE_HP
+    }
     this.hp = opts.hp !== undefined ? opts.hp : (hpMap[type] || 1)
     this.maxHp = this.hp
 
     // 分数配置 (opts.score 可覆盖, 用于精英档)
-    const scoreMap = { turret: 300, mech: 500, frogman: 100, mine: 150, jellyfish: 200, torpedo: 250, octopus: 400, deepmech: 1000 }
+    const scoreMap = {
+      turret: 300, mech: 500, frogman: 100, mine: 150, jellyfish: 200, torpedo: 250, octopus: 400, deepmech: 1000,
+      heli: 1200, tank: 1200, snowmobile: 1000, submarine: 1000
+    }
     this.score = opts.score !== undefined ? opts.score : (scoreMap[type] || 100)
 
     // 伤害结算节流: 每帧最多受 1 点伤害 (原版铁律), 同帧多弹只结算一次
@@ -65,11 +102,11 @@ export class Enemy {
     this.hitFlash = 0 // 受击闪白剩余帧数 (仅视觉)
 
     // 速度配置
-    this.speed = opts.speed || (type === 'deepmech' ? 0.6 : type === 'torpedo' ? 4.0 : 0.6)
+    this.speed = opts.speed || (type === 'deepmech' ? 0.6 : type === 'torpedo' ? 4.0 : type === 'heli' ? 1.1 : type === 'tank' ? 0.55 : type === 'snowmobile' ? 0.9 : type === 'submarine' ? 0.9 : 0.6)
 
     // 物理特性
-    this.usesGravity = !['mine', 'jellyfish', 'torpedo', 'octopus'].includes(type)
-    this.collidesTerrain = type !== 'jellyfish' // 水母可穿过地形
+    this.usesGravity = !['mine', 'jellyfish', 'torpedo', 'octopus', 'heli', 'submarine'].includes(type)
+    this.collidesTerrain = type !== 'jellyfish' && type !== 'heli'
 
     // 特殊属性
     this.fuseTimer = 0 // 水雷引信
@@ -131,10 +168,12 @@ export class Enemy {
     if (!this.alive) return
     this.frame++
     if (this.hitFlash > 0) this.hitFlash--
+    if (this.shotAge < 999) this.shotAge++
 
     // 激活检测
     const dist = Math.abs(player.x - this.x)
-    const activateRange = this.type === 'deepmech' ? 400 : 280
+    const isHeavyVehicle = isHeavyVehicleType(this.type)
+    const activateRange = this.type === 'deepmech' ? 400 : isHeavyVehicle ? 360 : 280
     if (!this.activated && dist < activateRange) {
       this.activated = true
     }
@@ -158,8 +197,9 @@ export class Enemy {
       return
     }
 
-    // 开火前摇: 炮台/机甲/深海机甲在开火前 12 帧显示枪口闪烁
-    const telegraphTypes = this.type === 'turret' || this.type === 'mech' || this.type === 'deepmech'
+    // 开火前摇: 炮台/机甲/重型载具/深海机甲在开火前 12 帧显示枪口闪烁
+    const telegraphTypes = this.type === 'turret' || this.type === 'mech' || this.type === 'deepmech' ||
+      isHeavyVehicleType(this.type)
     this.telegraph = telegraphTypes
       ? ((this.fireTimer > 0 && this.fireTimer <= 12) || (this.burstCount > 0 && this.burstTimer > 0 && this.burstTimer <= 12) ? 1 : 0)
       : 0
@@ -173,7 +213,149 @@ export class Enemy {
       case 'torpedo': this.updateTorpedo(level, player, audio); break
       case 'octopus': this.updateOctopus(player, audio, spawnBullet); break
       case 'deepmech': this.updateDeepMech(level, player, audio, spawnBullet); break
+      case 'heli': this.updateHeli(level, player, audio, spawnBullet); break
+      case 'tank': this.updateTank(level, player, audio, spawnBullet); break
+      case 'snowmobile': this.updateSnowmobile(level, player, audio, spawnBullet); break
+      case 'submarine': this.updateSubmarine(level, player, audio, spawnBullet); break
       default: this.updateSoldier(level, player, audio, spawnBullet); break
+    }
+  }
+
+  // === 敌方武装直升机: 低空悬停, 追着玩家水平巡弋并点射 ===
+  updateHeli(level, player, audio, spawnBullet) {
+    const geo = HEAVY_VEHICLE_GEO.heli
+    const centerX = this.x + this.w / 2
+    this.dir = (player.x + 7) < centerX ? -1 : 1
+    const dist = Math.abs(player.x - this.x)
+    if (dist > 210) this.vx = this.dir * this.speed
+    else if (dist < 120) this.vx = -this.dir * this.speed * 0.8
+    else this.vx = 0
+    if (this.x < this.spawnX - this.patrolRange) { this.x = this.spawnX - this.patrolRange; this.vx = Math.abs(this.vx) }
+    else if (this.x > this.spawnX + this.patrolRange) { this.x = this.spawnX + this.patrolRange; this.vx = -Math.abs(this.vx) }
+    this.x += this.vx
+    // 悬停上下浮动 (围绕出生高度 ±10px, 飞行不受地形/重力影响)
+    const targetY = this.spawnY + Math.sin(this.frame * 0.05) * 10
+    this.y += (targetY - this.y) * 0.08
+
+    // 机头航炮瞄准: 从炮塔转轴指向玩家, 角度取局部前向坐标系 (绘制镜像后直接 rotate)
+    const pivotX = centerX + this.dir * geo.pivotX * this.w
+    const pivotY = this.y + geo.pivotY * this.h
+    const dxLocal = (player.x + 7 - pivotX) * this.dir
+    const dyLocal = player.y + 8 - pivotY
+    let aimed = Math.atan2(dyLocal, Math.max(4, dxLocal))
+    if (aimed > 1.45) aimed = 1.45
+    if (aimed < -1.45) aimed = -1.45
+    this.aimAngle = aimed
+    this.fireTimer--
+    if (this.fireTimer <= 0 && dist <= 330 && dist <= ENEMY_FIRE_RANGE) {
+      const speed = 4.4
+      const a = this.aimAngle
+      const m = getVehicleMuzzle('heli', this.x, this.y, this.w, this.h, this.dir, a)
+      spawnBullet(m.x, m.y,
+        this.dir * Math.cos(a) * speed, Math.sin(a) * speed, '#fc6428', 'normal', false)
+      this.fireTimer = this.fireInterval
+      this.shotAge = 0
+      audio.shoot()
+    }
+  }
+
+  // === 坦克 / 雪地车 共用的地面载具 AI: 缓慢推进 + 抛物线炮击 ===
+  updateGroundVehicle(level, player, audio, spawnBullet, cfg) {
+    const geo = HEAVY_VEHICLE_GEO[this.type] || HEAVY_VEHICLE_GEO.tank
+    const centerX0 = this.x + this.w / 2
+    this.dir = (player.x + 7) < centerX0 ? -1 : 1
+    const dist = Math.abs(player.x - this.x)
+    if (dist > cfg.stopFar) this.vx = this.dir * this.speed
+    else if (dist < cfg.stopNear) this.vx = -this.dir * this.speed * 0.4
+    else this.vx = 0
+
+    if (this.x < this.spawnX - this.patrolRange) { this.x = this.spawnX - this.patrolRange; this.vx = Math.abs(this.vx) }
+    else if (this.x > this.spawnX + this.patrolRange) { this.x = this.spawnX + this.patrolRange; this.vx = -Math.abs(this.vx) }
+
+    this.vy += 0.5
+    if (this.vy > 8) this.vy = 8
+    this.moveX(level)
+    this.moveY(level)
+
+    // 炮塔瞄准: 以移动后的位置, 从炮塔转轴朝玩家解带重力补偿的发射角
+    const centerX = this.x + this.w / 2
+    const targetX = player.x + 7
+    const targetY = player.y + 8
+    this.dir = targetX < centerX ? -1 : 1
+    const pivotX = centerX + this.dir * geo.pivotX * this.w
+    const pivotY = this.y + geo.pivotY * this.h
+    const dxLocal = Math.max(12, (targetX - pivotX) * this.dir)
+    const dyLocal = targetY - pivotY
+    // 弹药初速需覆盖开火射程: 按 mechball 重力 0.16 反解仰角
+    const shellSpeed = cfg.shellSpeed
+    let aimed = solveShellAngle(dxLocal, dyLocal, shellSpeed)
+    if (aimed > 0.45) aimed = 0.45
+    if (aimed < -1.25) aimed = -1.25
+    this.aimAngle = aimed
+
+    this.fireTimer--
+    if (this.fireTimer <= 0 && dist < cfg.fireRange && dist <= ENEMY_FIRE_RANGE &&
+        Math.abs(player.y - this.y) < 140) {
+      const a = this.aimAngle
+      const m = getVehicleMuzzle(this.type, this.x, this.y, this.w, this.h, this.dir, a)
+      spawnBullet(m.x, m.y,
+        this.dir * Math.cos(a) * shellSpeed, Math.sin(a) * shellSpeed, '#fc4c28', 'mechball', false)
+      this.fireTimer = this.fireInterval
+      this.shotAge = 0
+      audio.fireball()
+    }
+  }
+
+  updateTank(level, player, audio, spawnBullet) {
+    // 初速 6.2: 最大射程 v²/g ≈ 240px, 覆盖 130~180 的停车射击距离
+    this.updateGroundVehicle(level, player, audio, spawnBullet, {
+      stopFar: 180, stopNear: 130, fireRange: 230, shellSpeed: 6.2
+    })
+  }
+
+  updateSnowmobile(level, player, audio, spawnBullet) {
+    // 初速 6.6: 最大射程 v²/g ≈ 272px, 覆盖 90~150 的停车射击距离
+    this.updateGroundVehicle(level, player, audio, spawnBullet, {
+      stopFar: 150, stopNear: 90, fireRange: 240, shellSpeed: 6.6
+    })
+  }
+
+  // === 敌方潜艇: 水下巡弋, 发射鱼雷 ===
+  updateSubmarine(level, player, audio, spawnBullet) {
+    const geo = HEAVY_VEHICLE_GEO.submarine
+    const centerX = this.x + this.w / 2
+    this.dir = (player.x + 7) < centerX ? -1 : 1
+    const dist = Math.abs(player.x - this.x)
+    if (dist > 230) this.vx = this.dir * this.speed
+    else if (dist < 130) this.vx = -this.dir * this.speed * 0.7
+    else this.vx = 0
+    if (this.x < this.spawnX - this.patrolRange) { this.x = this.spawnX - this.patrolRange; this.vx = Math.abs(this.vx) }
+    else if (this.x > this.spawnX + this.patrolRange) { this.x = this.spawnX + this.patrolRange; this.vx = -Math.abs(this.vx) }
+    this.x += this.vx
+    // 水下轻微浮沉
+    const targetY = this.spawnY + Math.sin(this.frame * 0.04) * 8
+    this.y += (targetY - this.y) * 0.06
+
+    // 艇艏鱼雷管瞄准: 从发射管轴心指向玩家 (鱼雷无重力, 直线命中)
+    const pivotX = centerX + this.dir * geo.pivotX * this.w
+    const pivotY = this.y + geo.pivotY * this.h
+    const dxLocal = (player.x + 7 - pivotX) * this.dir
+    const dyLocal = player.y + 8 - pivotY
+    let aimed = Math.atan2(dyLocal, Math.max(8, dxLocal))
+    if (aimed > 0.75) aimed = 0.75
+    if (aimed < -0.75) aimed = -0.75
+    this.aimAngle = aimed
+
+    this.fireTimer--
+    if (this.fireTimer <= 0 && dist <= 340 && dist <= ENEMY_FIRE_RANGE) {
+      const speed = 4.2
+      const a = this.aimAngle
+      const m = getVehicleMuzzle('submarine', this.x, this.y, this.w, this.h, this.dir, a)
+      spawnBullet(m.x, m.y,
+        this.dir * Math.cos(a) * speed, Math.sin(a) * speed, '#fc8c28', 'torpedo', false)
+      this.fireTimer = this.fireInterval
+      this.shotAge = 0
+      audio.fireball()
     }
   }
 
@@ -487,7 +669,8 @@ export class Enemy {
   }
 
   get isExplosive() {
-    return this.type === 'mech' || this.type === 'deepmech' || this.type === 'turret' || this.type === 'octopus'
+    return this.type === 'mech' || this.type === 'deepmech' || this.type === 'turret' || this.type === 'octopus' ||
+      isHeavyVehicleType(this.type)
   }
 
   // 受击闪白: 在精灵之上叠一层浅色轮廓 + 淡填充 (仅视觉, 不改碰撞/伤害)
@@ -506,9 +689,15 @@ export class Enemy {
     ctx.restore()
   }
 
+  // 重型载具开火后坐量 (0~1, 5 帧内衰减), 仅视觉
+  getRecoil() {
+    return this.shotAge < 5 ? 1 - this.shotAge / 5 : 0
+  }
+
   draw(ctx, camera) {
     const sx = this.x - camera.x
     const sy = this.y - camera.y
+    const recoil = this.getRecoil()
     switch (this.type) {
       case 'turret': drawTurret(ctx, sx, sy, this.w, this.h, this.aimAngle); break
       case 'mech': drawMech(ctx, sx, sy, this.w, this.h, this.dir, this.frame, this.aimAngle); break
@@ -518,6 +707,10 @@ export class Enemy {
       case 'torpedo': drawTorpedo(ctx, sx, sy, this.w, this.h, this.dir, this.frame); break
       case 'octopus': drawOctopus(ctx, sx, sy, this.w, this.h, this.frame, this.aimAngle); break
       case 'deepmech': drawDeepMech(ctx, sx, sy, this.w, this.h, this.dir, this.frame, this.aimAngle); break
+      case 'heli': drawEnemyHeli(ctx, sx, sy, this.w, this.h, this.dir, this.frame, this.aimAngle, recoil); break
+      case 'tank': drawTank(ctx, sx, sy, this.w, this.h, this.dir, this.frame, this.aimAngle, recoil); break
+      case 'snowmobile': drawSnowmobile(ctx, sx, sy, this.w, this.h, this.dir, this.frame, this.aimAngle, recoil); break
+      case 'submarine': drawSubmarine(ctx, sx, sy, this.w, this.h, this.dir, this.frame, this.aimAngle, recoil); break
       default: drawSoldier(ctx, sx, sy, this.w, this.h, this.dir, this.frame, this.color); break
     }
     // 受击闪白 (2 帧): 命中可读性
@@ -528,6 +721,11 @@ export class Enemy {
       if (this.type === 'turret') {
         mx = sx + this.w / 2 + Math.cos(this.aimAngle) * (this.w / 2 + 2)
         my = sy + 6 + Math.sin(this.aimAngle) * (this.w / 2 + 2)
+      } else if (isHeavyVehicleType(this.type)) {
+        // 重型载具: 预警环画在真实炮口 (与出弹点同一几何)
+        const m = getVehicleMuzzle(this.type, sx, sy, this.w, this.h, this.dir, this.aimAngle)
+        mx = m.x
+        my = m.y
       } else {
         mx = this.dir > 0 ? sx + this.w + 4 : sx - 8
         my = sy + 13

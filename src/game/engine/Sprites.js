@@ -789,6 +789,829 @@ export function drawDeepMech(ctx, x, y, w, h, dir, frame, aimAngle = 0) {
   ctx.restore()
 }
 
+// === 重型载具 (需 10 弹击毁): 敌方武装直升机 / 坦克 / 雪地车 / 潜艇 ===
+//
+// 炮口几何 (绘制与 Enemy 瞄准/出弹共用同一真源):
+//   pivotX:    炮塔转轴相对碰撞盒中心的**前向偏移** (以 w 为单位, 朝面向方向为正)
+//   pivotY:    转轴相对碰撞盒顶部的偏移 (以 h 为单位)
+//   barrelLen: 炮管长度 (以 w 为单位)
+// 局部坐标系中 +x 恒指向车头, aimAngle 即出弹方向 (朝前为 0, 向上为负);
+// Enemy 出弹按世界向量 (dir*cos(a), sin(a)) 计算初速, 绘制在 cxFlip 镜像后
+// 直接 ctx.rotate(aimAngle) —— 炮管朝向与子弹初速严格一致。
+export const HEAVY_VEHICLE_GEO = {
+  heli: { pivotX: 0.28, pivotY: 0.64, barrelLen: 0.22 },
+  tank: { pivotX: -0.02, pivotY: 0.40, barrelLen: 0.52 },
+  snowmobile: { pivotX: 0.04, pivotY: 0.22, barrelLen: 0.42 },
+  submarine: { pivotX: 0.06, pivotY: 0.50, barrelLen: 0.44 }
+}
+
+// 给定载具精灵盒与炮管角度, 返回炮口世界坐标 (同时也是 Enemy 的子弹出生点)
+export function getVehicleMuzzle(type, x, y, w, h, dir, aimAngle = 0) {
+  const g = HEAVY_VEHICLE_GEO[type] || HEAVY_VEHICLE_GEO.tank
+  const px = x + w / 2 + dir * g.pivotX * w
+  const py = y + g.pivotY * h
+  const len = g.barrelLen * w
+  return {
+    x: px + dir * Math.cos(aimAngle) * len,
+    y: py + Math.sin(aimAngle) * len,
+    pivotX: px,
+    pivotY: py
+  }
+}
+
+// 敌方武装直升机: 流线机身 + 驾驶舱玻璃 + 尾梁/尾桨 + 主旋翼虚影 + 滑橇 + 机头航炮
+export function drawEnemyHeli(ctx, x, y, w, h, dir, frame, aimAngle = 0, recoil = 0) {
+  ctx.save()
+  cxFlip(ctx, x, w, dir)
+  x = Math.floor(x); y = Math.floor(y)
+  const lw = Math.max(1.4, Math.min(w, h) * 0.06)
+  const geo = HEAVY_VEHICLE_GEO.heli
+  const cy = y + h * 0.47
+  const blink = Math.floor(frame / 12) % 2 === 0
+
+  // 尾梁
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.36, cy - h * 0.07)
+  ctx.lineTo(x + 4, cy - h * 0.16)
+  ctx.lineTo(x + 4, cy - h * 0.06)
+  ctx.lineTo(x + w * 0.30, cy + h * 0.16)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.85)
+  ctx.stroke()
+  // 垂直尾翼 + 红色警示条
+  ctx.beginPath()
+  ctx.moveTo(x + 3.5, cy - h * 0.14)
+  ctx.lineTo(x + 6.5, y + h * 0.03)
+  ctx.lineTo(x + 10, y + h * 0.08)
+  ctx.lineTo(x + 9.5, cy - h * 0.10)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.8)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.mechWeapon, lw * 0.9)
+  ctx.beginPath()
+  ctx.moveTo(x + 6.4, y + h * 0.10)
+  ctx.lineTo(x + 9.6, y + h * 0.13)
+  ctx.stroke()
+
+  // 机身 (流线型, 机头朝前)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.30, cy - h * 0.06)
+  ctx.bezierCurveTo(x + w * 0.40, y + h * 0.16, x + w * 0.62, y + h * 0.10, x + w * 0.80, y + h * 0.27)
+  ctx.quadraticCurveTo(x + w * 0.97, y + h * 0.40, x + w * 0.87, y + h * 0.64)
+  ctx.bezierCurveTo(x + w * 0.76, y + h * 0.84, x + w * 0.46, y + h * 0.82, x + w * 0.28, y + h * 0.62)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechBody, lw)
+  ctx.stroke()
+  // 机身顶部高光棱线
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.8)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.36, cy - h * 0.14)
+  ctx.quadraticCurveTo(x + w * 0.54, y + h * 0.16, x + w * 0.76, y + h * 0.29)
+  ctx.stroke()
+  // 机身蒙皮接缝
+  strokeStyle(ctx, COLORS.mechJoint, lw * 0.55)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.46, cy - h * 0.16)
+  ctx.lineTo(x + w * 0.44, cy + h * 0.22)
+  ctx.moveTo(x + w * 0.36, cy - h * 0.02)
+  ctx.lineTo(x + w * 0.38, cy + h * 0.20)
+  ctx.stroke()
+  // 侧舱门 + 把手
+  ctx.fillStyle = COLORS.mechBody
+  ctx.fillRect(x + w * 0.46, cy - h * 0.14, w * 0.12, h * 0.30)
+  strokeStyle(ctx, COLORS.mechBodyDark, lw * 0.7)
+  ctx.strokeRect(x + w * 0.46, cy - h * 0.14, w * 0.12, h * 0.30)
+  strokeStyle(ctx, COLORS.mechJoint, lw * 0.6)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.53, cy - h * 0.01)
+  ctx.lineTo(x + w * 0.55, cy - h * 0.01)
+  ctx.stroke()
+
+  // 驾驶舱玻璃 (机头) + 反光
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.64, y + h * 0.22)
+  ctx.quadraticCurveTo(x + w * 0.81, y + h * 0.24, x + w * 0.89, y + h * 0.44)
+  ctx.lineTo(x + w * 0.81, y + h * 0.50)
+  ctx.quadraticCurveTo(x + w * 0.74, y + h * 0.34, x + w * 0.61, y + h * 0.34)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.mechCockpit
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechJoint, lw * 0.85)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.text, lw * 0.7)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.68, y + h * 0.27)
+  ctx.lineTo(x + w * 0.74, y + h * 0.40)
+  ctx.stroke()
+
+  // 起落滑橇 (支柱 + 带弯头滑橇)
+  const skidY = y + h - 1.8
+  strokeStyle(ctx, COLORS.mechJoint, lw)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.42, y + h * 0.74)
+  ctx.lineTo(x + w * 0.38, skidY)
+  ctx.moveTo(x + w * 0.68, y + h * 0.72)
+  ctx.lineTo(x + w * 0.64, skidY)
+  ctx.moveTo(x + w * 0.29, skidY - 1.2)
+  ctx.quadraticCurveTo(x + w * 0.28, skidY + 0.3, x + w * 0.31, skidY + 0.3)
+  ctx.lineTo(x + w * 0.79, skidY + 0.3)
+  ctx.quadraticCurveTo(x + w * 0.82, skidY + 0.3, x + w * 0.81, skidY - 1.2)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.55)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.33, skidY - 0.6)
+  ctx.lineTo(x + w * 0.78, skidY - 0.6)
+  ctx.stroke()
+
+  // 机头航炮 (随 aimAngle 对准出弹方向; 开火后坐)
+  const gx = x + w / 2 + geo.pivotX * w
+  const gy = y + geo.pivotY * h
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.beginPath()
+  ctx.arc(gx, gy, 3.2, 0, Math.PI * 2)
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.8)
+  ctx.stroke()
+  ctx.save()
+  ctx.translate(gx - Math.cos(aimAngle) * recoil * 2, gy - Math.sin(aimAngle) * recoil * 2)
+  ctx.rotate(aimAngle)
+  const gl = geo.barrelLen * w - 1.5
+  ctx.fillStyle = COLORS.mechJoint
+  ctx.fillRect(0, -1.4, gl, 2.8)
+  strokeStyle(ctx, COLORS.mechWeapon, lw * 0.7)
+  ctx.strokeRect(0, -1.4, gl, 2.8)
+  ctx.fillStyle = COLORS.mechWeapon
+  ctx.fillRect(gl - 2.6, -2.1, 2.6, 4.2)
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.45)
+  ctx.beginPath()
+  ctx.moveTo(2, -0.5)
+  ctx.lineTo(gl - 3, -0.5)
+  ctx.stroke()
+  ctx.restore()
+
+  // 主旋翼: 桅杆 + 旋转虚影盘 + 两对桨叶
+  const hubX = x + w * 0.50
+  const hubY = y + 3.4
+  strokeStyle(ctx, COLORS.mechJoint, lw * 1.3)
+  ctx.beginPath()
+  ctx.moveTo(hubX, hubY + 1)
+  ctx.lineTo(hubX, y + h * 0.16)
+  ctx.stroke()
+  const bladeLen = w * 0.50
+  ctx.save()
+  ctx.globalAlpha = 0.22
+  ctx.translate(hubX, hubY)
+  ctx.scale(1, 0.15)
+  strokeStyle(ctx, COLORS.mechBody, 1.6)
+  ctx.beginPath()
+  ctx.arc(0, 0, bladeLen, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.restore()
+  const rotorA = frame * 0.42
+  strokeStyle(ctx, COLORS.mineBody, 2.2)
+  for (let i = 0; i < 2; i++) {
+    const a = rotorA + (i * Math.PI) / 2
+    const bx = Math.cos(a) * bladeLen
+    const by = Math.sin(a) * bladeLen * 0.15
+    ctx.beginPath()
+    ctx.moveTo(hubX - bx, hubY - by)
+    ctx.lineTo(hubX + bx, hubY + by)
+    ctx.stroke()
+  }
+  ctx.fillStyle = COLORS.mechBody
+  ctx.beginPath()
+  ctx.arc(hubX, hubY, 2, 0, Math.PI * 2)
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechJoint, lw * 0.55)
+  ctx.stroke()
+
+  // 尾桨 (旋转虚影 + 两片桨叶)
+  const tx = x + 3.6
+  const ty = cy - h * 0.16
+  ctx.save()
+  ctx.globalAlpha = 0.2
+  strokeStyle(ctx, COLORS.mechBody, 1)
+  ctx.beginPath()
+  ctx.arc(tx, ty, 5.4, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.restore()
+  const tailA = frame * 0.9
+  strokeStyle(ctx, COLORS.mechJoint, 1.5)
+  ctx.beginPath()
+  for (let i = 0; i < 2; i++) {
+    const a = tailA + (i * Math.PI) / 2
+    ctx.moveTo(tx - Math.cos(a) * 5.2, ty - Math.sin(a) * 5.2)
+    ctx.lineTo(tx + Math.cos(a) * 5.2, ty + Math.sin(a) * 5.2)
+  }
+  ctx.stroke()
+
+  // 尾翼航行灯 (闪烁) + 机头探照灯
+  ctx.fillStyle = blink ? COLORS.mineLight : COLORS.mechWeapon
+  ctx.beginPath()
+  ctx.arc(x + 7, y + h * 0.05, 1.2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.save()
+  ctx.globalAlpha = 0.25
+  ctx.fillStyle = COLORS.jellyfish
+  ctx.beginPath()
+  ctx.arc(x + w * 0.86, y + h * 0.57, 3.2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+  ctx.fillStyle = COLORS.jellyfish
+  ctx.beginPath()
+  ctx.arc(x + w * 0.86, y + h * 0.57, 1.3, 0, Math.PI * 2)
+  ctx.fill()
+
+  // 尾部排烟 (随帧向后上方飘散)
+  const puff = (frame * 0.22) % 1
+  ctx.save()
+  ctx.globalAlpha = 0.22 * (1 - puff)
+  ctx.fillStyle = COLORS.rock
+  ctx.beginPath()
+  ctx.arc(x + w * 0.28 - puff * 6, cy - h * 0.02 - puff * 6, 1.3 + puff * 2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+
+  ctx.restore()
+}
+
+// 重型坦克: 履带/负重轮 + 侧裙装甲 + 铸造炮塔 + 随出弹方向转动的炮管
+export function drawTank(ctx, x, y, w, h, dir, frame, aimAngle = 0, recoil = 0) {
+  ctx.save()
+  cxFlip(ctx, x, w, dir)
+  x = Math.floor(x); y = Math.floor(y)
+  const lw = Math.max(1.4, Math.min(w, h) * 0.06)
+  const geo = HEAVY_VEHICLE_GEO.tank
+  const bottom = y + h - 0.5
+  const trackH = 8
+  const trackY = bottom - trackH
+  const trackX = x + 2.5
+  const trackW = w - 5
+  const blink = Math.floor(frame / 14) % 2 === 0
+
+  // 履带槽 + 滚动齿纹
+  ctx.fillStyle = COLORS.mechJoint
+  ctx.fillRect(trackX, trackY, trackW, trackH)
+  ctx.fillStyle = COLORS.mechBodyDark
+  const lug = 3.2
+  const off = (frame * 0.55) % lug
+  for (let lx = trackX + 1 - off; lx < trackX + trackW - 1; lx += lug) {
+    const x0 = Math.max(trackX + 1, lx)
+    const x1 = Math.min(trackX + trackW - 1, lx + 1.7)
+    if (x1 > x0) {
+      ctx.fillRect(x0, trackY + 0.8, x1 - x0, 1.1)
+      ctx.fillRect(x0, trackY + trackH - 1.9, x1 - x0, 1.1)
+    }
+  }
+  // 负重轮 (带轮辐)
+  const wheelY = trackY + trackH / 2
+  const wheelR = 2.55
+  for (let i = 0; i < 4; i++) {
+    const wx = x + 8.5 + i * ((w - 17) / 3)
+    ctx.fillStyle = COLORS.mechBody
+    ctx.beginPath()
+    ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = COLORS.mechJoint
+    ctx.beginPath()
+    ctx.arc(wx, wheelY, wheelR * 0.48, 0, Math.PI * 2)
+    ctx.fill()
+    const sa = frame * 0.12 + i * 1.3
+    strokeStyle(ctx, COLORS.mechBodyDark, 0.8)
+    ctx.beginPath()
+    ctx.moveTo(wx, wheelY)
+    ctx.lineTo(wx + Math.cos(sa) * wheelR * 0.9, wheelY + Math.sin(sa) * wheelR * 0.9)
+    ctx.stroke()
+  }
+  // 履带外框 + 上缘挡泥板
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.75)
+  ctx.strokeRect(trackX, trackY, trackW, trackH)
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.fillRect(x + 1.5, trackY - 1.4, w - 3, 1.7)
+
+  // 车体 (梯形体, 车头在右侧斜面)
+  const hullTop = y + h * 0.32
+  ctx.beginPath()
+  ctx.moveTo(x + 3, trackY - 1)
+  ctx.lineTo(x + 6, hullTop + 1.5)
+  ctx.lineTo(x + w * 0.64, hullTop)
+  ctx.lineTo(x + w - 5, hullTop + 2.5)
+  ctx.lineTo(x + w - 2, trackY - 1)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.9)
+  ctx.stroke()
+  // 前上装甲高光
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.65)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.64, hullTop + 0.7)
+  ctx.lineTo(x + w - 5, hullTop + 3)
+  ctx.stroke()
+  // 侧裙装甲板接缝 + 铆钉
+  strokeStyle(ctx, COLORS.mechJoint, lw * 0.55)
+  ctx.beginPath()
+  for (let i = 1; i <= 2; i++) {
+    const sx = x + 5 + (i * (w * 0.58)) / 3
+    ctx.moveTo(sx, hullTop + 3)
+    ctx.lineTo(sx, trackY - 2)
+  }
+  ctx.stroke()
+  ctx.fillStyle = COLORS.mechBody
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath()
+    ctx.arc(x + 7 + (i * (w * 0.62)) / 3, hullTop + 4.6, 0.8, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  // 尾部发动机散热格栅
+  strokeStyle(ctx, COLORS.mechJoint, lw * 0.55)
+  ctx.beginPath()
+  for (let i = 0; i < 3; i++) {
+    ctx.moveTo(x + 4.5, hullTop + 3.6 + i * 1.6)
+    ctx.lineTo(x + 9.5, hullTop + 3.6 + i * 1.6)
+  }
+  ctx.stroke()
+
+  // 炮塔座圈 + 铸造炮塔
+  const px = x + w / 2 + geo.pivotX * w
+  const py = y + geo.pivotY * h
+  ctx.fillStyle = COLORS.mechJoint
+  ctx.beginPath()
+  ctx.arc(px, py + 1.2, 7.2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.beginPath()
+  ctx.moveTo(px - 7.4, py + 1.8)
+  ctx.quadraticCurveTo(px - 7.0, py - 4.4, px - 1.6, py - 5.2)
+  ctx.quadraticCurveTo(px + 4.8, py - 5.0, px + 6.6, py + 0.4)
+  ctx.lineTo(px + 6.0, py + 2.4)
+  ctx.lineTo(px - 6.9, py + 2.4)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.85)
+  ctx.stroke()
+  // 炮塔顶部高光
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.6)
+  ctx.beginPath()
+  ctx.moveTo(px - 4.6, py - 3.4)
+  ctx.quadraticCurveTo(px - 1, py - 4.6, px + 3.2, py - 3.4)
+  ctx.stroke()
+  // 舱盖 + 观察窗
+  ctx.fillStyle = COLORS.mechBody
+  ctx.beginPath()
+  ctx.arc(px - 2.6, py - 2.2, 2.3, 0, Math.PI * 2)
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechJoint, lw * 0.5)
+  ctx.stroke()
+  ctx.fillStyle = COLORS.mechCockpit
+  ctx.fillRect(px + 1.2, py - 3.2, 2.2, 1.2)
+  // 天线 + 警示灯
+  strokeStyle(ctx, COLORS.mechJoint, 1)
+  ctx.beginPath()
+  ctx.moveTo(px - 6.4, py - 1.2)
+  ctx.lineTo(px - 7.4, y + h * 0.02)
+  ctx.stroke()
+  ctx.fillStyle = blink ? COLORS.mineLight : COLORS.mechWeapon
+  ctx.beginPath()
+  ctx.arc(px - 7.4, y + h * 0.02, 1.2, 0, Math.PI * 2)
+  ctx.fill()
+
+  // 炮管 (沿出弹方向转动; 开火瞬间后坐)
+  ctx.save()
+  ctx.translate(px - Math.cos(aimAngle) * recoil * 2.4, py - Math.sin(aimAngle) * recoil * 2.4)
+  ctx.rotate(aimAngle)
+  // 炮盾
+  ctx.beginPath()
+  ctx.moveTo(-3.4, -4.2)
+  ctx.lineTo(2.8, -3.4)
+  ctx.lineTo(2.8, 3.4)
+  ctx.lineTo(-3.4, 4.2)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.7)
+  ctx.stroke()
+  // 炮管
+  const bl = geo.barrelLen * w
+  ctx.fillStyle = COLORS.mechJoint
+  ctx.fillRect(2, -1.6, bl - 2, 3.2)
+  strokeStyle(ctx, COLORS.mechBodyDark, lw * 0.5)
+  ctx.strokeRect(2, -1.6, bl - 2, 3.2)
+  ctx.fillStyle = COLORS.mechBody
+  ctx.fillRect(4, -1.1, bl - 8, 0.8)
+  // 炮口制退器
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.fillRect(bl - 4.2, -2.4, 4.2, 4.8)
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.55)
+  ctx.strokeRect(bl - 4.2, -2.4, 4.2, 4.8)
+  strokeStyle(ctx, COLORS.mechJoint, 0.8)
+  ctx.beginPath()
+  ctx.moveTo(bl - 2.8, -1.5)
+  ctx.lineTo(bl - 0.9, -1.5)
+  ctx.moveTo(bl - 2.8, 0.9)
+  ctx.lineTo(bl - 0.9, 0.9)
+  ctx.stroke()
+  ctx.restore()
+
+  // 车头灯
+  ctx.fillStyle = COLORS.jellyfish
+  ctx.beginPath()
+  ctx.arc(x + w - 5.2, hullTop + 4.3, 1.4, 0, Math.PI * 2)
+  ctx.fill()
+
+  // 尾部排烟
+  const puff = (frame * 0.18) % 1
+  ctx.save()
+  ctx.globalAlpha = 0.26 * (1 - puff)
+  ctx.fillStyle = COLORS.rock
+  ctx.beginPath()
+  ctx.arc(x + 5 - puff * 5, hullTop - 1 - puff * 5, 1.3 + puff * 2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+
+  ctx.restore()
+}
+
+// 雪地车: 后履带 + 前滑橇/减震 + 流线车身 + 挡风玻璃 + 车顶炮塔 + 旗杆
+export function drawSnowmobile(ctx, x, y, w, h, dir, frame, aimAngle = 0, recoil = 0) {
+  ctx.save()
+  cxFlip(ctx, x, w, dir)
+  x = Math.floor(x); y = Math.floor(y)
+  const lw = Math.max(1.4, Math.min(w, h) * 0.06)
+  const geo = HEAVY_VEHICLE_GEO.snowmobile
+  const bottom = y + h - 0.5
+  const trackH = 7
+  const trackY = bottom - trackH
+  const trackW = w * 0.56
+  const blink = Math.floor(frame / 12) % 2 === 0
+  const cx = x + w / 2
+
+  // 后履带 + 滚动齿纹
+  ctx.fillStyle = COLORS.mechJoint
+  ctx.fillRect(x + 2.5, trackY, trackW, trackH)
+  ctx.fillStyle = COLORS.mechBodyDark
+  const lug = 2.8
+  const off = (frame * 0.5) % lug
+  for (let lx = x + 3.5 - off; lx < x + 2.5 + trackW - 1; lx += lug) {
+    const x0 = Math.max(x + 3.5, lx)
+    const x1 = Math.min(x + 2.5 + trackW - 1, lx + 1.5)
+    if (x1 > x0) {
+      ctx.fillRect(x0, trackY + 0.7, x1 - x0, 1)
+      ctx.fillRect(x0, trackY + trackH - 1.7, x1 - x0, 1)
+    }
+  }
+  // 履带轮 (带轮辐)
+  for (let i = 0; i < 3; i++) {
+    const wx = x + 8 + i * ((trackW - 10) / 2)
+    const wy = trackY + trackH / 2
+    ctx.fillStyle = COLORS.mechBody
+    ctx.beginPath()
+    ctx.arc(wx, wy, 2.3, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = COLORS.mechJoint
+    ctx.beginPath()
+    ctx.arc(wx, wy, 1.05, 0, Math.PI * 2)
+    ctx.fill()
+    const sa = frame * 0.15 + i
+    strokeStyle(ctx, COLORS.mechBodyDark, 0.7)
+    ctx.beginPath()
+    ctx.moveTo(wx, wy)
+    ctx.lineTo(wx + Math.cos(sa) * 2.1, wy + Math.sin(sa) * 2.1)
+    ctx.stroke()
+  }
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.65)
+  ctx.strokeRect(x + 2.5, trackY, trackW, trackH)
+
+  // 前滑橇 + 减震支柱/弹簧
+  const skiY = bottom - 1.5
+  strokeStyle(ctx, COLORS.mechBodyDark, lw * 1.5)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.64, skiY)
+  ctx.lineTo(x + w * 0.95, skiY)
+  ctx.quadraticCurveTo(x + w - 0.5, skiY, x + w - 1.2, skiY - 2.4)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.55)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.66, skiY - 0.8)
+  ctx.lineTo(x + w * 0.94, skiY - 0.8)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.mechJoint, lw * 0.9)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.74, y + h * 0.48)
+  ctx.lineTo(x + w * 0.76, skiY - 1)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.6)
+  ctx.beginPath()
+  for (let i = 0; i < 3; i++) {
+    const sy = y + h * 0.66 + i * 1.7
+    ctx.moveTo(x + w * 0.70, sy)
+    ctx.lineTo(x + w * 0.80, sy + 0.9)
+  }
+  ctx.stroke()
+
+  // 车身外形
+  ctx.beginPath()
+  ctx.moveTo(x + 2.5, trackY + 1)
+  ctx.lineTo(x + w * 0.13, y + h * 0.36)
+  ctx.quadraticCurveTo(x + w * 0.20, y + h * 0.15, x + w * 0.36, y + h * 0.14)
+  ctx.lineTo(x + w * 0.54, y + h * 0.18)
+  ctx.lineTo(x + w * 0.68, y + h * 0.34)
+  ctx.lineTo(x + w * 0.88, y + h * 0.46)
+  ctx.lineTo(x + w * 0.84, y + h * 0.62)
+  ctx.lineTo(x + w * 0.58, trackY + 1)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.9)
+  ctx.stroke()
+  // 车身顶部高光 + 侧面涂装条
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.65)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.18, y + h * 0.30)
+  ctx.lineTo(x + w * 0.66, y + h * 0.34)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.mechWeapon, lw * 0.9)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.16, y + h * 0.44)
+  ctx.lineTo(x + w * 0.76, y + h * 0.56)
+  ctx.stroke()
+
+  // 座垫
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.18, y + h * 0.20)
+  ctx.lineTo(x + w * 0.40, y + h * 0.18)
+  ctx.lineTo(x + w * 0.44, y + h * 0.30)
+  ctx.lineTo(x + w * 0.16, y + h * 0.32)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.mechJoint
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.45)
+  ctx.stroke()
+
+  // 挡风玻璃 + 反光
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.52, y + h * 0.26)
+  ctx.lineTo(x + w * 0.64, y + h * 0.04)
+  ctx.lineTo(x + w * 0.72, y + h * 0.12)
+  ctx.lineTo(x + w * 0.62, y + h * 0.32)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.mechCockpit
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechJoint, lw * 0.7)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.text, lw * 0.55)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.61, y + h * 0.12)
+  ctx.lineTo(x + w * 0.57, y + h * 0.24)
+  ctx.stroke()
+
+  // 车头灯 (带光晕, 闪烁)
+  ctx.save()
+  ctx.globalAlpha = 0.25
+  ctx.fillStyle = COLORS.text
+  ctx.beginPath()
+  ctx.arc(x + w * 0.87, y + h * 0.51, 3.2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+  ctx.fillStyle = blink ? COLORS.text : COLORS.mechJoint
+  ctx.beginPath()
+  ctx.arc(x + w * 0.87, y + h * 0.51, 1.4, 0, Math.PI * 2)
+  ctx.fill()
+
+  // 车顶小炮塔 (随出弹方向转动; 开火后坐)
+  const gx = cx + geo.pivotX * w
+  const gy = y + geo.pivotY * h
+  ctx.fillStyle = COLORS.mechJoint
+  ctx.beginPath()
+  ctx.arc(gx, gy, 2.9, 0, Math.PI * 2)
+  ctx.fill()
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.65)
+  ctx.stroke()
+  ctx.save()
+  ctx.translate(gx - Math.cos(aimAngle) * recoil * 2, gy - Math.sin(aimAngle) * recoil * 2)
+  ctx.rotate(aimAngle)
+  const bl = geo.barrelLen * w
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.fillRect(0, -1.3, bl, 2.6)
+  strokeStyle(ctx, COLORS.mechWeapon, lw * 0.65)
+  ctx.strokeRect(0, -1.3, bl, 2.6)
+  ctx.fillStyle = COLORS.mechWeapon
+  ctx.fillRect(bl - 2.4, -1.9, 2.4, 3.8)
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.45)
+  ctx.beginPath()
+  ctx.moveTo(2, -0.4)
+  ctx.lineTo(bl - 3, -0.4)
+  ctx.stroke()
+  ctx.restore()
+
+  // 车尾巡逻旗杆 (旗面随帧摆动)
+  const poleX = x + w * 0.15
+  strokeStyle(ctx, COLORS.mechJoint, 1.2)
+  ctx.beginPath()
+  ctx.moveTo(poleX, y + h * 0.34)
+  ctx.lineTo(poleX, y + 1)
+  ctx.stroke()
+  const wave = Math.sin(frame * 0.25) * 1.2
+  ctx.beginPath()
+  ctx.moveTo(poleX, y + 1)
+  ctx.lineTo(poleX + 4.2, y + 2.2 + wave * 0.5)
+  ctx.lineTo(poleX, y + 4)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.mineLight
+  ctx.fill()
+
+  // 履带后扬起的雪雾
+  ctx.save()
+  ctx.globalAlpha = 0.5
+  ctx.fillStyle = COLORS.text
+  for (let i = 0; i < 3; i++) {
+    const t = (frame * 0.05 + i * 0.33) % 1
+    ctx.beginPath()
+    ctx.arc(x + 3 - t * 4, bottom - 3 - t * 4, 0.8 + t * 1.2, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
+
+  ctx.restore()
+}
+
+// 敌方潜艇: 流线艇体 + 指挥塔/潜望镜 + 舷窗 + 尾鳍/螺旋桨 + 艇艏鱼雷管
+export function drawSubmarine(ctx, x, y, w, h, dir, frame, aimAngle = 0, recoil = 0) {
+  ctx.save()
+  cxFlip(ctx, x, w, dir)
+  x = Math.floor(x); y = Math.floor(y)
+  const lw = Math.max(1.4, Math.min(w, h) * 0.06)
+  const geo = HEAVY_VEHICLE_GEO.submarine
+  const cy = y + h * 0.5
+  const blink = Math.floor(frame / 15) % 2 === 0
+  const glow = Math.floor(frame / 18) % 2 === 0
+
+  // 艇体 (雪茄形)
+  ctx.beginPath()
+  ctx.moveTo(x + 3, cy)
+  ctx.bezierCurveTo(x + w * 0.14, cy - h * 0.36, x + w * 0.54, cy - h * 0.38, x + w * 0.78, cy - h * 0.26)
+  ctx.quadraticCurveTo(x + w * 0.97, cy - h * 0.17, x + w - 1, cy)
+  ctx.quadraticCurveTo(x + w * 0.97, cy + h * 0.21, x + w * 0.76, cy + h * 0.28)
+  ctx.bezierCurveTo(x + w * 0.50, cy + h * 0.36, x + w * 0.14, cy + h * 0.26, x + 3, cy)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.torpedoDark
+  ctx.fill()
+  strokeStyle(ctx, COLORS.torpedo, lw)
+  ctx.stroke()
+  // 背脊受光高光 + 艇腹暗影
+  strokeStyle(ctx, COLORS.deepMechLight, lw * 0.65)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.16, cy - h * 0.14)
+  ctx.bezierCurveTo(x + w * 0.34, cy - h * 0.29, x + w * 0.60, cy - h * 0.29, x + w * 0.80, cy - h * 0.17)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.mechJoint, lw * 0.65)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.22, cy + h * 0.18)
+  ctx.bezierCurveTo(x + w * 0.42, cy + h * 0.28, x + w * 0.62, cy + h * 0.27, x + w * 0.78, cy + h * 0.17)
+  ctx.stroke()
+  // 装甲接缝 + 铆钉
+  strokeStyle(ctx, COLORS.mechJoint, lw * 0.5)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.30, cy - h * 0.24)
+  ctx.lineTo(x + w * 0.30, cy + h * 0.22)
+  ctx.moveTo(x + w * 0.66, cy - h * 0.26)
+  ctx.lineTo(x + w * 0.66, cy + h * 0.24)
+  ctx.stroke()
+  ctx.fillStyle = COLORS.torpedo
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath()
+    ctx.arc(x + w * (0.36 + i * 0.1), cy + h * 0.11, 0.7, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  // 艇艏红色识别带
+  strokeStyle(ctx, COLORS.torpedoTip, lw * 1.3)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.86, cy + h * 0.16)
+  ctx.lineTo(x + w * 0.90, cy - h * 0.06)
+  ctx.stroke()
+
+  // 指挥塔 (帆罩) + 加强筋 + 潜望镜/雷达桅杆
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.38, cy - h * 0.28)
+  ctx.lineTo(x + w * 0.42, y + 2.6)
+  ctx.quadraticCurveTo(x + w * 0.48, y + 1.2, x + w * 0.54, y + 2.6)
+  ctx.lineTo(x + w * 0.58, cy - h * 0.28)
+  ctx.closePath()
+  ctx.fillStyle = COLORS.torpedoDark
+  ctx.fill()
+  strokeStyle(ctx, COLORS.torpedo, lw * 0.9)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.mechBodyDark, lw * 0.55)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.40, cy - h * 0.14)
+  ctx.lineTo(x + w * 0.56, cy - h * 0.14)
+  ctx.moveTo(x + w * 0.41, cy - h * 0.06)
+  ctx.lineTo(x + w * 0.55, cy - h * 0.06)
+  ctx.stroke()
+  strokeStyle(ctx, COLORS.mechJoint, 1.3)
+  ctx.beginPath()
+  ctx.moveTo(x + w * 0.46, y + 2.6)
+  ctx.lineTo(x + w * 0.46, y + 0.4)
+  ctx.moveTo(x + w * 0.52, y + 2.6)
+  ctx.lineTo(x + w * 0.52, y + 1.4)
+  ctx.lineTo(x + w * 0.57, y + 1.4)
+  ctx.stroke()
+  ctx.fillStyle = blink ? COLORS.mineLight : COLORS.mechWeapon
+  ctx.beginPath()
+  ctx.arc(x + w * 0.46, y + 0.4, 1.1, 0, Math.PI * 2)
+  ctx.fill()
+
+  // 舷窗 (暖黄灯光)
+  for (let i = 0; i < 2; i++) {
+    const px = x + w * (0.36 + i * 0.16)
+    const py = cy - h * 0.02
+    ctx.fillStyle = COLORS.mechJoint
+    ctx.beginPath()
+    ctx.arc(px, py, 2.3, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = glow ? COLORS.jellyfish : COLORS.jellyfishDark
+    ctx.beginPath()
+    ctx.arc(px, py, 1.4, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  // 艇艏鱼雷发射管 (随 aimAngle 对准鱼雷出膛方向; 发射后坐)
+  const gx = x + w / 2 + geo.pivotX * w
+  const gy = y + geo.pivotY * h
+  ctx.save()
+  ctx.translate(gx - Math.cos(aimAngle) * recoil * 2, gy - Math.sin(aimAngle) * recoil * 2)
+  ctx.rotate(aimAngle)
+  const tl = geo.barrelLen * w
+  ctx.fillStyle = COLORS.mechJoint
+  ctx.fillRect(0, -2.2, tl, 4.4)
+  strokeStyle(ctx, COLORS.torpedo, lw * 0.8)
+  ctx.strokeRect(0, -2.2, tl, 4.4)
+  ctx.fillStyle = COLORS.torpedoTip
+  ctx.fillRect(2, -2.2, 1.8, 4.4)
+  ctx.fillStyle = COLORS.mechBodyDark
+  ctx.fillRect(tl - 3.4, -2.8, 3.4, 5.6)
+  strokeStyle(ctx, COLORS.mechBody, lw * 0.55)
+  ctx.strokeRect(tl - 3.4, -2.8, 3.4, 5.6)
+  ctx.fillStyle = COLORS.shadow
+  ctx.beginPath()
+  ctx.arc(tl - 1.7, 0, 1.5, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+
+  // 尾鳍 (上下安定面) + 桨轴 + 螺旋桨
+  strokeStyle(ctx, COLORS.torpedo, lw * 0.85)
+  for (const s of [-1, 1]) {
+    ctx.beginPath()
+    ctx.moveTo(x + w * 0.20, cy)
+    ctx.lineTo(x + 2.5, cy + s * h * 0.30)
+    ctx.lineTo(x + w * 0.17, cy + s * h * 0.14)
+    ctx.closePath()
+    ctx.fillStyle = COLORS.torpedoDark
+    ctx.fill()
+    ctx.stroke()
+  }
+  strokeStyle(ctx, COLORS.mechJoint, 1.5)
+  ctx.beginPath()
+  ctx.moveTo(x + 4, cy)
+  ctx.lineTo(x + 1, cy)
+  ctx.stroke()
+  const pa = frame * 0.75
+  strokeStyle(ctx, COLORS.mechBody, 1.4)
+  ctx.beginPath()
+  for (let i = 0; i < 3; i++) {
+    const a = pa + (i * Math.PI * 2) / 3
+    ctx.moveTo(x + 2.5, cy)
+    ctx.lineTo(x + 2.5 + Math.cos(a) * 2.2, cy + Math.sin(a) * 3.6)
+  }
+  ctx.stroke()
+  ctx.fillStyle = COLORS.mechBody
+  ctx.beginPath()
+  ctx.arc(x + 2.5, cy, 1.5, 0, Math.PI * 2)
+  ctx.fill()
+
+  // 螺旋桨搅动气泡 (向后上方漂散)
+  ctx.save()
+  ctx.fillStyle = COLORS.bubble
+  for (let i = 0; i < 4; i++) {
+    const t = (frame * 0.016 + i * 0.25) % 1
+    ctx.globalAlpha = 0.65 * (1 - t)
+    const bx = x + 4 - t * 6 + Math.sin((frame + i * 20) * 0.12) * 1.3
+    const by = cy - 2 - t * 9 - (i % 2) * 2
+    ctx.beginPath()
+    ctx.arc(bx, by, 0.9 + (i % 2) * 0.7, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
+
+  ctx.restore()
+}
+
 // === 子弹 / 爆炸 / 道具 — 简笔画线条绘制 ===
 export function drawBullet(ctx, x, y, w, h, color, type = 'normal') {
   x = Math.floor(x)
@@ -928,55 +1751,213 @@ export function drawBullet(ctx, x, y, w, h, color, type = 'normal') {
   ctx.restore()
 }
 
-// === 手雷图标 (HUD 用): 小圆壳 + 引信 ===
+// === 手雷图标 (HUD 用): 红色手雷造型 (红雷体 + 高光 + 金属顶盖/引信) ===
 export function drawGrenadeIcon(ctx, x, y, r = 3) {
   ctx.save()
-  ctx.fillStyle = COLORS.mechJoint
-  ctx.beginPath()
-  ctx.arc(x, y, r, 0, Math.PI * 2)
+  const bodyRx = r * 0.96
+  const bodyRy = r * 1.12
+  const bodyCy = y + r * 0.28
+  // 雷体: 红色卵形外壳 + 深红描边 (用缩放圆绘制, 兼容简化 Canvas mock)
+  const drawEgg = (cx, cy, rx, ry, rot) => {
+    ctx.save()
+    ctx.translate(cx, cy)
+    if (rot) ctx.rotate(rot)
+    ctx.scale(1, ry / rx)
+    ctx.beginPath()
+    ctx.arc(0, 0, rx, 0, Math.PI * 2)
+    ctx.restore()
+  }
+  ctx.fillStyle = COLORS.mineLight
+  drawEgg(x, bodyCy, bodyRx, bodyRy, 0)
   ctx.fill()
-  strokeStyle(ctx, COLORS.mineSpike, 1)
-  ctx.beginPath()
-  ctx.arc(x, y, r, 0, Math.PI * 2)
+  ctx.strokeStyle = '#8c1410'
+  ctx.lineWidth = 1
+  drawEgg(x, bodyCy, bodyRx, bodyRy, 0)
   ctx.stroke()
-  // 引信
-  strokeStyle(ctx, COLORS.mechJoint, 1)
+  // 雷体左侧高光 (让红色更有立体感)
+  ctx.fillStyle = '#ffd0b8'
+  ctx.globalAlpha = 0.85
+  drawEgg(x - r * 0.38, bodyCy - r * 0.28, Math.max(0.5, r * 0.22), Math.max(0.8, r * 0.42), -0.35)
+  ctx.fill()
+  ctx.globalAlpha = 1
+  // 雷体中部横刻纹
+  ctx.strokeStyle = '#8c1410'
+  ctx.lineWidth = 0.8
   ctx.beginPath()
-  ctx.moveTo(x, y - r)
-  ctx.lineTo(x + 1, y - r - 2)
+  ctx.moveTo(x - r * 0.72, bodyCy + r * 0.18)
+  ctx.lineTo(x + r * 0.72, bodyCy + r * 0.18)
+  ctx.stroke()
+  // 金属顶盖 + 引信座
+  ctx.fillStyle = COLORS.mineSpike
+  ctx.fillRect(x - r * 0.42, bodyCy - bodyRy - 0.6, r * 0.84, Math.max(1.4, r * 0.5))
+  // 引信拉杆 (向右上翘) + 拉环
+  ctx.strokeStyle = COLORS.mechJoint
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.moveTo(x, bodyCy - bodyRy - 0.4)
+  ctx.lineTo(x + r * 0.5, bodyCy - bodyRy - 1.6)
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.arc(x + r * 0.82, bodyCy - bodyRy - 1.4, Math.max(0.9, r * 0.34), 0, Math.PI * 2)
   ctx.stroke()
   ctx.restore()
 }
 
-// 爆炸: 放射状短线 + 小圆点扩散
-export function drawExplosion(ctx, x, y, frame, maxFrame) {
-  const t = frame / maxFrame
-  const r = 4 + t * 14
-  const cx = Math.floor(x)
-  const cy = Math.floor(y)
+// === 命数图标 (HUD 用): 迷你火柴人剪影 (替代 ♥) ===
+// x,y 为脚底中点; h 为总高度; color 为剪影颜色
+export function drawStickmanIcon(ctx, x, y, h = 10, color = COLORS.player) {
+  const headR = h * 0.17
+  const headY = y - h + headR
+  const neckY = headY + headR
+  const hipY = y - h * 0.34
+  const armY = neckY + h * 0.16
+  const armSpan = h * 0.27
+  const legSpan = h * 0.25
   ctx.save()
-  ctx.globalAlpha = 1 - t
-  strokeStyle(ctx, COLORS.explosion, 1.5)
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + frame * 0.1
-    const inner = r * 0.28
-    const outer = r * (i % 2 === 0 ? 1 : 0.72)
-    strokeLine(ctx, cx + Math.cos(a) * inner, cy + Math.sin(a) * inner,
-      cx + Math.cos(a) * outer, cy + Math.sin(a) * outer)
-  }
-  strokeStyle(ctx, COLORS.playerDetail, 1.5)
+  ctx.strokeStyle = color
+  ctx.fillStyle = color
+  ctx.lineWidth = Math.max(1.1, h * 0.15)
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  // 头
   ctx.beginPath()
-  ctx.arc(cx, cy, Math.max(1.5, r * 0.25), 0, Math.PI * 2)
+  ctx.arc(x, headY, headR, 0, Math.PI * 2)
+  ctx.fill()
+  // 躯干 + 平举双臂 + 分腿站姿
+  ctx.beginPath()
+  ctx.moveTo(x, neckY)
+  ctx.lineTo(x, hipY)
+  ctx.moveTo(x - armSpan, armY)
+  ctx.lineTo(x + armSpan, armY)
+  ctx.moveTo(x, hipY)
+  ctx.lineTo(x - legSpan, y)
+  ctx.moveTo(x, hipY)
+  ctx.lineTo(x + legSpan, y)
   ctx.stroke()
-  strokeLine(ctx, cx - r * 0.45, cy, cx + r * 0.45, cy)
-  strokeLine(ctx, cx, cy - r * 0.45, cx, cy + r * 0.45)
-  if (frame < maxFrame * 0.6) {
-    ctx.fillStyle = COLORS.explosion
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2 + frame * 0.1
-      const d = r * 1.1
+  ctx.restore()
+}
+
+// 爆炸绘制用确定性伪随机 (固定种子哈希, 不依赖 Math.random, 保证快照可复现)
+function expNoise(i) {
+  const s = Math.sin(i * 127.1 + 311.7) * 43758.5453
+  return s - Math.floor(s)
+}
+
+// 爆炸: 冲击波环 + 多瓣火球 (白热核心→黄→橙→暗红, 随时间降温) + 上升浓烟 + 飞溅火星
+// radius 为视觉爆炸半径 (px): 默认小爆 14 / 大爆 22; 手雷传入 GRENADE_RADIUS 使视觉与判定范围一致
+export function drawExplosion(ctx, x, y, frame, maxFrame, radius = 18) {
+  const t = Math.min(1, frame / maxFrame)
+  const cx = x
+  const cy = y
+  const R = radius
+  ctx.save()
+
+  // 1) 冲击波环: 前 55% 快速扩散到满半径 (先快后慢), 白亮外环 + 橙色内环
+  if (t < 0.55) {
+    const k = t / 0.55
+    const ease = 1 - (1 - k) * (1 - k)
+    const ringR = R * (0.22 + 0.82 * ease)
+    ctx.globalAlpha = (1 - k) * 0.9
+    strokeStyle(ctx, '#fff8dc', Math.max(1, 2.5 * (1 - k) + 0.5))
+    ctx.beginPath()
+    ctx.arc(cx, cy, ringR, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.globalAlpha = (1 - k) * 0.5
+    strokeStyle(ctx, '#ff9a2e', Math.max(1, 2 * (1 - k)))
+    ctx.beginPath()
+    ctx.arc(cx, cy, ringR * 0.8, 0, Math.PI * 2)
+    ctx.stroke()
+  }
+
+  // 2) 火焰主体: 前 80% 膨胀 + 降温 (白热→橙黄→暗红), 三层不规则火球 (外/中/芯)
+  if (t < 0.8) {
+    const k = t / 0.8
+    const grow = 1 - Math.pow(1 - Math.min(1, k * 1.7), 2)
+    const spread = R * (0.22 + 0.58 * grow)
+    let outerCol, midCol, coreCol
+    if (k < 0.35) { outerCol = '#e2481c'; midCol = '#ff8a1e'; coreCol = '#ffe98a' }
+    else if (k < 0.65) { outerCol = '#b83416'; midCol = '#f0701c'; coreCol = '#ffc94a' }
+    else { outerCol = '#7a2414'; midCol = '#b8481a'; coreCol = '#e87a20' }
+    // 外焰: 7 瓣暗红橙火球, 向外翻卷
+    ctx.fillStyle = outerCol
+    ctx.globalAlpha = Math.max(0, 1 - k) * 0.85
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + expNoise(i + 1) * 0.7 + frame * 0.03
+      const d = spread * 0.42 * (0.75 + 0.4 * expNoise(i + 5))
+      const rr = spread * 0.46 * (1 - 0.3 * k)
+      if (rr <= 0.2) continue
       ctx.beginPath()
-      ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 1.2, 0, Math.PI * 2)
+      ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, rr, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    // 中焰: 5 瓣橙色火球
+    ctx.fillStyle = midCol
+    ctx.globalAlpha = Math.max(0, 1 - k * 1.1) * 0.95
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 - expNoise(i + 11) * 0.6 - frame * 0.02
+      const d = spread * 0.24 * (0.7 + 0.4 * expNoise(i + 13))
+      const rr = spread * 0.34 * (1 - 0.35 * k)
+      if (rr <= 0.2) continue
+      ctx.beginPath()
+      ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, rr, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    // 火芯: 前 45% 白热亮核, 之后收成橙黄小核
+    if (k < 0.62) {
+      const coreK = 1 - k / 0.62
+      ctx.globalAlpha = Math.min(1, coreK * 1.4)
+      ctx.fillStyle = k < 0.28 ? '#fffbe6' : coreCol
+      const cr = Math.max(1, spread * 0.3 * coreK)
+      ctx.beginPath()
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+
+  // 3) 浓烟: 32% 之后从火球中翻出 7 团深灰褐烟柱, 上升 + 扩散 + 淡出
+  if (t > 0.32) {
+    const k = (t - 0.32) / 0.68
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + expNoise(i + 23) * 0.9
+      const d = R * (0.16 + 0.62 * k) * (0.6 + 0.5 * expNoise(i + 29))
+      const rr = R * (0.2 + 0.18 * expNoise(i + 31)) * (0.5 + 0.9 * k)
+      const px = cx + Math.cos(a) * d
+      const py = cy + Math.sin(a) * d * 0.8 - k * R * 0.32
+      if (rr <= 0.3) continue
+      ctx.globalAlpha = Math.max(0, (1 - k) * 0.5)
+      ctx.fillStyle = i % 2 ? '#3a302c' : '#2a2220'
+      ctx.beginPath()
+      ctx.arc(px, py, rr, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+
+  // 4) 飞溅火星: 14 道拖尾短线, 初速快后衰减并受重力下坠, 全程可见
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + expNoise(i + 3) * 0.6
+    const spd = 0.55 + expNoise(i + 7) * 0.85
+    const dist = R * (0.12 + spd * (1 - (1 - t) * (1 - t)))
+    const gravity = t * t * R * 0.42
+    const hx = cx + Math.cos(a) * dist
+    const hy = cy + Math.sin(a) * dist + gravity
+    const tailLen = Math.max(1.2, R * 0.16 * (1 - t) * (0.5 + spd))
+    const alpha = Math.max(0, 1 - t * 1.05)
+    if (alpha <= 0.02) continue
+    ctx.globalAlpha = alpha
+    strokeStyle(ctx, i % 3 === 0 ? '#fff2b0' : i % 3 === 1 ? '#ffc23c' : '#ff7a1c', Math.max(1, R * 0.045))
+    strokeLine(ctx, hx, hy, hx - Math.cos(a) * tailLen, hy - Math.sin(a) * tailLen + gravity * 0.4)
+  }
+
+  // 5) 余烬亮点: 前 60% 向外散开的星点
+  if (t < 0.6) {
+    const k = t / 0.6
+    ctx.fillStyle = '#ffd86a'
+    ctx.globalAlpha = (1 - k) * 0.9
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + expNoise(i + 41)
+      const d = R * (0.35 + 0.62 * k) * (0.7 + 0.5 * expNoise(i + 43))
+      ctx.beginPath()
+      ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, Math.max(0.8, R * 0.035), 0, Math.PI * 2)
       ctx.fill()
     }
   }

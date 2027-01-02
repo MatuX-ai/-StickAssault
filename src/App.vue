@@ -32,7 +32,7 @@ onMounted(() => {
   game = new Game(surface)
   const query = platform.getQuery()
   game.start()
-  // 调试: ?level=1..8 跳关, ?god=1 无敌, ?touch=1 强制显示 Canvas 虚拟按键
+  // 调试: ?level=1..10 跳关, ?god=1 无敌, ?touch=1 强制显示 Canvas 虚拟按键
   //       ?p2=1 切换 2P 配色 (蓝色头带, 默认 1P 红色)
   const lv = parseInt(query.get('level'))
   if (lv >= 1 && lv <= game.totalLevels) game.startAtLevel(lv)

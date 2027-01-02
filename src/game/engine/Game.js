@@ -1,6 +1,7 @@
 import {
   GAME_WIDTH, GAME_HEIGHT, TILE, COLORS, INVULN_FRAMES, WEAPONS, DEFAULT_WEAPON,
   FALCON_LETTER, FALCON_MECH_DAMAGE, EXTRA_LIFE_THRESHOLDS, CONTINUES_MAX,
+  LEVEL_CLEAR_LIFE_INTERVAL, KILLS_PER_EXTRA_LIFE,
   COMBO_TIMEOUT_FRAMES, COMBO_MULT_STEP, COMBO_MULT_MAX, COMBO_FLASH_FRAMES,
   PLAYER_MAX_HP, CRATE_MAX_HP,
   GRENADE_RADIUS, GRENADE_DAMAGE
@@ -11,7 +12,7 @@ import { AudioSystem } from './Audio.js'
 import { Camera } from './Camera.js'
 import { Level } from './Level.js'
 import { Player } from '../entities/Player.js'
-import { Enemy } from '../entities/Enemy.js'
+import { Enemy, isHeavyVehicleType } from '../entities/Enemy.js'
 import { Boss } from '../entities/Boss.js'
 import { Bullet } from '../entities/Bullet.js'
 import { PowerUp } from '../entities/PowerUp.js'
@@ -20,6 +21,9 @@ import { Explosion } from '../entities/Explosion.js'
 import { drawBubble, drawHelicopter, initSprites } from './Sprites.js'
 import { getSkyColor } from './Biomes.js'
 import { CanvasUI } from './CanvasUI.js'
+import {
+  createExtraction, updateExtraction, drawExtraction, EXTRACT_TOTAL
+} from './Extraction.js'
 
 // 子弹"同屏"判定时额外放宽的边界 (像素): 屏幕外的子弹刚飞出时仍算占位
 const BULLET_SCREEN_MARGIN = 32
@@ -42,6 +46,9 @@ export class Game {
     this.score = 0
     this.highScore = this.loadHighScore()
     this.extraLifeIndex = 0 // 已触发的 1UP 阶梯序号 (对应 EXTRA_LIFE_THRESHOLDS)
+    this.levelClearBonus = false // 本次过关是否触发了通关奖命 (供过关面板显示)
+    this.totalKills = 0 // 累计击杀数 (跨关累计, 每满 KILLS_PER_EXTRA_LIFE 奖 1 命)
+    this.killLifeIndex = 0 // 已触发的击杀奖命次数
     this.frame = 0
     this.running = false
     this.lastTime = 0
@@ -55,6 +62,8 @@ export class Game {
     this.powerUps = []
     this.supplyPods = [] // 魂斗罗式空中武器补给舱 (击落后掉落 PowerUp)
     this.explosions = []
+    this.bossDeathFx = [] // Boss 死亡连锁爆炸队列 (纯演出, 不阻塞过关判定)
+    this.extraction = null // 过关接应载具 (levelclear 过渡期间演出)
     this.debris = [] // 弹药箱炸裂后的木屑碎片
     this.level = null
     this.camera = null
@@ -64,7 +73,7 @@ export class Game {
     this.damageFlash = 0 // 受击方向红闪剩余帧数
     this.damageFlashDir = 0 // 来伤方向: -1 左 / +1 右 / 0 双侧
     this.currentLevel = 1 // 当前关卡编号
-    this.totalLevels = 8 // 总关卡数 (对齐 FC/NES 原版 8 关)
+    this.totalLevels = 10 // 总关卡数 (原版 8 关 + 追加 第 9 关太空基地 / 第 10 关地下军事基地)
     this.levelClearTimer = 0 // 关卡过渡计时器
     this.bubbles = [] // 水下气泡粒子
     this.godMode = false // 调试用无敌模式
@@ -101,6 +110,15 @@ export class Game {
     this.comboTimer = COMBO_TIMEOUT_FRAMES
     this.comboFlash = COMBO_FLASH_FRAMES
     if (this.combo > this.comboBest) this.comboBest = this.combo
+    // 击杀奖命: 累计击杀每满 KILLS_PER_EXTRA_LIFE (100) 个加 1 条命
+    this.totalKills++
+    const killLives = Math.floor(this.totalKills / KILLS_PER_EXTRA_LIFE)
+    while (this.player && this.killLifeIndex < killLives) {
+      this.killLifeIndex++
+      this.player.lives++
+      this.audio.powerUp()
+      this.audio.voice('extraLife') // "哇哈，加命，加命"
+    }
     // 连击升级升调短音 (复用现有 tone 原语, 不新增资源)
     if (this.audio && this.audio.ctx) {
       const freq = 440 + Math.min(this.combo, 10) * 55
@@ -166,6 +184,7 @@ export class Game {
     }
     this.input.detach()
     this.audio.stopMusic()
+    this.audio.stopVehicle()
   }
 
   // 生命周期暂停 (onHide): 停 raf + 释放按键 + 暂停 BGM, 但保留游戏进度
@@ -179,6 +198,8 @@ export class Game {
     }
     this.input.releaseAll()
     this.audio.pauseMusic()
+    // 过关接应载具循环声在后台静音 (回到前台后 levelclear 逐帧音量会恢复)
+    if (this.extraction) this.audio.setVehicleLevel(0)
   }
 
   // 生命周期恢复 (onShow): 复位计时器避免时间跳变, 重启 raf, 恢复 BGM
@@ -198,6 +219,8 @@ export class Game {
     this.audio.resume()
     this.score = 0
     this.extraLifeIndex = 0
+    this.totalKills = 0
+    this.killLifeIndex = 0
     this.frame = 0
     this.currentLevel = 1
     this.finished = opts.finished != null ? opts.finished : 0
@@ -211,6 +234,8 @@ export class Game {
     this.audio.resume()
     this.score = 0
     this.extraLifeIndex = 0
+    this.totalKills = 0
+    this.killLifeIndex = 0
     this.frame = 0
     this.continuesLeft = CONTINUES_MAX
     this.loadLevel(levelNum, { fresh: true })
@@ -232,9 +257,15 @@ export class Game {
 
   // 加载指定关卡 (保留分数和生命用于关卡切换)
   loadLevel(levelNum, opts = {}) {
+    // 上一关接应载具循环声/实体立即收尾 (切关或重试时不能残留)
+    if (this.extraction) {
+      this.extraction = null
+      this.audio.stopVehicle()
+    }
     this.currentLevel = levelNum
     this.frame = 0
     this.levelClearTimer = 0
+    this.levelClearBonus = false
     this.level = Level.createLevel(levelNum)
     // 保存"进入本关"快照: 必须在玩家状态被改写之前, 但要在本关 level 构建之后
     this.saveLevelSnapshot()
@@ -276,7 +307,10 @@ export class Game {
       }
     }
     // 屏幕内增援: 关卡配置 reinforcements, 玩家推进到 triggerX 后在屏幕外刷出
-    this.reinforcements = (this.level.data.reinforcements || []).map(r => ({ ...r, spawned: false }))
+    // delay 为触发后延迟帧数, 同一触发点可错开刷出一整队士兵
+    this.reinforcements = (this.level.data.reinforcements || []).map(r => ({
+      ...r, spawned: false, triggered: false, spawnTimer: r.delay || 0
+    }))
     // 武器补给改为魂斗罗式空中补给舱: 从配置点上方空域掠过, 击落后掉落对应武器道具
     this.supplyPods = (this.level.data.powerUps || []).map(p =>
       new SupplyPod(p.x, p.y, p.letter)
@@ -284,6 +318,7 @@ export class Game {
     this.powerUps = []
     this.bullets = []
     this.explosions = []
+    this.bossDeathFx = []
     this.debris = []
     this.bubbles = []
     this.damageFlash = 0
@@ -355,6 +390,8 @@ export class Game {
       maxHp: PLAYER_MAX_HP,
       weapon: p ? p.weapon : DEFAULT_WEAPON,
       extraLifeIndex: this.extraLifeIndex,
+      totalKills: this.totalKills,
+      killLifeIndex: this.killLifeIndex,
       continuesLeft: this.continuesLeft,
       playerX: start ? start.x : (p ? p.x : 0),
       playerY: start ? start.y : (p ? p.y : 0)
@@ -373,6 +410,8 @@ export class Game {
     this.loadLevel(saved.level, { fresh: true })
     this.score = saved.score
     this.extraLifeIndex = saved.extraLifeIndex
+    this.totalKills = saved.totalKills != null ? saved.totalKills : 0
+    this.killLifeIndex = saved.killLifeIndex != null ? saved.killLifeIndex : 0
     this.continuesLeft = saved.continuesLeft
     const p = this.player
     p.lives = saved.lives
@@ -414,6 +453,10 @@ export class Game {
   returnToMenu() {
     this.input.releaseAll()
     this.intro = null
+    if (this.extraction) {
+      this.extraction = null
+      this.audio.stopVehicle()
+    }
     this.setState('menu')
   }
 
@@ -429,6 +472,8 @@ export class Game {
         weapon: this.player ? this.player.weapon : 'N',
         grenades: this.player ? this.player.grenades : 0,
         level: this.currentLevel,
+        kills: this.totalKills,
+        killsToNextLife: KILLS_PER_EXTRA_LIFE - (this.totalKills % KILLS_PER_EXTRA_LIFE),
         totalLevels: this.totalLevels,
         continuesLeft: this.continuesLeft
       })
@@ -469,11 +514,12 @@ export class Game {
     }
 
     if (this.state !== 'playing') {
-      // 关卡过渡: 等待计时结束后自动进入下一关
+      // 关卡过渡: 等待接应载具接走主角, 计时结束后进入下一关 (最后一关进入胜利结算)
       if (this.state === 'levelclear') {
         this.levelClearTimer--
+        this.updateLevelClear()
         if (this.levelClearTimer <= 0) {
-          this.loadLevel(this.currentLevel + 1)
+          this.endLevelClear()
         }
         return
       }
@@ -659,7 +705,12 @@ export class Game {
         e.update(this.level, this.player, this.audio, spawnEnemyBullet)
       }
     }
+    const prevActiveBoss = this.activeBoss
     this.activeBoss = this.bosses.find(b => b.alive && b.activated) || null
+    if (this.activeBoss && this.activeBoss !== prevActiveBoss) {
+      // Boss 入场预警: 锁场镜头震动
+      this.shake = Math.max(this.shake, 6)
+    }
 
     // 处理自毁敌人 (水雷靠近引爆 / 鱼雷撞墙自爆)
     for (const e of this.enemies) {
@@ -881,6 +932,8 @@ export class Game {
 
     // 爆炸更新
     for (const ex of this.explosions) ex.update()
+    // Boss 死亡连锁爆炸 (分帧延迟触发, 纯演出不阻塞过关)
+    this.updateBossDeathFx()
     // 木屑碎片更新 (带重力, 落地即停)
     for (const d of this.debris) {
       d.x += d.vx
@@ -917,29 +970,128 @@ export class Game {
       this.enemies.some(e => e.alive && (e.type === 'deepmech' || e.isGuard))
     if (this.player.x > this.level.data.goalX && !terminalStillAlive) {
       this.addScore(1000)
-      if (this.currentLevel < this.totalLevels) {
-        // 还有下一关: 进入关卡过渡状态
-        this.setState('levelclear')
-        this.levelClearTimer = 180 // 3秒过渡 (60fps)
-        this.emit()
-      } else {
-        // 最后一关: 最终胜利
-        this.setState('victory')
-        this.emit()
-      }
+      this.levelClearBonus = this.awardLevelClearLife()
+      this.beginLevelClear()
     }
+  }
+
+  // 过关开始: 庆祝声 + 按关卡场景派出接应载具 (最后一关同样先接走主角再进入胜利结算)
+  beginLevelClear() {
+    this.extraction = createExtraction(this)
+    this.setState('levelclear')
+    this.levelClearTimer = EXTRACT_TOTAL // 5 秒: 进场 → 怠机登机 → 撤离
+    this.audio.levelClear()
+    this.audio.startVehicle(this.extraction.type)
+    this.audio.setVehicleLevel(this.extraction.soundLevel)
+    this.emit()
+  }
+
+  // 过关过渡逐帧更新: 接应载具动画/音量 + 继续播放爆炸/Boss 殉爆/碎片/震屏/闪光
+  updateLevelClear() {
+    if (this.extraction) {
+      updateExtraction(this.extraction, this)
+      this.audio.setVehicleLevel(this.extraction.soundLevel)
+    }
+    for (const ex of this.explosions) ex.update()
+    this.explosions = this.explosions.filter(ex => !ex.dead)
+    this.updateBossDeathFx()
+    for (const d of this.debris) {
+      d.x += d.vx
+      d.y += d.vy
+      d.vy += 0.28
+      d.rot += d.vr
+      d.vx *= 0.985
+      d.life--
+    }
+    this.debris = this.debris.filter(d => d.life > 0)
+    if (this.shake > 0) this.shake--
+    if (this.flash > 0) this.flash--
+  }
+
+  // 过关过渡结束: 停止载具声 → 进入下一关 / 最终胜利
+  endLevelClear() {
+    this.audio.stopVehicle()
+    if (this.currentLevel < this.totalLevels) {
+      this.loadLevel(this.currentLevel + 1)
+    } else {
+      this.extraction = null
+      this.setState('victory')
+      this.emit()
+    }
+  }
+
+  // Boss 死亡连锁爆炸队列推进 (playing 与 levelclear 过渡共用)
+  updateBossDeathFx() {
+    if (!this.bossDeathFx || !this.bossDeathFx.length) return
+    for (const fx of this.bossDeathFx) fx.timer--
+    for (const fx of this.bossDeathFx) {
+      if (fx.timer > 0) continue
+      this.explosions.push(new Explosion(fx.x, fx.y, true, fx.radius || 22))
+      if (fx.sound) this.audio.explosion()
+      this.shake = Math.max(this.shake, fx.radius >= 60 ? 24 : fx.big ? 12 : 6)
+      if (fx.radius >= 60) this.flash = Math.max(this.flash, 8)
+    }
+    this.bossDeathFx = this.bossDeathFx.filter(fx => fx.timer > 0)
+  }
+
+  // 通关奖命: 每打过 LEVEL_CLEAR_LIFE_INTERVAL (3) 关送 1 条命 (第 3、6 关)
+  // 返回 true 表示本次过关触发了奖命
+  awardLevelClearLife() {
+    if (!this.player) return false
+    if (this.currentLevel % LEVEL_CLEAR_LIFE_INTERVAL !== 0) return false
+    this.player.lives++
+    this.audio.powerUp()
+    this.audio.voice('extraLife') // "哇哈，加命，加命"
+    this.emit()
+    return true
   }
 
   // 屏幕内增援: 玩家推进到 triggerX 后, 在屏幕外 (右侧) 刷出增援
   // 不改变关卡长度与全图预置结构, 仅在既有空白段落补一次遭遇
+  // 屏幕内增援: 玩家推进到 triggerX 后, 在屏幕右侧外刷出并进入激活流程
+  // 支持 delay 错峰 (同一波士兵先后冲入), 落点自动避坑/贴地
   updateReinforcements() {
     if (!this.reinforcements || this.reinforcements.length === 0) return
     for (const r of this.reinforcements) {
       if (r.spawned) continue
-      if (this.player.x < r.triggerX) continue
+      if (!r.triggered) {
+        if (this.player.x < r.triggerX) continue
+        r.triggered = true
+      }
+      if (r.spawnTimer > 0) {
+        r.spawnTimer--
+        continue
+      }
       r.spawned = true
-      const spawnX = this.camera.x + GAME_WIDTH + 24
+      // 屏幕外右侧落点 (关卡末尾时收回关卡内, 避免刷到地图外)
+      let spawnX = Math.min(this.camera.x + GAME_WIDTH + 40, this.level.width - TILE)
       const enemy = new Enemy(spawnX, r.y, r.type, r.opts || {})
+      if (enemy.usesGravity) {
+        const probe = (x) => {
+          if (x < 0 || x + enemy.w > this.level.width) return null
+          return this.level.getGroundTop(x, enemy.w, true)
+        }
+        let groundTop = null
+        // 落点若正对深坑, 先在屏幕外向右找可落脚地面, 再向屏幕边缘回退 2 格 (仍保持在屏外)
+        for (let tries = 0; tries < 4 && groundTop == null; tries++) {
+          const probeX = spawnX + tries * TILE
+          const g = probe(probeX)
+          if (g != null) { spawnX = probeX; groundTop = g }
+        }
+        for (let tries = 1; tries <= 2 && groundTop == null; tries++) {
+          const probeX = spawnX - tries * TILE
+          const g = probe(probeX)
+          if (g != null) { spawnX = probeX; groundTop = g }
+        }
+        if (groundTop != null) {
+          enemy.x = spawnX
+          enemy.spawnX = spawnX
+          enemy.y = groundTop - enemy.h
+          enemy.spawnY = enemy.y
+        }
+      }
+      // 增援出生即激活: 从屏幕外直接朝玩家推进 (否则会停在屏外等玩家靠近)
+      enemy.activated = true
       enemy.snapToGround(this.level)
       this.enemies.push(enemy)
     }
@@ -947,8 +1099,10 @@ export class Game {
 
   // 敌人被击杀的统一结算
   handleEnemyKilled(e) {
-    const big = e.type === 'turret' || e.type === 'mech' || e.type === 'octopus' || e.type === 'deepmech' || e.type === 'mine'
+    const big = e.type === 'turret' || e.type === 'mech' || e.type === 'octopus' || e.type === 'deepmech' || e.type === 'mine' ||
+      isHeavyVehicleType(e.type)
     this.explosions.push(new Explosion(e.x + e.w / 2, e.y + e.h / 2, big))
+    if (isHeavyVehicleType(e.type)) this.shake = Math.max(this.shake, 10)
     this.registerKill()
     this.addScore(Math.round(e.score * this.getComboMultiplier()))
     if (e.type === 'boss' || e.type === 'deepmech') this.onBossDefeated(e)
@@ -970,11 +1124,43 @@ export class Game {
     this.audio.explosion()
   }
 
-  // Boss 击败演出: 大震屏 + 白光 + 屏幕内残余敌人清场 (第 8 关中 Boss 倒下即开墙)
+  // Boss 击败演出: 宏大三级殉爆 (部位连环起爆 → 中段殉爆扩散 → 终末巨爆)
+  // + 长期震屏/白光 + 金属残骸飞溅 + 屏幕内残余敌人清场 (第 8 关中 Boss 倒下即开墙)
   onBossDefeated(boss) {
-    this.shake = 20
-    this.flash = 10
+    this.shake = 24
+    this.flash = 14
     this.audio.explosion()
+    if (!this.bossDeathFx) this.bossDeathFx = []
+    const parts = (boss.parts || []).filter(p => p.w > 0)
+    const cx = (boss.x || 0) + (boss.w || 0) / 2
+    const cy = (boss.y || 0) + (boss.h || 0) / 2
+    const seeds = parts.length ? parts : [{ x: cx - 24, y: cy - 16, w: 48, h: 32 }]
+    const queue = []
+    const push = (x, y, radius, timer, big, sound) => {
+      queue.push({ x, y, radius, timer, big, sound })
+    }
+    // 阶段 1: 全部位连续起爆 (0~24 帧) — 每个部位错落炸开, 小/中爆交替
+    for (let i = 0; i < 12; i++) {
+      const p = seeds[i % seeds.length]
+      const ox = ((i * 41) % 29) - 14
+      const oy = ((i * 53) % 25) - 12
+      push(p.x + p.w / 2 + ox, p.y + p.h / 2 + oy,
+        18 + (i % 4) * 5, 1 + i * 2, i % 3 === 0, i % 3 === 0)
+    }
+    // 阶段 2: 连环殉爆 (18~58 帧) — 中大型爆炸沿部位滚动扩大
+    for (let i = 0; i < 14; i++) {
+      const p = seeds[(i * 3 + 1) % seeds.length]
+      const ox = ((i * 67) % 45) - 22
+      const oy = ((i * 29) % 37) - 18
+      push(p.x + p.w / 2 + ox, p.y + p.h / 2 + oy,
+        24 + (i % 5) * 7, 18 + i * 3, true, i % 4 === 0)
+    }
+    // 阶段 3: 终末巨爆 (68~76 帧) — 全屏级大爆炸 + 白光 + 强震
+    push(cx, cy, 78, 72, true, true)
+    push(cx - 18, cy + 6, 46, 68, true, false)
+    push(cx + 20, cy - 6, 46, 76, true, false)
+    this.bossDeathFx.push(...queue)
+    this.spawnBossDebris(boss, parts)
     const left = this.camera.x - 16
     const right = this.camera.x + GAME_WIDTH + 16
     for (const e of this.enemies) {
@@ -983,6 +1169,32 @@ export class Game {
       e.kill(this.audio)
       this.explosions.push(new Explosion(e.x + e.w / 2, e.y + e.h / 2, false))
       this.addScore(e.score)
+    }
+  }
+
+  // Boss 崩解残骸: 从各部位飞出的金属碎片/装甲板 (与弹药箱木屑共用 debris 管线)
+  spawnBossDebris(boss, parts) {
+    const colors = ['#565c60', '#8a9298', '#fc8c28', '#3a3a3a', '#d8c2a0']
+    const themeColor = (boss && boss.def && boss.def.themeColor) || '#fc8c28'
+    const pieces = 26
+    for (let i = 0; i < pieces; i++) {
+      const p = parts && parts.length ? parts[i % parts.length] : { x: boss.x, y: boss.y, w: boss.w, h: boss.h }
+      const ang = -Math.PI * 0.95 + (i / pieces) * Math.PI * 1.9
+      const spd = 1.4 + (i % 5) * 0.55
+      const life = 40 + (i % 5) * 6
+      this.debris.push({
+        x: p.x + p.w * (0.2 + ((i * 37) % 60) / 100),
+        y: p.y + p.h * (0.2 + ((i * 53) % 60) / 100),
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2.2,
+        rot: i * 0.7,
+        vr: (i % 2 ? 1 : -1) * 0.24,
+        w: 3 + (i % 4) * 1.6,
+        h: 2 + (i % 3),
+        color: i % 5 === 0 ? themeColor : colors[i % colors.length],
+        life,
+        maxLife: life
+      })
     }
   }
 
@@ -1001,7 +1213,7 @@ export class Game {
         if (!e.alive) this.handleEnemyKilled(e)
         continue
       }
-      if (e.type === 'mech' || e.type === 'turret' || e.type === 'deepmech') {
+      if (e.type === 'mech' || e.type === 'turret' || e.type === 'deepmech' || isHeavyVehicleType(e.type)) {
         e.takeHit(FALCON_MECH_DAMAGE, this.audio, this.frame)
         if (!e.alive) this.handleEnemyKilled(e)
         continue
@@ -1045,10 +1257,11 @@ export class Game {
   // 玩家自身也受伤 (手雷不分敌我), 但受无敌帧保护。
   detonateGrenade(cx, cy) {
     const R = GRENADE_RADIUS
-    this.explosions.push(new Explosion(cx, cy, true))
+    // 爆炸特效按判定半径展开 (视觉范围 = 实际伤害范围), 首次使用大半径 42 帧长演出
+    this.explosions.push(new Explosion(cx, cy, true, R))
     this.spawnMineDebris(cx, cy)
     this.audio.explosion()
-    this.shake = Math.max(this.shake, 8)
+    this.shake = Math.max(this.shake, 12)
 
     // 1) 敌人受伤
     for (const e of this.enemies) {
@@ -1303,8 +1516,12 @@ export class Game {
     for (const p of this.powerUps) p.draw(ctx, this.camera)
     // 敌人
     for (const e of this.enemies) e.draw(ctx, this.camera)
+    // 过关接应载具 (载入/停稳登机/撤离; 玩家登机后不再单独绘制)
+    if (this.extraction) drawExtraction(ctx, this.extraction, this.camera, this.frame)
     // 玩家
-    if (this.player) this.player.draw(ctx, this.camera)
+    if (this.player && !(this.extraction && this.extraction.playerBoarded)) {
+      this.player.draw(ctx, this.camera)
+    }
     // 子弹
     for (const b of this.bullets) b.draw(ctx, this.camera)
     // 爆炸

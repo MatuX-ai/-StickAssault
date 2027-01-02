@@ -22,7 +22,7 @@ export function bootstrap(options = {}) {
   // 顺序不可颠倒: startAtLevel -> loadLevel -> audio.startMusic 需要 AudioContext 已存在。
   game.start()
 
-  // 调试参数: ?level=1..8 跳关, ?god=1 无敌, ?touch=1 强制虚拟按键
+  // 调试参数: ?level=1..10 跳关, ?god=1 无敌, ?touch=1 强制虚拟按键
   //           ?p2=1 切换 2P 配色 (蓝色头带, 默认 1P 红色)
   const query = platform.getQuery()
   const lv = parseInt(query.get('level'))

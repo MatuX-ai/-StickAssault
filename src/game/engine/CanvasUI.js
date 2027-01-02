@@ -1,6 +1,6 @@
 import { COLORS, GAME_WIDTH, GAME_HEIGHT, WEAPONS, PLAYER_W, PLAYER_H, PLAYER_MAX_HP, CONTINUES_MAX } from '../constants.js'
 import platform, { currentPlatformName } from '../../platform/index.js'
-import { drawPlayer, drawGrenadeIcon } from './Sprites.js'
+import { drawPlayer, drawGrenadeIcon, drawStickmanIcon } from './Sprites.js'
 
 // Canvas 内 UI：HUD / 菜单 / 结算 / 虚拟按键 + 命中检测
 // 所有交互均经 platform.onInput 透传，不直接访问 DOM
@@ -321,10 +321,10 @@ export class CanvasUI {
     ctx.save()
     // 左: SCORE / 血条 / LIVES+CONT
     hudPanel(ctx, 6, 4, 116, 48)
-    // 中左: STAGE
-    hudPanel(ctx, 130, 4, 54, 18)
-    // 中: WPN
-    hudPanel(ctx, 192, 4, 96, 18)
+    // 中左: STAGE (加宽面板, 数值右对齐防溢出)
+    hudPanel(ctx, 130, 4, 68, 18)
+    // 中: WPN (随 STAGE 面板右移, 保持右边线 288)
+    hudPanel(ctx, 202, 4, 86, 18)
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'left'
     ctx.font = UI.fontLabel
@@ -352,34 +352,51 @@ export class CanvasUI {
     // 血量数值 (血条右侧), 不用标签, 避免与 SCORE 行重叠
     ctx.fillStyle = UI.muted
     ctx.fillText(`${hp}/${maxHp}`, hpX + hpW + 4, hpY + hpH / 2)
-    // 命数 (❤) 与续关次数
-    ctx.fillStyle = UI.accentRed
-    ctx.font = 'bold 11px sans-serif'
+    // 命数 (小火柴人图标) 与续关次数
     const lives = Math.max(0, game.player ? game.player.lives : 0)
-    ctx.fillText('♥'.repeat(lives) || '-', 11, 41)
+    if (lives <= 0) {
+      ctx.font = UI.fontLabel
+      ctx.fillStyle = UI.muted
+      ctx.fillText('-', 11, 41)
+    } else {
+      // 最多 6 个图标; 超出用 "+N" 摘要, 避免溢出到 CONT 区域
+      const shown = lives <= 6 ? lives : 4
+      for (let i = 0; i < shown; i++) {
+        drawStickmanIcon(ctx, 13 + i * 7, 46, 10, UI.accentRed)
+      }
+      if (lives > 6) {
+        ctx.font = UI.fontLabel
+        ctx.fillStyle = UI.accentRed
+        ctx.fillText(`+${lives - shown}`, 38, 41)
+      }
+    }
     ctx.font = UI.fontLabel
     ctx.fillStyle = UI.muted
-    ctx.fillText('CONT', 48, 41)
+    ctx.fillText('CONT', 56, 41)
     ctx.fillStyle = UI.primary
-    ctx.fillText(String(game.continuesLeft), 78, 41)
-    // 手雷余量: 图标 + xN (放在 CONT 右侧, 血条下方同一行)
+    ctx.fillText(String(game.continuesLeft), 80, 41)
+    // 手雷余量: 红色手雷图标 + xN (放在 CONT 右侧, 血条下方同一行)
     const gr = game.player ? Math.max(0, game.player.grenades) : 0
-    drawGrenadeIcon(ctx, 94, 39.5, 3)
+    drawGrenadeIcon(ctx, 97, 41, 3)
     ctx.fillStyle = gr > 0 ? UI.primary : UI.muted
-    ctx.fillText(`x${gr}`, 100, 41)
+    ctx.fillText(`x${gr}`, 103, 41)
     ctx.fillStyle = UI.muted
     ctx.fillText('STAGE', 134, 13)
     ctx.fillStyle = UI.primary
-    ctx.fillText(`${game.currentLevel}/8`, 168, 13)
+    ctx.textAlign = 'right'
+    ctx.fillText(`${game.currentLevel}/${game.totalLevels}`, 193, 13)
+    ctx.textAlign = 'left'
     ctx.fillStyle = UI.muted
-    ctx.fillText('WPN', 204, 13)
+    ctx.fillText('WPN', 207, 13)
     const w = game.player ? game.player.weapon : 'N'
     ctx.fillStyle = (WEAPONS[w] && WEAPONS[w].color) || UI.primary
-    ctx.fillText((WEAPONS[w] && WEAPONS[w].name) || w, 232, 13)
+    ctx.fillText((WEAPONS[w] && WEAPONS[w].name) || w, 234, 13)
     ctx.restore()
 
     // Boss 血条 (复用 HUD 面板样式, 仅在 Boss 激活时出现)
     this.renderBossBar(ctx, game)
+    // Boss 入场预警横幅
+    this.renderBossIntro(ctx, game)
     // 击杀连击 Combo (右上角, 与 HUD/Boss 血条互不重叠)
     this.renderCombo(ctx, game)
 
@@ -390,43 +407,114 @@ export class CanvasUI {
     this.renderIconButton(ctx, RECT.music, 'music', !game.audio.musicEnabled)
   }
 
-  // 关底血条: 当前已激活的多部位 Boss 总血量 (沿用 HUD 面板与既有色板)
+  // 关底血条: 当前已激活的多部位 Boss (分部位段 + 当前弱点 + 阶段)
   renderBossBar(ctx, game) {
     const boss = game.activeBoss && game.activeBoss.alive && game.activeBoss.activated ? game.activeBoss : null
     const guards = (!boss && game.guardsTriggered && !game.guardsCleared)
       ? game.enemies.filter(e => e.alive && e.isGuard)
       : null
     if (!boss && (!guards || guards.length === 0)) return
-    const bx = 130, by = 26, bw = 190, bh = 18
+    if (!boss) {
+      // 关底精英守卫: 沿用旧面板 (x 数量 + 总血量条)
+      const bx = 130, by = 26, bw = 190, bh = 18
+      hudPanel(ctx, bx, by, bw, bh)
+      ctx.save()
+      ctx.textBaseline = 'middle'
+      ctx.textAlign = 'left'
+      ctx.font = UI.fontLabel
+      ctx.fillStyle = UI.muted
+      ctx.fillText('GUARD', bx + 5, by + 9)
+      const barX = bx + 34, barY = by + 6, barH = 6, barW = bw - 62
+      ctx.textAlign = 'right'
+      ctx.fillStyle = UI.primary
+      ctx.fillText(`x${guards.length}`, bx + bw - 6, by + 9)
+      ctx.textAlign = 'left'
+      ctx.fillStyle = UI.buttonFace
+      ctx.fillRect(barX, barY, barW, barH)
+      const cur = guards.reduce((sum, e) => sum + Math.max(0, e.hp), 0)
+      const max = game.guardsTotalHp || cur
+      const ratio = Math.max(0, Math.min(1, cur / max))
+      ctx.fillStyle = UI.accentRed
+      ctx.fillRect(barX, barY, barW * ratio, barH)
+      ctx.strokeStyle = 'rgba(252,252,252,0.35)'
+      ctx.lineWidth = 1
+      ctx.strokeRect(barX + 0.5, barY + 0.5, barW - 1, barH - 1)
+      ctx.restore()
+      return
+    }
+    const bx = 130, by = 26, bw = 196, bh = 28
     hudPanel(ctx, bx, by, bw, bh)
     ctx.save()
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'left'
     ctx.font = UI.fontLabel
     ctx.fillStyle = UI.muted
-    ctx.fillText(boss ? (boss.shortName || 'BOSS') : 'GUARD', bx + 5, by + 9)
-    const barX = bx + (boss ? 74 : 34), barY = by + 6, barH = 6
-    const barW = bw - (boss ? 80 : 62)
-    if (!boss) {
-      ctx.textAlign = 'right'
-      ctx.fillStyle = UI.primary
-      ctx.fillText(`x${guards.length}`, bx + bw - 6, by + 9)
-      ctx.textAlign = 'left'
-    }
+    ctx.fillText(boss.shortName || 'BOSS', bx + 5, by + 9)
+    const barX = bx + 68, barY = by + 5, barH = 6
+    const barW = bw - 74
     ctx.fillStyle = UI.buttonFace
     ctx.fillRect(barX, barY, barW, barH)
-    const cur = boss
-      ? boss.hp
-      : guards.reduce((sum, e) => sum + Math.max(0, e.hp), 0)
-    const max = boss
-      ? (boss.maxHp || boss.hp)
-      : (game.guardsTotalHp || cur)
-    const ratio = Math.max(0, Math.min(1, cur / max))
-    ctx.fillStyle = UI.accentRed
-    ctx.fillRect(barX, barY, barW * ratio, barH)
-    ctx.strokeStyle = 'rgba(252,252,252,0.35)'
+    // 分部位血量段: 每个可计血部位按 maxHp 占比分段, 残血按比例填充
+    const pool = boss.parts.filter(p => p.active && p.countHp && p.maxHp > 0)
+    const totalMax = pool.reduce((s, p) => s + p.maxHp, 0) || 1
+    let cursor = barX
+    for (const p of pool) {
+      const segW = barW * (p.maxHp / totalMax)
+      const ratio = Math.max(0, Math.min(1, p.hp / p.maxHp))
+      ctx.fillStyle = (p.vulnerable && !p.hidden) ? UI.accentRed : '#9a6a58'
+      ctx.fillRect(cursor, barY, segW * ratio, barH)
+      cursor += segW
+    }
+    // 分段竖线
+    cursor = barX
+    ctx.strokeStyle = 'rgba(16,6,6,0.9)'
     ctx.lineWidth = 1
+    for (let i = 0; i < pool.length - 1; i++) {
+      cursor += barW * (pool[i].maxHp / totalMax)
+      ctx.beginPath()
+      ctx.moveTo(cursor + 0.5, barY)
+      ctx.lineTo(cursor + 0.5, barY + barH)
+      ctx.stroke()
+    }
+    ctx.strokeStyle = 'rgba(252,252,252,0.35)'
     ctx.strokeRect(barX + 0.5, barY + 0.5, barW - 1, barH - 1)
+    // 第二行: 当前弱点 + 阶段进度
+    ctx.font = UI.fontHint
+    ctx.fillStyle = UI.muted
+    const weak = boss.getWeakLabels ? boss.getWeakLabels() : []
+    ctx.fillText(`弱点: ${weak.join(' / ') || '寻找破绽'}`, bx + 5, by + 21)
+    const totalPhases = (boss.def && boss.def.phases) ? boss.def.phases.length : 1
+    const curPhase = (boss.stagePhase != null ? boss.stagePhase : 0) + 1
+    ctx.textAlign = 'right'
+    ctx.fillStyle = UI.cyan
+    ctx.fillText(`P${curPhase}/${totalPhases}`, bx + bw - 5, by + 21)
+    ctx.restore()
+  }
+
+  // Boss 入场预警横幅: 激活后的 introTimer 内显示
+  renderBossIntro(ctx, game) {
+    const boss = game.activeBoss
+    if (!boss || !boss.alive || !boss.activated || boss.introTimer <= 0) return
+    const total = (boss.def && boss.def.introFrames) || 42
+    const k = Math.min(1, boss.introTimer / Math.max(1, total))
+    const y = 90
+    ctx.save()
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    const flash = Math.floor(boss.introTimer / 4) % 2 === 0
+    ctx.fillStyle = 'rgba(16,6,6,0.74)'
+    ctx.fillRect(96, y - 24, 320, 48)
+    ctx.strokeStyle = flash ? UI.accentRed : UI.cyan
+    ctx.lineWidth = 1.5
+    ctx.strokeRect(96.5, y - 23.5, 319, 47)
+    ctx.font = UI.fontLabel
+    ctx.fillStyle = flash ? UI.accentRed : UI.cyan
+    ctx.fillText('WARNING  BOSS APPROACHING', GAME_WIDTH / 2, y - 12)
+    ctx.font = UI.fontSub
+    ctx.fillStyle = UI.primary
+    ctx.fillText(boss.name || 'BOSS', GAME_WIDTH / 2, y + 5)
+    ctx.fillStyle = UI.accentRed
+    ctx.fillRect(106, y + 17, 300 * k, 2)
     ctx.restore()
   }
 
@@ -487,8 +575,7 @@ export class CanvasUI {
       ctx.lineTo(cx - 2, cy + 2); ctx.lineTo(cx - 5, cy + 2)
       ctx.closePath()
       ctx.stroke()
-      if (muted) line(ctx, cx + 3, cy - 3, cx + 6, cy + 3)
-      else {
+      if (!muted) {
         ctx.beginPath()
         ctx.arc(cx + 2, cy, 4, -Math.PI * 0.35, Math.PI * 0.35)
         ctx.stroke()
@@ -502,7 +589,15 @@ export class CanvasUI {
       ctx.arc(cx - 4, cy + 4, 2, 0, Math.PI * 2)
       ctx.arc(cx + 3, cy + 3, 2, 0, Math.PI * 2)
       ctx.fill()
-      if (muted) line(ctx, cx - 6, cy - 5, cx + 7, cy + 5)
+    }
+    // 关闭态: 右上角叠加醒目的红色 × (两笔交叉, 不随图标弱化)
+    if (muted) {
+      ctx.globalAlpha = 1
+      ctx.strokeStyle = UI.accentRed
+      ctx.lineWidth = 1.8
+      ctx.lineCap = 'round'
+      line(ctx, cx + 3, cy - 5, cx + 8, cy)
+      line(ctx, cx + 8, cy - 5, cx + 3, cy)
     }
     ctx.restore()
   }
@@ -590,7 +685,7 @@ export class CanvasUI {
     // 菜单说明: 压缩为 2 行
     ctx.font = UI.fontHint
     ctx.fillStyle = UI.muted
-    ctx.fillText('8 关突入敌巢 — 多部位 BOSS 与弱点', GAME_WIDTH / 2, 98)
+    ctx.fillText('10 关突入敌巢 — 多部位 BOSS 与弱点', GAME_WIDTH / 2, 98)
     ctx.fillText('武器箱: N 普通 · M 机枪 · L 激光 · F 火焰 · S 散弹', GAME_WIDTH / 2, 110)
 
     // 主按钮
@@ -782,26 +877,40 @@ export class CanvasUI {
     }
 
     if (game.state === 'levelclear') {
+      // 过关接应演出期间**不压暗全屏**: 载具进场/登机/撤离必须完整可见,
+      // 改为顶部紧凑横幅 (STAGE CLEAR + 接应载具状态 + 奖命/下一关提示)
+      const ex = game.extraction
       ctx.save()
-      ctx.fillStyle = UI.scrim
-      ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT)
-      const pw = 240
-      const ph = 104
+      const pw = 236
+      const ph = game.levelClearBonus ? 66 : 54
       const px = GAME_WIDTH / 2 - pw / 2
-      const py = GAME_HEIGHT / 2 - ph / 2
-      cutPanel(ctx, px, py, pw, ph, { accent: UI.cyan })
+      const py = 58
+      ctx.fillStyle = UI.panel
+      ctx.fillRect(px, py, pw, ph)
+      ctx.strokeStyle = UI.cyan
+      ctx.lineWidth = 1.5
+      ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1)
       ctx.textAlign = 'center'
-      ctx.textBaseline = 'alphabetic'
-      ctx.fillStyle = UI.primary
-      ctx.font = UI.fontTitleSmall
-      ctx.fillText('STAGE CLEAR', GAME_WIDTH / 2, py + 34)
+      ctx.textBaseline = 'middle'
       ctx.font = UI.fontSub
+      ctx.fillStyle = UI.primary
+      ctx.fillText(`STAGE CLEAR · 第 ${game.currentLevel} 关完成`, GAME_WIDTH / 2, py + 13)
+      ctx.font = UI.fontHint
       ctx.fillStyle = UI.cyan
-      ctx.fillText(`第 ${game.currentLevel} 关完成`, GAME_WIDTH / 2, py + 58)
-      if (Math.floor(game.frame / 20) % 2 === 0) {
-        ctx.font = UI.fontHint
+      const phaseText = !ex ? ''
+        : ex.phase === 'approach' ? `${ex.name} 正在赶来接应...`
+          : ex.phase === 'idle' ? (ex.playerBoarded ? `${ex.name} 待机中...` : `登机中: ${ex.name}`)
+            : ex.phase === 'depart' ? `${ex.name} 撤离中...` : '撤离完成'
+      ctx.fillText(phaseText, GAME_WIDTH / 2, py + 27)
+      if (game.levelClearBonus) {
+        ctx.fillStyle = UI.accentRed
+        ctx.fillText('过关奖励 +1 命', GAME_WIDTH / 2, py + 39)
+      }
+      if (ex && ex.phase === 'depart' && Math.floor(game.frame / 14) % 2 === 0) {
         ctx.fillStyle = UI.muted
-        ctx.fillText(`进入第 ${game.currentLevel + 1} 关...`, GAME_WIDTH / 2, py + 82)
+        ctx.fillText(
+          game.currentLevel < game.totalLevels ? `准备进入第 ${game.currentLevel + 1} 关...` : '任务圆满完成',
+          GAME_WIDTH / 2, py + ph - 9)
       }
       ctx.restore()
       return

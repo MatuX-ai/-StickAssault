@@ -176,12 +176,12 @@ async function main() {
     check(`落地后子弹回到常规枪口 (偏差 ${posErr.toFixed(4)}px)`, posErr < 0.01)
   }
 
-  console.log('\n=== D. 全 8 关跨沟跳距 (3 格沟留 ≥ 1 格余量) ===')
+  console.log('\n=== D. 全 10 关跨沟跳距 (3 格沟留 ≥ 1 格余量) ===')
   {
     const { PLAYER_W } = await import('../src/game/constants.js')
     const idle = { left: false, right: false, up: false, down: false, jump: false, jumpPressed: false, shoot: false, start: false, swap: false }
     let minDist = Infinity, minMargin = Infinity
-    for (let n = 1; n <= 8; n++) {
+    for (let n = 1; n <= 10; n++) {
       const lv = Level.createLevel(n)
       let gap = null
       for (let c = 0; c < lv.cols; c++) {

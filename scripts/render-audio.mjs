@@ -18,7 +18,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SFX_DEFS, MUSIC_DEF, MIX, SFX_NAMES } from '../src/game/engine/AudioDefs.js'
+import { SFX_DEFS, MUSIC_DEF, MIX, SFX_NAMES, SFX_BOOST, SFX_BOOST_BY_NAME } from '../src/game/engine/AudioDefs.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -40,7 +40,7 @@ function wave(type, phase) {
 }
 
 // 振荡器: 频率随时间指数变化 (与 Web Audio exponentialRampToValueAtTime 一致)
-function renderOsc(buf, startSample, durSec, type, freqFrom, freqTo, vol, whenSec = 0) {
+function renderOsc(buf, startSample, durSec, type, freqFrom, freqTo, vol, whenSec = 0, sustain = false) {
   const start = Math.round(whenSec * SAMPLE_RATE)
   const n = Math.round(durSec * SAMPLE_RATE)
   let phase = 0
@@ -51,16 +51,23 @@ function renderOsc(buf, startSample, durSec, type, freqFrom, freqTo, vol, whenSe
     // 频率指数插值
     const f = freqTo * Math.pow(freqFrom / freqTo, 1 - Math.min(1, t / durSec))
     phase += f / SAMPLE_RATE
-  const amp = Math.min(1, t / Math.min(0.004, durSec * 0.25))
-  const hold = durSec * 0.38
-  const env = t < hold ? amp : Math.max(0, 1 - (t - hold) / Math.max(1e-5, durSec - hold))
+  let env
+  if (sustain) {
+    // 循环声资源: 持续满幅 (仅首尾 12ms 淡入淡出防爆音), 避免每秒掉音量的脉冲感
+    const fade = Math.min(0.012, durSec * 0.1)
+    env = t < fade ? t / fade : (t > durSec - fade ? Math.max(0, (durSec - t) / fade) : 1)
+  } else {
+    const amp = Math.min(1, t / Math.min(0.004, durSec * 0.25))
+    const hold = durSec * 0.38
+    env = t < hold ? amp : Math.max(0, 1 - (t - hold) / Math.max(1e-5, durSec - hold))
+  }
   buf[idx] += wave(type, phase) * vol * env
   }
 }
 
 // 噪声: 白噪 → 二阶滤波 (RBJ lowpass/highpass/bandpass, 对齐 Web Audio BiquadFilter)
 // 包络与 Audio.js noise() 一致: 快速起音 → 保持 25% → 线性衰减
-function renderNoise(buf, durSec, vol, filterFreq, whenSec = 0, seed = 12345, filterType = 'lowpass', q = 1) {
+function renderNoise(buf, durSec, vol, filterFreq, whenSec = 0, seed = 12345, filterType = 'lowpass', q = 1, sustain = false) {
   const start = Math.round(whenSec * SAMPLE_RATE)
   const n = Math.round(durSec * SAMPLE_RATE)
   // 确定性伪随机 (避免每次渲染结果不同)
@@ -98,8 +105,14 @@ function renderNoise(buf, durSec, vol, filterFreq, whenSec = 0, seed = 12345, fi
     y2 = y1; y1 = y
     const idx = start + i
     if (idx < 0 || idx >= buf.length) continue
-    const amp = Math.min(1, t / Math.max(1e-5, attack))
-    const env = t < hold ? amp : Math.max(0, 1 - (t - hold) / Math.max(1e-5, durSec - hold))
+    let env
+    if (sustain) {
+      const fade = Math.min(0.012, durSec * 0.1)
+      env = t < fade ? t / fade : (t > durSec - fade ? Math.max(0, (durSec - t) / fade) : 1)
+    } else {
+      const amp = Math.min(1, t / Math.max(1e-5, attack))
+      env = t < hold ? amp : Math.max(0, 1 - (t - hold) / Math.max(1e-5, durSec - hold))
+    }
     buf[idx] += y * vol * env
   }
 }
@@ -114,7 +127,7 @@ function renderPlan(plan) {
     else if (s.op === 'tone' || s.op === 'sparkle') d = (s.when || 0) + s.dur
     else if (s.op === 'noise') d = (s.when || 0) + s.dur
     else if (s.op === 'notes') {
-      s.notes.forEach((f, i) => { d = Math.max(d, i * s.step + s.dur) })
+      s.notes.forEach((f, i) => { d = Math.max(d, (s.when || 0) + i * s.step + s.dur) })
     }
     total = Math.max(total, d)
   }
@@ -122,7 +135,7 @@ function renderPlan(plan) {
   for (const s of plan) {
     switch (s.op) {
       case 'sweep':
-        renderOsc(buf, 0, s.dur, s.type, s.from, s.to, s.vol, s.when || 0)
+        renderOsc(buf, 0, s.dur, s.type, s.from, s.to, s.vol, s.when || 0, !!s.sustain)
         break
       case 'tone':
         renderOsc(buf, 0, s.dur, s.type, s.freq, s.freq, s.vol, s.when || 0)
@@ -131,11 +144,11 @@ function renderPlan(plan) {
         renderOsc(buf, 0, s.dur, 'triangle', s.freq, s.freq, s.vol, s.when || 0)
         break
       case 'noise':
-        renderNoise(buf, s.dur, s.vol, s.filter, s.when || 0, 12345, s.filterType || 'lowpass', s.q || 1)
+        renderNoise(buf, s.dur, s.vol, s.filter, s.when || 0, 12345, s.filterType || 'lowpass', s.q || 1, !!s.sustain)
         break
       case 'notes':
         s.notes.forEach((f, i) => {
-          renderOsc(buf, 0, s.dur, s.type, f, f, s.vol, i * s.step)
+          renderOsc(buf, 0, s.dur, s.type, f, f, s.vol, (s.when || 0) + i * s.step)
         })
         break
       default: break
@@ -260,8 +273,9 @@ function main() {
 
   for (const name of SFX_NAMES) {
     const samples = renderPlan(SFX_DEFS[name])
-    // 与 Web 端音效总线对齐: 3x 推动 + tanh 软饱和 (爆炸额外 1.15x)
-    const drive = 3.0 * (name === 'explosion' ? 1.15 : 1)
+    // 与 Web 端音效总线对齐: 3x 推动 + tanh 软饱和 (爆炸按 AudioDefs 的 per-name 系数额外提升)
+    const isVehicle = ['vehicleHelicopter', 'vehicleSubmarine', 'vehicleWalker'].includes(name)
+    const drive = SFX_BOOST * (SFX_BOOST_BY_NAME[name] || 1) * (isVehicle ? 1.25 : 1)
     for (let i = 0; i < samples.length; i++) {
       const x = samples[i] * drive
       samples[i] = Math.tanh(x * 1.6) / Math.tanh(1.6)

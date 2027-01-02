@@ -7,6 +7,8 @@ import { LEVEL5 } from '../levels/level5.js'
 import { LEVEL6 } from '../levels/level6.js'
 import { LEVEL7 } from '../levels/level7.js'
 import { LEVEL8 } from '../levels/level8.js'
+import { LEVEL9 } from '../levels/level9.js'
+import { LEVEL10 } from '../levels/level10.js'
 import { drawTile, drawWaterOverlay } from '../engine/Sprites.js'
 import { drawThemeBackground, drawThemeWeather } from './Biomes.js'
 
@@ -45,6 +47,8 @@ export class Level {
   static createLevel6() { return new Level(LEVEL6) }
   static createLevel7() { return new Level(LEVEL7) }
   static createLevel8() { return new Level(LEVEL8) }
+  static createLevel9() { return new Level(LEVEL9) }
+  static createLevel10() { return new Level(LEVEL10) }
 
   static createLevel(n) {
     const fn = Level['createLevel' + n]

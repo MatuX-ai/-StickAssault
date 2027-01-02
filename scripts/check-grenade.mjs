@@ -13,7 +13,7 @@
 //
 // 用法: node scripts/check-grenade.mjs
 
-import { installBrowserMock, makeCanvas } from './snapshot/harness.mjs'
+import { installBrowserMock, makeCanvas, makeCtx } from './snapshot/harness.mjs'
 
 let failures = 0
 let checks = 0
@@ -37,7 +37,7 @@ async function main() {
   const platform = (await import('../src/platform/index.js')).default
   platform.registerPlatform('web', await import('../src/platform/web.js'))
   platform.selectPlatform('web')
-  const { PLAYER_GRENADES, GRENADE_FUSE, TILE } = await import('../src/game/constants.js')
+  const { PLAYER_GRENADES, GRENADE_FUSE, GRENADE_RADIUS, TILE } = await import('../src/game/constants.js')
 
   const NOOP = new Proxy({}, { get: () => () => {} })
 
@@ -249,6 +249,65 @@ async function main() {
     globalThis.window.dispatch('keyup', { key: 'c', preventDefault() {} })
     check('按 C 投出 1 颗手雷', g.player.grenades === before - 1, `${before} -> ${g.player.grenades}`)
     g.stop()
+  }
+
+  console.log('\n=== L. 大范围爆炸 (半径 >= 4 格) ===')
+  {
+    const g = await newGame()
+    check(`爆炸半径 ${GRENADE_RADIUS}px >= 64px (约 4 格)`, GRENADE_RADIUS >= 64, String(GRENADE_RADIUS))
+    const p = g.player
+    p.x = 40
+    p.y = 186
+    p.invuln = 9999
+    const cx = 240, cy = 176
+    const soldiers = g.enemies.filter(e => e.alive && e.type === 'soldier')
+    check('第二关至少有 2 个步兵用于范围测试', soldiers.length >= 2, String(soldiers.length))
+    if (soldiers.length >= 2) {
+      const [near, far] = soldiers
+      // 近处目标: 距爆心 60px (旧半径 46 打不到, 新半径 72 应命中)
+      near.x = cx + 60 - near.w / 2
+      near.y = cy - near.h / 2
+      near.spawnX = near.x
+      near.activated = true
+      // 远处目标: 距爆心 R + 30px, 不应受伤
+      far.x = cx + GRENADE_RADIUS + 30 - far.w / 2
+      far.y = cy - far.h / 2
+      far.spawnX = far.x
+      far.activated = true
+      const nearHp = near.hp, farHp = far.hp
+      g.detonateGrenade(cx, cy)
+      check('距爆心 60px 的敌人被炸伤', near.hp < nearHp || !near.alive, `hp ${nearHp} -> ${near.hp}`)
+      check(`距爆心 ${GRENADE_RADIUS + 30}px 的敌人不受伤`, far.hp === farHp && far.alive,
+        `hp ${farHp} -> ${far.hp}`)
+    }
+    const ex = g.explosions.find(e => e.radius === GRENADE_RADIUS)
+    check('手雷爆炸特效半径与判定半径一致', !!ex, g.explosions.map(e => e.radius).join(','))
+    check('手雷爆炸特效时长拉长 (>= 42 帧)', !!ex && ex.maxFrame >= 42, ex && String(ex.maxFrame))
+    g.stop()
+  }
+
+  console.log('\n=== M. 爆炸画面细节 (冲击波/火球/浓烟/火星) ===')
+  {
+    const { drawExplosion } = await import('../src/game/engine/Sprites.js')
+    const { ctx, ops } = makeCtx()
+    drawExplosion(ctx, 100, 100, 10, 42, GRENADE_RADIUS)
+    const arcs = ops.filter(o => o.op === 'arc').map(o => o.a[2])
+    check('扩散期含大半径冲击波环 (>= 50px)', arcs.some(r => r >= 50), JSON.stringify(arcs.slice(0, 6)))
+    check('早期帧绘制指令丰富 (>= 30 条)', ops.length >= 30, String(ops.length))
+    const fills = ops.filter(o => o.op === 'fill').length
+    const strokes = ops.filter(o => o.op === 'stroke').length
+    check('含多层火球填充与描边火星', fills >= 8 && strokes >= 10, `fill=${fills} stroke=${strokes}`)
+    // 后段帧: 火焰熄灭、浓烟升起 (仍持续绘制)
+    const late = makeCtx()
+    drawExplosion(late.ctx, 100, 100, 30, 42, GRENADE_RADIUS)
+    check('后段帧仍在绘制浓烟/余烬', late.ops.filter(o => o.op === 'fill').length >= 5,
+      String(late.ops.filter(o => o.op === 'fill').length))
+    // 爆炸半径越大, 冲击波扩散越远
+    const small = makeCtx()
+    drawExplosion(small.ctx, 100, 100, 8, 22, 14)
+    const maxArc = (o) => Math.max(...o.filter(x => x.op === 'arc').map(x => x.a[2]))
+    check('手雷爆炸视觉半径远大于普通爆炸', maxArc(ops) > maxArc(small.ops) * 2.5,
+      `${maxArc(ops).toFixed(1)} vs ${maxArc(small.ops).toFixed(1)}`)
   }
 
   console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)

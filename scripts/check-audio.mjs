@@ -239,6 +239,21 @@ async function main() {
     check(`${name} 峰值音量 >= 0.15`, peak >= 0.15, String(peak))
   }
 
+  console.log('\n=== E2. 爆炸音效加强 ===')
+  {
+    const { SFX_DEFS, SFX_BOOST, SFX_BOOST_BY_NAME } = await import('../src/game/engine/AudioDefs.js')
+    const boost = SFX_BOOST_BY_NAME.explosion || 1
+    check('爆炸有独立增益提升 (>= 1.5x)', boost >= 1.5, String(boost))
+    const plan = SFX_DEFS.explosion
+    const peakStep = plan.reduce((m, s) => Math.max(m, (s.vol || 0) * boost), 0)
+    const shootPeak = SFX_DEFS.shoot.reduce((m, s) => Math.max(m, (s.vol || 0) * (SFX_BOOST_BY_NAME.shoot || 1)), 0)
+    check('爆炸有效电平显著高于枪声 (>= 3x)', peakStep >= shootPeak * 3,
+      `${(peakStep * SFX_BOOST).toFixed(2)} vs ${(shootPeak * SFX_BOOST).toFixed(2)}`)
+    check('爆炸含低频冲击波 (正弦下潜 <= 50Hz)',
+      plan.some(s => s.op === 'sweep' && s.type === 'sine' && s.to <= 50), JSON.stringify(plan.map(s => s.to || s.type)))
+    check('爆炸总时长 >= 0.9s (有轰鸣余震)', plan.some(s => ((s.when || 0) + s.dur) >= 0.9))
+  }
+
   console.log('\n=== F. 音效与 BGM 走不同总线 ===')
   {
     // 播放音效: 增益节点最终应连到 sfxBus
@@ -320,6 +335,87 @@ async function main() {
       musicNoise.some(f => Math.round(f.freq) === 1800) &&
       musicNoise.some(f => Math.round(f.freq) === 6500))
     audio.stopMusic()
+  }
+
+  console.log('\n=== H. 过关庆祝音效与接应载具循环声 ===')
+  {
+    const { SFX_DEFS, VEHICLE_SFX_NAMES, SFX_NAMES } = await import('../src/game/engine/AudioDefs.js')
+    const lc = SFX_DEFS.levelClear
+    check('存在过关庆祝音效 levelClear', Array.isArray(lc) && lc.length >= 4)
+    check('庆祝音效含号角旋律 (notes)', lc.some(s => s.op === 'notes' && s.notes.length >= 4))
+    check('庆祝音效含欢呼噪声 (bandpass)', lc.some(s => s.op === 'noise' && s.filterType === 'bandpass'))
+    for (const [type, name] of Object.entries(VEHICLE_SFX_NAMES)) {
+      check(`载具循环声 ${type} → ${name} 已定义`, Array.isArray(SFX_DEFS[name]) && SFX_DEFS[name].length > 0)
+    }
+    check('SFX_NAMES 含新增 4 个资源',
+      ['levelClear', 'vehicleHelicopter', 'vehicleSubmarine', 'vehicleWalker'].every(n => SFX_NAMES.includes(n)))
+
+    // 方法齐全
+    check('AudioSystem 提供 levelClear / startVehicle / setVehicleLevel / stopVehicle',
+      ['levelClear', 'startVehicle', 'setVehicleLevel', 'stopVehicle'].every(m => typeof audio[m] === 'function'))
+
+    // Web 端: 载具循环声图 + 增益斜坡 (大声 → 小声 → 大声)
+    nodes.gain.length = 0
+    log.length = 0
+    nodes.filter.length = 0
+    audio.startVehicle('helicopter')
+    check('startVehicle 建立循环声图 (基频+啸叫+斩波噪声)', !!audio.vehicle && audio.vehicle.key === 'helicopter')
+    audio.setVehicleLevel(0.95)
+    check('大声档写入高增益斜坡 (≈0.86)',
+      nodes.gain.some(g => g.events && g.events.some(e => e.v > 0.8)))
+    audio.setVehicleLevel(0.28)
+    check('怠机档记录低音量 (0.28)', audio.vehicle && Math.abs(audio.vehicle.level - 0.28) < 1e-6,
+      String(audio.vehicle && audio.vehicle.level))
+    audio.setVehicleLevel(0.98)
+    check('离开档可再次拉高音量 (0.98)', audio.vehicle && Math.abs(audio.vehicle.level - 0.98) < 1e-6)
+    const oscCount = log.filter(r => r.kind === 'osc').length
+    check('循环声图含振荡声源与噪声源', oscCount >= 3 && nodes.buffer.length >= 1,
+      `osc=${oscCount} buf=${nodes.buffer.length}`)
+    // 声浪强度: 多层谐波 (手机小喇叭可听的中频) + 双层噪声 + 直连 master 保留动态
+    const vehOscs = log.filter(r => r.kind === 'osc')
+    const vehFreqs = vehOscs.map(r => Math.round(r.freqParam.value || 0))
+    check('载具声浪为多层谐波合成 (≥5 振荡器, 含 ≥2 层 90Hz 以上中频)',
+      vehOscs.length >= 5 && vehFreqs.filter(f => f >= 90).length >= 2, vehFreqs.join(','))
+    check('载具声浪含双层滤波噪声 (低频轰鸣 + 气流/水声)', nodes.filter.length >= 2,
+      `filters=${nodes.filter.length}`)
+    check('载具声浪直连 master (不被 sfxBus 饱和压掉大声/怠机动态)',
+      nodes.gain.some(g => g.out === audio.master), '未找到直连 master 的增益节点')
+    audio.stopVehicle()
+    check('stopVehicle 释放循环声图', audio.vehicle === null)
+    check('stopVehicle 停止全部声源 (振荡器 + 噪声)',
+      log.filter(r => (r.kind === 'osc' || r.kind === 'src') && r.stop === null).length === 0,
+      `未停止=${log.filter(r => (r.kind === 'osc' || r.kind === 'src') && r.stop === null).length}`)
+    for (const t of ['helicopter', 'submarine', 'walker']) {
+      let err = null
+      try {
+        audio.startVehicle(t)
+        audio.setVehicleLevel(0.5)
+        audio.stopVehicle()
+      } catch (e) { err = e.message }
+      check(`载具类型 ${t} 实时合成无异常`, err === null, String(err))
+    }
+
+    // 资源模式 (小游戏无 Web Audio): 委托平台后端循环播放 + 实时音量
+    const { AudioSystem } = await import('../src/game/engine/Audio.js')
+    const resAudio = new AudioSystem()
+    const resCalls = { start: [], volumes: [], stops: 0 }
+    resAudio.backend = {
+      startVehicleLoop: (n) => resCalls.start.push(n),
+      setVehicleVolume: (v) => resCalls.volumes.push(v),
+      stopVehicleLoop: () => { resCalls.stops++ }
+    }
+    resAudio.startVehicle('submarine')
+    resAudio.setVehicleLevel(0.95)
+    resAudio.setVehicleLevel(0.28)
+    resAudio.setVehicleLevel(1.0)
+    resAudio.stopVehicle()
+    check('无 Web Audio 时改走平台循环资源 (vehicleSubmarine)',
+      resCalls.start.length === 1 && resCalls.start[0] === 'vehicleSubmarine', JSON.stringify(resCalls.start))
+    check('资源模式音量可逐帧变化 (0.95 → 0.28 → 1.0)',
+      resCalls.volumes.length === 3 && Math.abs(resCalls.volumes[0] - 0.95) < 1e-6 &&
+      Math.abs(resCalls.volumes[1] - 0.28) < 1e-6 && Math.abs(resCalls.volumes[2] - 1.0) < 1e-6,
+      JSON.stringify(resCalls.volumes))
+    check('资源模式可停止循环播放', resCalls.stops >= 1, String(resCalls.stops))
   }
 
   console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)

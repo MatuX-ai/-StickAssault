@@ -262,6 +262,37 @@ async function main() {
     check('单档只奖一命 (非每 N 分固定奖命)', livesAt(39999) === 4, String(livesAt(39999)))
   }
 
+  console.log('\n=== F2. 每打过三关送一条命 ===')
+  {
+    const g = mk()
+    g.startGame()
+    g.godMode = true
+    g.loadLevel(1, { fresh: true })
+    let lives = g.player.lives
+    check('开局初始 3 命', lives === 3, String(lives))
+    for (let lv = 1; lv <= 6; lv++) {
+      g.bosses = []
+      g.enemies = []
+      g.player.x = g.level.data.goalX + 10
+      g.update()
+      const expectBonus = lv % 3 === 0
+      const expectLives = lives + (expectBonus ? 1 : 0)
+      check(`第 ${lv} 关过关${expectBonus ? '送 1 命' : '不送命'}`,
+        g.player.lives === expectLives && g.levelClearBonus === expectBonus,
+        `lives=${g.player.lives} bonus=${g.levelClearBonus}`)
+      lives = g.player.lives
+      if (lv < 6) {
+        g.levelClearTimer = 1
+        g.update()
+        check(`第 ${lv} 关过渡到第 ${lv + 1} 关后命数保留 (${lives})`,
+          g.currentLevel === lv + 1 && g.player.lives === lives,
+          `level=${g.currentLevel} lives=${g.player.lives}`)
+      }
+    }
+    check('6 关累计送 2 命 (3 -> 5)', lives === 5, String(lives))
+    g.stop()
+  }
+
   console.log('\n=== G. 音频 resumeMusic 三态 ===')
   {
     const g = mk()
@@ -319,18 +350,23 @@ async function main() {
     gc.stop()
   }
 
-  console.log('\n=== H. 8 关与多部位 Boss ===')
+  console.log('\n=== H. 10 关与多部位 Boss ===')
   {
     const g = mk()
     g.startGame()
-    check('总关卡数为 8', g.totalLevels === 8, String(g.totalLevels))
-    for (let lv = 1; lv <= 8; lv++) {
+    check('总关卡数为 10', g.totalLevels === 10, String(g.totalLevels))
+    for (let lv = 1; lv <= 10; lv++) {
       g.loadLevel(lv, { fresh: true })
       check(`L${lv} 存在 Boss 配置`, g.bosses.length > 0 && g.bosses.every(b => b.parts.length > 0),
         `bosses=${g.bosses.length}`)
       check(`L${lv} 存在检查点`, g.level.data.checkpoints.length >= 2,
         String(g.level.data.checkpoints.length))
     }
+    g.loadLevel(9, { fresh: true })
+    check('L9 主题为太空基地 (spacebase)', g.level.theme === 'spacebase', g.level.theme)
+    g.loadLevel(10, { fresh: true })
+    check('L10 主题为地下军事基地 (underground)', g.level.theme === 'underground', g.level.theme)
+    check('L9/L10 为最终两关 (第 10 关为最终胜利关)', g.totalLevels === 10)
 
     // Boss HP 公式验证 (第 6 关平衡后 45+6*GUN, 第 8 关原版 55+16F+16G / 4+2F+G / 24+2F+2G)
     g.loadLevel(6, { fresh: true })
@@ -452,7 +488,7 @@ async function main() {
     const g = mk()
     g.startGame()
     g.godMode = true
-    for (let lv = 1; lv <= 8; lv++) {
+    for (let lv = 1; lv <= 10; lv++) {
       g.loadLevel(lv, { fresh: true })
       const cps = g.level.data.checkpoints
       for (let i = 0; i < cps.length; i++) {
@@ -538,7 +574,7 @@ async function main() {
   {
     const g = mk()
     g.startGame()
-    // L3 敌人密度: 由 6/屏降至 3-4/屏
+    // L3 敌人密度 (再次加密: 逐关递增, 以蛙兵班组为主)
     g.startAtLevel(3)
     const perScreen = {}
     for (const e of g.level.data.enemies) {
@@ -546,9 +582,12 @@ async function main() {
       perScreen[s] = (perScreen[s] || 0) + 1
     }
     const maxDensity = Math.max(...Object.values(perScreen))
-    check(`L3 敌人总数 ${g.level.data.enemies.length} ≤ 22`, g.level.data.enemies.length <= 22,
+    const frogCount = g.level.data.enemies.filter(e => e.type === 'frogman').length
+    check(`L3 预置敌人总数 ${g.level.data.enemies.length} 处于规划区间 36-46`,
+      g.level.data.enemies.length >= 36 && g.level.data.enemies.length <= 46,
       String(g.level.data.enemies.length))
-    check(`L3 每屏敌人最多 ${maxDensity} ≤ 4 (原 6/屏)`, maxDensity <= 4, JSON.stringify(perScreen))
+    check(`L3 每屏敌人最多 ${maxDensity} ≤ 14`, maxDensity <= 14, JSON.stringify(perScreen))
+    check(`L3 水下步兵(青蛙兵) ${frogCount} ≥ 24`, frogCount >= 24, String(frogCount))
 
     // Boss HP 曲线平顺: L6 45, L7 27
     g.startAtLevel(6)

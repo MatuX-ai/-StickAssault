@@ -161,6 +161,39 @@ function drawGround(ctx, sx, sy, p, c, r) {
       }
       break
     }
+    case 'deck': {
+      // 太空基地金属甲板: 顶部亮边 + 拼缝 + 铆钉 + 中央通风格栅 + 指示灯
+      rect(ctx, sx, sy, 16, 5, p.top)
+      rect(ctx, sx, sy, 16, 1.3, p.topHi)
+      rect(ctx, sx, sy + 4, 16, 1.2, p.topLo)
+      rect(ctx, sx + 6, sy, 1, 16, p.bodyLo)
+      rect(ctx, sx, sy + 10, 16, 1, p.bodyLo)
+      // 铆钉
+      for (let i = 0; i < 4; i++) {
+        rect(ctx, sx + 1.5 + i * 4.2, sy + 6.2, 1.3, 1.3, p.bodyHi)
+      }
+      // 通风格栅
+      for (let i = 0; i < 3; i++) rect(ctx, sx + 2 + i * 4, sy + 12, 2.4, 2.2, p.bodyLo)
+      // 边角指示灯
+      rect(ctx, sx + 13, sy + 2, 2, 1.4, p.accent)
+      if (R(c, r, 130) > 0.72) rect(ctx, sx + 2 + R(c, r, 131) * 8, sy + 1.4, 1.6, 1, p.speck)
+      break
+    }
+    case 'concrete': {
+      // 地下基地混凝土地面: 顶面压光 + 裂纹 + 安全警示黄线 + 骨料
+      rect(ctx, sx, sy, 16, 4.6, p.top)
+      rect(ctx, sx, sy, 16, 1.2, p.topHi)
+      rect(ctx, sx, sy + 0.8, 16, 1.1, p.accent)
+      rect(ctx, sx, sy + 4.2, 16, 1.2, p.topLo)
+      // 裂缝
+      line(ctx, sx + 4 + R(c, r, 132) * 4, sy + 5.4, sx + 9 + R(c, r, 133) * 3, sy + 12, p.bodyLo, 1)
+      line(ctx, sx + 11, sy + 6.4, sx + 13, sy + 10, p.bodyLo, 0.8)
+      // 骨料颗粒
+      for (let i = 0; i < 4; i++) {
+        rect(ctx, sx + 1 + R(c, r, i + 134) * 13, sy + 6 + R(c, r, i + 135) * 8, 1.3, 1.2, i % 2 ? p.bodyHi : p.speck)
+      }
+      break
+    }
     case 'permafrost':
     default: {
       // 永久冻土: 斑驳积雪 + 冻土冰透镜体 + 砾石
@@ -272,6 +305,37 @@ function drawFill(ctx, sx, sy, p, c, r) {
         const gx = sx + 1 + R(c, r, i + 173) * 13
         const gy = sy + 2 + R(c, r, i + 174) * 12
         rect(ctx, gx, gy, 1.4 + R(c, r, i + 175), 1.2, i % 2 ? p.bodyHi : p.bodyLo)
+      }
+      break
+    }
+    case 'hull': {
+      // 太空基地船体装甲板: 横向板缝 + 竖向拼缝 + 铆钉 + 高光折线
+      rect(ctx, sx, sy + 5.2, 16, 0.9, p.bodyLo)
+      rect(ctx, sx, sy + 11, 16, 0.9, p.bodyLo)
+      rect(ctx, sx + 7.5 + R(c, r, 145) * 2, sy, 0.9, 5.2, p.bodyLo)
+      rect(ctx, sx + 3 + R(c, r, 146) * 4, sy + 6.1, 0.9, 4.9, p.bodyLo)
+      rect(ctx, sx + 10 + R(c, r, 147) * 3, sy + 11.9, 0.9, 4.1, p.bodyLo)
+      rect(ctx, sx + 1, sy + 1, 5, 1.2, p.bodyHi)
+      rect(ctx, sx + 9, sy + 7, 5, 1.2, p.bodyHi)
+      // 铆钉点
+      for (let i = 0; i < 4; i++) {
+        rect(ctx, sx + 1.6 + (i % 2) * 11 + R(c, r, i + 148) * 1.4, sy + 2 + Math.floor(i / 2) * 9.4, 1.2, 1.2, p.speck)
+      }
+      break
+    }
+    case 'brickwork': {
+      // 地下基地混凝土砌块墙: 错缝砖纹 + 暗缝 + 受潮水渍
+      rect(ctx, sx, sy + 5.2, 16, 0.9, p.bodyLo)
+      rect(ctx, sx, sy + 10.8, 16, 0.9, p.bodyLo)
+      rect(ctx, sx + 5 + R(c, r, 149) * 4, sy, 0.9, 5.2, p.bodyLo)
+      rect(ctx, sx + 10 + R(c, r, 150) * 4, sy + 6.1, 0.9, 4.7, p.bodyLo)
+      rect(ctx, sx + 2 + R(c, r, 151) * 6, sy + 11.7, 0.9, 4.3, p.bodyLo)
+      rect(ctx, sx + 1, sy + 1.2, 4.4, 1, p.bodyHi)
+      rect(ctx, sx + 7.4, sy + 7.2, 4.8, 1, p.bodyHi)
+      // 裂纹与湿渍
+      line(ctx, sx + 9, sy + 12.6, sx + 13.4, sy + 15, p.speck, 0.8)
+      for (let i = 0; i < 2; i++) {
+        rect(ctx, sx + 2 + R(c, r, i + 152) * 11, sy + 3 + R(c, r, i + 153) * 9, 1.3, 1.3, p.speck)
       }
       break
     }
@@ -417,6 +481,39 @@ function drawHigh(ctx, sx, sy, p, c, r, aboveType) {
       }
       break
     }
+    case 'machine': {
+      // 太空基地机械舱块: 散热百叶 + 发光面板 + 铆钉
+      rect(ctx, sx + 2, sy + 4, 8, 10, p.dark)
+      for (let i = 0; i < 3; i++) rect(ctx, sx + 3, sy + 6 + i * 2.4, 6, 1.2, p.speck)
+      rect(ctx, sx + 11.5, sy + 5, 3, 6, p.accent)
+      rect(ctx, sx + 12, sy + 13, 2, 2, p.lite)
+      if (exposedTop) {
+        rect(ctx, sx, sy, 16, 3, p.accent)
+        rect(ctx, sx, sy, 16, 1, '#d8f4ff')
+        rect(ctx, sx, sy + 2.4, 16, 0.7, p.dark)
+      } else {
+        rect(ctx, sx, sy, 16, 1.1, p.lite)
+      }
+      break
+    }
+    case 'bulkhead': {
+      // 地下基地钢制舱壁: 竖向加强肋 + 螺栓 + 警示黄黑顶边
+      rect(ctx, sx + 1, sy, 2.4, 16, p.lite)
+      rect(ctx, sx + 6.6, sy, 2.4, 16, p.lite)
+      rect(ctx, sx + 12.2, sy, 2.4, 16, p.dark)
+      rect(ctx, sx + 3.4, sy + 4, 3.2, 1.4, p.dark)
+      rect(ctx, sx + 9, sy + 9, 3.2, 1.4, p.dark)
+      for (let i = 0; i < 3; i++) {
+        rect(ctx, sx + 4.2 + i * 5.4, sy + 1.8, 1.2, 1.2, p.speck)
+        rect(ctx, sx + 4.2 + i * 5.4, sy + 12.6, 1.2, 1.2, p.speck)
+      }
+      if (exposedTop) {
+        rect(ctx, sx, sy, 16, 3, p.accent)
+        rect(ctx, sx, sy, 16, 1, '#ffe070')
+        for (let i = 0; i < 4; i++) rect(ctx, sx + i * 4 + 1, sy + 1.6, 2, 1, '#1c1610')
+      }
+      break
+    }
     case 'mossrock':
     default: {
       // 苔石高地: 受光面/背光面 + 裂隙 + 顶部苔藓
@@ -537,6 +634,30 @@ function drawPlatform(ctx, sx, sy, p, c, r) {
       rect(ctx, sx + 1, sy + 4.4, 14, 0.8, p.topLo)
       break
     }
+    case 'catwalk': {
+      // 太空基地登船栈桥: 黄色安全边 + 金属格栅 + 支撑梁 + 指示灯
+      rect(ctx, sx, sy, 16, 16, p.body)
+      rect(ctx, sx, sy + 10, 16, 6, p.bodyLo)
+      rect(ctx, sx, sy, 16, 4.6, p.top)
+      rect(ctx, sx, sy, 16, 1.4, p.topHi)
+      rect(ctx, sx, sy + 3.8, 16, 0.9, p.topLo)
+      // 格栅孔
+      for (let i = 0; i < 4; i++) rect(ctx, sx + 1.6 + i * 4, sy + 6, 2.2, 2.4, p.bodyLo)
+      rect(ctx, sx + 2, sy + 12, 12, 1.4, p.bodyHi)
+      rect(ctx, sx + 12.6, sy + 1.2, 1.6, 1.6, p.accent)
+      break
+    }
+    case 'grate': {
+      // 地下基地金属格栅平台: 边框 + 竖栅条 + 铆钉 + 警示色边
+      rect(ctx, sx, sy, 16, 16, p.body)
+      rect(ctx, sx, sy, 16, 3.2, p.top)
+      rect(ctx, sx, sy, 16, 1.1, p.topHi)
+      rect(ctx, sx, sy + 2.6, 16, 0.8, p.topLo)
+      for (let i = 0; i < 5; i++) rect(ctx, sx + 1 + i * 3.4, sy + 3.6, 1.5, 10, p.bodyLo)
+      rect(ctx, sx, sy + 13.4, 16, 1.4, p.topLo)
+      rect(ctx, sx + 2, sy + 7, 2, 1.2, p.accent)
+      break
+    }
     case 'sod':
     default: {
       // 草皮土台
@@ -644,6 +765,35 @@ function drawPit(ctx, sx, sy, p, c, r, aboveType, frame) {
       line(ctx, sx + 10, sy + 3.6, sx + 13, sy + 7, p.foam, 0.9)
       line(ctx, sx + 13, sy + 7, sx + 12, sy + 12, p.surf, 0.9)
       rect(ctx, sx + 8, sy + 10, 1.6, 1.6, p.sparkle)
+      break
+    }
+    case 'void': {
+      // 太空基地真空/深空裂隙: 漆黑底 + 星点 + 顶部舱沿蓝光
+      rect(ctx, sx, sy, 16, 3, p.foam)
+      rect(ctx, sx, sy, 16, 1.2, p.sparkle)
+      rect(ctx, sx, sy + 3, 16, 2, p.surf)
+      for (let i = 0; i < 2; i++) {
+        const sxp = sx + 2 + R(c, r, i + 268) * 11
+        const syp = sy + 5 + R(c, r, i + 269) * 8
+        rect(ctx, sxp, syp, 1.2, 1.2, p.sparkle)
+      }
+      break
+    }
+    case 'sump': {
+      // 地下基地废液坑: 暗绿液面 + 亮边 + 浮泡
+      rect(ctx, sx, sy, 16, 3.6, p.surf)
+      rect(ctx, sx, sy, 16, 1.2, p.foam)
+      const ph = (frame || 0) * 0.08
+      line(ctx, sx + 1, sy + 2.8 + Math.sin(ph + c) * 0.8, sx + 15, sy + 2.8 + Math.cos(ph + c * 0.7) * 0.8, p.mid, 1)
+      for (let i = 0; i < 2; i++) {
+        const bx = sx + 3 + R(c, r, i + 264) * 10
+        const by = sy + 6.4 + R(c, r, i + 265) * 6
+        ctx.strokeStyle = p.sparkle
+        ctx.lineWidth = 0.9
+        ctx.beginPath()
+        ctx.arc(bx, by, 1.8, 0, Math.PI * 2)
+        ctx.stroke()
+      }
       break
     }
     case 'river':

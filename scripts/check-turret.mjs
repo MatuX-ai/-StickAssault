@@ -67,7 +67,7 @@ async function main() {
   {
     let totalTurrets = 0
     const bad = []
-    for (let lv = 1; lv <= 8; lv++) {
+    for (let lv = 1; lv <= 10; lv++) {
       const g = new Game(makeCanvas(1024, 768))
       g.start(); g.startAtLevel(lv); g.intro = null
       for (const e of g.enemies) {
@@ -94,7 +94,7 @@ async function main() {
       }
       g.stop()
     }
-    check(`全 8 关共 ${totalTurrets} 个炮台全部贴地`, totalTurrets > 0 && bad.length === 0,
+    check(`全 10 关共 ${totalTurrets} 个炮台全部贴地`, totalTurrets > 0 && bad.length === 0,
       bad.join(' | '))
   }
 

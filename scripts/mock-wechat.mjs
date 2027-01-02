@@ -309,7 +309,7 @@ async function main() {
 
     // 资源清单
     const manifest = platform.getAudioResourceManifest()
-    check(`资源清单含 ${manifest.sfx.length} 个音效`, manifest.sfx.length === 15, String(manifest.sfx.length))
+    check(`资源清单含 ${manifest.sfx.length} 个音效`, manifest.sfx.length === 19, String(manifest.sfx.length))
     check('资源清单含 BGM', manifest.music === 'bgm_loop.wav', manifest.music)
     check('资源路径为 assets/audio/', manifest.basePath === 'assets/audio/', manifest.basePath)
 
@@ -355,6 +355,21 @@ async function main() {
     backend.stopMusic()
     check('stopMusic 后 BGM 停止', musicCtx && musicCtx._playing === false && musicCtx._paused === false)
     check('stopMusic 清除"应播"状态', backend.musicPlaying === false)
+
+    // 接应载具循环声: 独立循环上下文 + 实时音量 (过关接送 大声接近→小声怠机→大声离开)
+    backend.startVehicleLoop('vehicleHelicopter')
+    const vehicleCtx = wx.__audioContexts.find(c => c.loop === true && c.src.startsWith('assets/audio/vehicle'))
+    check('接应载具使用独立 loop 上下文并指向预渲染资源',
+      !!vehicleCtx && vehicleCtx.src === 'assets/audio/vehicleHelicopter.wav',
+      vehicleCtx && vehicleCtx.src)
+    backend.setVehicleVolume(0.95)
+    check('载具循环声可实时调节音量 (大声接近 0.95)', Math.abs(vehicleCtx.volume - 0.95) < 1e-6, String(vehicleCtx.volume))
+    backend.setVehicleVolume(0.28)
+    check('载具循环声可实时降到怠机小声 (0.28)', Math.abs(vehicleCtx.volume - 0.28) < 1e-6, String(vehicleCtx.volume))
+    backend.setVehicleVolume(1.0)
+    check('载具循环声可再次拉大到离开音量 (1.0)', Math.abs(vehicleCtx.volume - 1.0) < 1e-6, String(vehicleCtx.volume))
+    backend.stopVehicleLoop()
+    check('载具循环声可停止', vehicleCtx._playing === false)
 
     // 开关
     backend.setSoundEnabled(false)

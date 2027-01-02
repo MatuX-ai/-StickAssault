@@ -12,7 +12,7 @@
   "final": {
     "frame": 239,
     "state": "playing",
-    "score": 100,
+    "score": 210,
     "level": 1,
     "cameraX": 0,
     "shake": 0,
@@ -36,14 +36,70 @@
     "enemies": [
       {
         "t": "soldier",
-        "x": 608,
+        "x": 384,
         "y": 168,
         "alive": true,
         "hp": 1
       },
       {
         "t": "soldier",
+        "x": 544,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 592,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 672,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 720,
+        "y": 152,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 752,
+        "y": 152,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
         "x": 832,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 880,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 928,
+        "y": 120,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 960,
         "y": 168,
         "alive": true,
         "hp": 1
@@ -57,15 +113,85 @@
       },
       {
         "t": "soldier",
-        "x": 1312,
+        "x": 1024,
         "y": 168,
         "alive": true,
         "hp": 1
       },
       {
         "t": "soldier",
-        "x": 1568,
+        "x": 1056,
         "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 1088,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 1216,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 1264,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 1344,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 1392,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 1424,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 1472,
+        "y": 152,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 1584,
+        "y": 168,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 1632,
+        "y": 120,
+        "alive": true,
+        "hp": 1
+      },
+      {
+        "t": "soldier",
+        "x": 1680,
+        "y": 120,
         "alive": true,
         "hp": 1
       },
@@ -78,24 +204,31 @@
       },
       {
         "t": "soldier",
-        "x": 1984,
+        "x": 1776,
         "y": 168,
         "alive": true,
         "hp": 1
       },
       {
         "t": "soldier",
-        "x": 2240,
+        "x": 1808,
         "y": 168,
         "alive": true,
         "hp": 1
       },
       {
-        "t": "soldier",
-        "x": 2320,
-        "y": 168,
+        "t": "tank",
+        "x": 475.5,
+        "y": 182,
         "alive": true,
-        "hp": 1
+        "hp": 10
+      },
+      {
+        "t": "heli",
+        "x": 1296,
+        "y": 174,
+        "alive": true,
+        "hp": 10
       },
       {
         "t": "boss",
@@ -115,7 +248,21 @@
       },
       {
         "t": "normal",
-        "x": 646.4,
+        "x": 1070.5,
+        "y": 177,
+        "dead": false,
+        "from": false
+      },
+      {
+        "t": "normal",
+        "x": 651.78,
+        "y": 177,
+        "dead": false,
+        "from": false
+      },
+      {
+        "t": "normal",
+        "x": 670,
         "y": 177,
         "dead": false,
         "from": false
@@ -132,7 +279,7 @@
     "explosions": [],
     "bubbles": 0
   },
-  "opsCount": 6174,
+  "opsCount": 7508,
   "checkpoints": [
     {
       "frame": 30,
@@ -163,21 +310,84 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 317,
-            "y": 120,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 608,
+            "x": 298.96,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
+            "x": 352,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 384,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 544,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 592,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 672,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 720,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 752,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
             "x": 832,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 880,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 928,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 960,
             "y": 168,
             "alive": true,
             "hp": 1
@@ -191,15 +401,85 @@
           },
           {
             "t": "soldier",
-            "x": 1312,
+            "x": 1024,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 1568,
+            "x": 1056,
             "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1088,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1216,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1264,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1344,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1392,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1424,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1472,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1584,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1632,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1680,
+            "y": 120,
             "alive": true,
             "hp": 1
           },
@@ -212,24 +492,31 @@
           },
           {
             "t": "soldier",
-            "x": 1984,
+            "x": 1776,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 2240,
+            "x": 1808,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
-            "t": "soldier",
-            "x": 2320,
-            "y": 168,
+            "t": "tank",
+            "x": 496,
+            "y": 182,
             "alive": true,
-            "hp": 1
+            "hp": 10
+          },
+          {
+            "t": "heli",
+            "x": 1296,
+            "y": 174,
+            "alive": true,
+            "hp": 10
           },
           {
             "t": "boss",
@@ -252,8 +539,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 6207,
-      "opsHash": "84227a0dbc5f8a22803941cdaa8d3cad"
+      "ops": 7548,
+      "opsHash": "b5660192f8270d6139de7fc421a17da9"
     },
     {
       "frame": 60,
@@ -284,21 +571,84 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 299,
-            "y": 142.5,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "t": "soldier",
-            "x": 608,
+            "x": 277.36,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
+            "x": 337.18,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 384,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 544,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 592,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 672,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 720,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 752,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
             "x": 832,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 880,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 928,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 960,
             "y": 168,
             "alive": true,
             "hp": 1
@@ -312,15 +662,85 @@
           },
           {
             "t": "soldier",
-            "x": 1312,
+            "x": 1024,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 1568,
+            "x": 1056,
             "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1088,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1216,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1264,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1344,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1392,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1424,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1472,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1584,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1632,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1680,
+            "y": 120,
             "alive": true,
             "hp": 1
           },
@@ -333,24 +753,31 @@
           },
           {
             "t": "soldier",
-            "x": 1984,
+            "x": 1776,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 2240,
+            "x": 1808,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
-            "t": "soldier",
-            "x": 2320,
-            "y": 168,
+            "t": "tank",
+            "x": 496,
+            "y": 182,
             "alive": true,
-            "hp": 1
+            "hp": 10
+          },
+          {
+            "t": "heli",
+            "x": 1296,
+            "y": 174,
+            "alive": true,
+            "hp": 10
           },
           {
             "t": "boss",
@@ -373,8 +800,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 6035,
-      "opsHash": "c91b1b22d763077220c6b9a1851f8107"
+      "ops": 7374,
+      "opsHash": "f720fc5a6806c57dfff09e32b564e415"
     },
     {
       "frame": 90,
@@ -405,21 +832,84 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 281,
+            "x": 255.76,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 608,
+            "x": 313.78,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 384,
             "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 544,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 592,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 672,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 720,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 752,
+            "y": 152,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 832,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 880,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 928,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 960,
             "y": 168,
             "alive": true,
             "hp": 1
@@ -433,15 +923,85 @@
           },
           {
             "t": "soldier",
-            "x": 1312,
+            "x": 1024,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 1568,
+            "x": 1056,
             "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1088,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1216,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1264,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1344,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1392,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1424,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1472,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1584,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1632,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1680,
+            "y": 120,
             "alive": true,
             "hp": 1
           },
@@ -454,24 +1014,31 @@
           },
           {
             "t": "soldier",
-            "x": 1984,
+            "x": 1776,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 2240,
+            "x": 1808,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
-            "t": "soldier",
-            "x": 2320,
-            "y": 168,
+            "t": "tank",
+            "x": 496,
+            "y": 182,
             "alive": true,
-            "hp": 1
+            "hp": 10
+          },
+          {
+            "t": "heli",
+            "x": 1296,
+            "y": 174,
+            "alive": true,
+            "hp": 10
           },
           {
             "t": "boss",
@@ -491,7 +1058,7 @@
           },
           {
             "t": "normal",
-            "x": 175,
+            "x": 141.42,
             "y": 177,
             "dead": false,
             "from": false
@@ -508,8 +1075,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 6246,
-      "opsHash": "6014103dd43cd854b247d49868c40a11"
+      "ops": 7585,
+      "opsHash": "c10ee3011b981366a32a6d3785054375"
     },
     {
       "frame": 120,
@@ -540,21 +1107,84 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 279.4,
+            "x": 253.28,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 608,
+            "x": 296.22,
             "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 384,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 544,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 592,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 672,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 720,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 752,
+            "y": 152,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 832,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 880,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 928,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 960,
             "y": 168,
             "alive": true,
             "hp": 1
@@ -568,15 +1198,85 @@
           },
           {
             "t": "soldier",
-            "x": 1312,
+            "x": 1024,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 1568,
+            "x": 1056,
             "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1088,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1216,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1264,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1344,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1392,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1424,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1472,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1584,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1632,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1680,
+            "y": 120,
             "alive": true,
             "hp": 1
           },
@@ -589,24 +1289,31 @@
           },
           {
             "t": "soldier",
-            "x": 1984,
+            "x": 1776,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 2240,
+            "x": 1808,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
-            "t": "soldier",
-            "x": 2320,
-            "y": 168,
+            "t": "tank",
+            "x": 496,
+            "y": 182,
             "alive": true,
-            "hp": 1
+            "hp": 10
+          },
+          {
+            "t": "heli",
+            "x": 1296,
+            "y": 174,
+            "alive": true,
+            "hp": 10
           },
           {
             "t": "boss",
@@ -626,8 +1333,22 @@
           },
           {
             "t": "normal",
-            "x": 40,
+            "x": 6.42,
             "y": 177,
+            "dead": false,
+            "from": false
+          },
+          {
+            "t": "normal",
+            "x": 530.5,
+            "y": 177,
+            "dead": false,
+            "from": false
+          },
+          {
+            "t": "normal",
+            "x": 233.52,
+            "y": 136.5,
             "dead": false,
             "from": false
           }
@@ -636,8 +1357,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 6224,
-      "opsHash": "479f106fb48d0005872ffbe3c6ff225b"
+      "ops": 7599,
+      "opsHash": "d70b79db259f39b0af6a2bd2978afbbf"
     },
     {
       "frame": 150,
@@ -668,21 +1389,84 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 279.4,
+            "x": 253.28,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 608,
+            "x": 296.22,
             "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 384,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 544,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 592,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 672,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 720,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 752,
+            "y": 152,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
             "x": 832,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 880,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 928,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 960,
             "y": 168,
             "alive": true,
             "hp": 1
@@ -696,15 +1480,85 @@
           },
           {
             "t": "soldier",
-            "x": 1312,
+            "x": 1024,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 1568,
+            "x": 1056,
             "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1088,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1216,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1264,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1344,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1392,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1424,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1472,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1584,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1632,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1680,
+            "y": 120,
             "alive": true,
             "hp": 1
           },
@@ -717,24 +1571,31 @@
           },
           {
             "t": "soldier",
-            "x": 1984,
+            "x": 1776,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 2240,
+            "x": 1808,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
-            "t": "soldier",
-            "x": 2320,
-            "y": 168,
+            "t": "tank",
+            "x": 481.5,
+            "y": 182,
             "alive": true,
-            "hp": 1
+            "hp": 10
+          },
+          {
+            "t": "heli",
+            "x": 1296,
+            "y": 174,
+            "alive": true,
+            "hp": 10
           },
           {
             "t": "boss",
@@ -753,6 +1614,20 @@
             "from": true
           },
           {
+            "t": "normal",
+            "x": 665.5,
+            "y": 177,
+            "dead": false,
+            "from": false
+          },
+          {
+            "t": "normal",
+            "x": 98.52,
+            "y": 136.5,
+            "dead": false,
+            "from": false
+          },
+          {
             "t": "grenade",
             "x": 250.7,
             "y": 199.128,
@@ -764,18 +1639,18 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 6241,
-      "opsHash": "e2660d420fb1903c9253f231acb642ba"
+      "ops": 7616,
+      "opsHash": "f7942e49ad7a634f817a8b33e4b51f06"
     },
     {
       "frame": 180,
       "state": {
         "frame": 179,
         "state": "playing",
-        "score": 100,
+        "score": 210,
         "level": 1,
         "cameraX": 0,
-        "shake": 0,
+        "shake": 2,
         "flash": 0,
         "player": {
           "x": 141.2,
@@ -796,14 +1671,70 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 608,
+            "x": 384,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
+            "x": 544,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 592,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 672,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 720,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 752,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
             "x": 832,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 880,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 928,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 960,
             "y": 168,
             "alive": true,
             "hp": 1
@@ -817,15 +1748,85 @@
           },
           {
             "t": "soldier",
-            "x": 1312,
+            "x": 1024,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 1568,
+            "x": 1056,
             "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1088,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1216,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1264,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1344,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1392,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1424,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1472,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1584,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1632,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1680,
+            "y": 120,
             "alive": true,
             "hp": 1
           },
@@ -838,24 +1839,31 @@
           },
           {
             "t": "soldier",
-            "x": 1984,
+            "x": 1776,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 2240,
+            "x": 1808,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
-            "t": "soldier",
-            "x": 2320,
-            "y": 168,
+            "t": "tank",
+            "x": 475.5,
+            "y": 182,
             "alive": true,
-            "hp": 1
+            "hp": 10
+          },
+          {
+            "t": "heli",
+            "x": 1296,
+            "y": 174,
+            "alive": true,
+            "hp": 10
           },
           {
             "t": "boss",
@@ -875,7 +1883,14 @@
           },
           {
             "t": "normal",
-            "x": 376.4,
+            "x": 800.5,
+            "y": 177,
+            "dead": false,
+            "from": false
+          },
+          {
+            "t": "normal",
+            "x": 381.78,
             "y": 177,
             "dead": false,
             "from": false
@@ -890,19 +1905,23 @@
           {
             "dead": false,
             "frame": 10
+          },
+          {
+            "dead": false,
+            "frame": 10
           }
         ],
         "bubbles": 0
       },
-      "ops": 6310,
-      "opsHash": "c75bea07951091f74cc817e989adcae9"
+      "ops": 8194,
+      "opsHash": "95066445eaa853ba6fd34a25f66e8ccd"
     },
     {
       "frame": 210,
       "state": {
         "frame": 209,
         "state": "playing",
-        "score": 100,
+        "score": 210,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -926,14 +1945,70 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 608,
+            "x": 384,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
+            "x": 544,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 592,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 672,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 720,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 752,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
             "x": 832,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 880,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 928,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 960,
             "y": 168,
             "alive": true,
             "hp": 1
@@ -947,15 +2022,85 @@
           },
           {
             "t": "soldier",
-            "x": 1312,
+            "x": 1024,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 1568,
+            "x": 1056,
             "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1088,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1216,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1264,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1344,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1392,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1424,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1472,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1584,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1632,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1680,
+            "y": 120,
             "alive": true,
             "hp": 1
           },
@@ -968,24 +2113,31 @@
           },
           {
             "t": "soldier",
-            "x": 1984,
+            "x": 1776,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 2240,
+            "x": 1808,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
-            "t": "soldier",
-            "x": 2320,
-            "y": 168,
+            "t": "tank",
+            "x": 475.5,
+            "y": 182,
             "alive": true,
-            "hp": 1
+            "hp": 10
+          },
+          {
+            "t": "heli",
+            "x": 1296,
+            "y": 174,
+            "alive": true,
+            "hp": 10
           },
           {
             "t": "boss",
@@ -1005,7 +2157,21 @@
           },
           {
             "t": "normal",
-            "x": 511.4,
+            "x": 935.5,
+            "y": 177,
+            "dead": false,
+            "from": false
+          },
+          {
+            "t": "normal",
+            "x": 516.78,
+            "y": 177,
+            "dead": false,
+            "from": false
+          },
+          {
+            "t": "normal",
+            "x": 535,
             "y": 177,
             "dead": false,
             "from": false
@@ -1019,18 +2185,23 @@
           }
         ],
         "powerUps": [],
-        "explosions": [],
+        "explosions": [
+          {
+            "dead": false,
+            "frame": 40
+          }
+        ],
         "bubbles": 0
       },
-      "ops": 6155,
-      "opsHash": "4b9159601166442ae94be68d29ffe354"
+      "ops": 7690,
+      "opsHash": "b6c08dc9ed2508ce159b59a8ef606fd1"
     },
     {
       "frame": 240,
       "state": {
         "frame": 239,
         "state": "playing",
-        "score": 100,
+        "score": 210,
         "level": 1,
         "cameraX": 0,
         "shake": 0,
@@ -1054,14 +2225,70 @@
         "enemies": [
           {
             "t": "soldier",
-            "x": 608,
+            "x": 384,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
+            "x": 544,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 592,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 672,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 720,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 752,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
             "x": 832,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 880,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 928,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 960,
             "y": 168,
             "alive": true,
             "hp": 1
@@ -1075,15 +2302,85 @@
           },
           {
             "t": "soldier",
-            "x": 1312,
+            "x": 1024,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 1568,
+            "x": 1056,
             "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1088,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1216,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1264,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1344,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1392,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1424,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1472,
+            "y": 152,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1584,
+            "y": 168,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1632,
+            "y": 120,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "t": "soldier",
+            "x": 1680,
+            "y": 120,
             "alive": true,
             "hp": 1
           },
@@ -1096,24 +2393,31 @@
           },
           {
             "t": "soldier",
-            "x": 1984,
+            "x": 1776,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
             "t": "soldier",
-            "x": 2240,
+            "x": 1808,
             "y": 168,
             "alive": true,
             "hp": 1
           },
           {
-            "t": "soldier",
-            "x": 2320,
-            "y": 168,
+            "t": "tank",
+            "x": 475.5,
+            "y": 182,
             "alive": true,
-            "hp": 1
+            "hp": 10
+          },
+          {
+            "t": "heli",
+            "x": 1296,
+            "y": 174,
+            "alive": true,
+            "hp": 10
           },
           {
             "t": "boss",
@@ -1133,7 +2437,21 @@
           },
           {
             "t": "normal",
-            "x": 646.4,
+            "x": 1070.5,
+            "y": 177,
+            "dead": false,
+            "from": false
+          },
+          {
+            "t": "normal",
+            "x": 651.78,
+            "y": 177,
+            "dead": false,
+            "from": false
+          },
+          {
+            "t": "normal",
+            "x": 670,
             "y": 177,
             "dead": false,
             "from": false
@@ -1150,8 +2468,8 @@
         "explosions": [],
         "bubbles": 0
       },
-      "ops": 6174,
-      "opsHash": "459769fe4a2573abc4e1f4426293f088"
+      "ops": 7508,
+      "opsHash": "b86e65f13808886a9ee48ed89903b850"
     }
   ],
   "pointerCheck": {
@@ -1175,5 +2493,5 @@
     "e": 0,
     "f": 96
   },
-  "hash": "ae6f290be17aa7bd83d86bf130e95177"
+  "hash": "129a19595de86539d5d97a13d6fe2bf8"
 }
