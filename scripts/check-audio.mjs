@@ -378,6 +378,41 @@ async function main() {
       vehOscs.length >= 5 && vehFreqs.filter(f => f >= 90).length >= 2, vehFreqs.join(','))
     check('载具声浪含双层滤波噪声 (低频轰鸣 + 气流/水声)', nodes.filter.length >= 2,
       `filters=${nodes.filter.length}`)
+    // 音色约束: 频谱重心必须在手机可还原区间, 节律必须是机械拍击而非平滑正弦
+    {
+      const { VEHICLE_ENGINES, chopGain, buildChopCurve } = await import('../src/game/engine/VehicleEngine.js')
+      const keys = Object.keys(VEHICLE_ENGINES)
+      check('三种载具音色定义齐全 (直升机/潜艇/步行战车)', keys.length === 3, keys.join(','))
+      let okMobile = true
+      let okChop = true
+      const detail = []
+      for (const k of keys) {
+        const spec = VEHICLE_ENGINES[k]
+        // 主体频谱重心: 引擎体与啸叫的中位频率 >= 150Hz (低频只作少量重量感)
+        const freqs = [...spec.body, ...spec.whine].map(l => l.freq).sort((a, b) => a - b)
+        const median = freqs[Math.floor(freqs.length / 2)]
+        if (median < 150) { okMobile = false; detail.push(`${k} median=${median}`) }
+        // 节律深度必须够大 (>=0.5) 才有打击感, 且速率在 2~12Hz (真实叶片/活塞通过率)
+        if (spec.chop.depth < 0.5 || spec.chop.rate < 2 || spec.chop.rate > 12) {
+          okChop = false; detail.push(`${k} chop=${spec.chop.rate}Hz/${spec.chop.depth}`)
+        }
+        // 拍击包络: 峰值 1.0, 谷值 = 1-depth, 且必须单调衰减
+        const g0 = chopGain(0, spec.chop.depth)
+        const g1 = chopGain(0.999, spec.chop.depth)
+        if (Math.abs(g0 - 1) > 1e-6 || g1 >= g0) { okChop = false; detail.push(`${k} env=${g0}/${g1}`) }
+        // Web 端 WaveShaper 曲线方向必须与离线端 chopGain 一致
+        const curve = buildChopCurve(spec.chop.depth)
+        const at = (x) => curve[Math.round((x + 1) / 2 * (curve.length - 1))]
+        if (Math.abs(at(1) - 1) > 1e-4 || Math.abs(at(-1) - g1) > 1e-4) {
+          okChop = false; detail.push(`${k} curve=${at(1)}/${at(-1)}`)
+        }
+      }
+      check('载具音色频谱重心在手机可还原区间 (主体中位频率 ≥ 150Hz)', okMobile, detail.join(' '))
+      check('载具节律为机械拍击 (深度 ≥0.5, 速率 2~12Hz, 包络与 Web 曲线同向)', okChop, detail.join(' '))
+      // 三种载具节律速率必须互相区分 (听感上不能是一个声音)
+      const rates = keys.map(k => VEHICLE_ENGINES[k].chop.rate)
+      check('三种载具节律速率互相区分', new Set(rates).size === 3, rates.join(','))
+    }
     check('载具声浪直连 master (不被 sfxBus 饱和压掉大声/怠机动态)',
       nodes.gain.some(g => g.out === audio.master), '未找到直连 master 的增益节点')
     audio.stopVehicle()

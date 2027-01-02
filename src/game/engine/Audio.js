@@ -25,52 +25,13 @@ const VOICE_GAIN = 1.6
 // 与离线预渲染脚本共用同一份参数, 避免两端增益漂移
 
 // 接应载具循环声规格 (Web 实时合成)
-// 声浪设计: 低频基频 + 中频谐波叠层 (保证手机小喇叭也能听到轰鸣) + 高频啸叫 +
-// 周期斩波 (旋翼/桨叶/活塞, 同时调制引擎与噪声) + 双层滤波噪声 (低频轰鸣 + 高频气流)
-const VEHICLE_SPECS = {
-  helicopter: {
-    layers: [
-      { freq: 52, type: 'triangle', vol: 0.55 },
-      { freq: 104, type: 'sawtooth', vol: 0.46 },
-      { freq: 156, type: 'square', vol: 0.22 }
-    ],
-    whine: 310, whineType: 'sawtooth', whineVol: 0.24,
-    lfoRate: 11, lfoDepth: 0.34, chopBase: 0.58,
-    engineLfoDepth: 0.22, engineChopBase: 0.76,
-    noiseLayers: [
-      { freq: 780, type: 'lowpass', vol: 0.8 },
-      { freq: 1650, type: 'bandpass', q: 0.7, vol: 0.45 }
-    ]
-  },
-  submarine: {
-    layers: [
-      { freq: 38, type: 'sine', vol: 0.62 },
-      { freq: 76, type: 'sawtooth', vol: 0.46 },
-      { freq: 114, type: 'triangle', vol: 0.24 }
-    ],
-    whine: 92, whineType: 'triangle', whineVol: 0.3,
-    lfoRate: 3.2, lfoDepth: 0.26, chopBase: 0.64,
-    engineLfoDepth: 0.14, engineChopBase: 0.84,
-    noiseLayers: [
-      { freq: 260, type: 'lowpass', vol: 0.66 },
-      { freq: 720, type: 'lowpass', vol: 0.42 }
-    ]
-  },
-  walker: {
-    layers: [
-      { freq: 64, type: 'square', vol: 0.5 },
-      { freq: 128, type: 'sawtooth', vol: 0.38 },
-      { freq: 192, type: 'triangle', vol: 0.18 }
-    ],
-    whine: 158, whineType: 'sawtooth', whineVol: 0.22,
-    lfoRate: 2.8, lfoDepth: 0.3, chopBase: 0.6,
-    engineLfoDepth: 0.24, engineChopBase: 0.74,
-    noiseLayers: [
-      { freq: 950, type: 'lowpass', vol: 0.66 },
-      { freq: 1850, type: 'bandpass', q: 0.8, vol: 0.36 }
-    ]
-  }
-}
+// 音色定义与小游戏离线预渲染共用 VehicleEngine.js, 保证两端一致。
+// 频谱重心放在 150~2500Hz (手机小喇叭可还原), 低频只占少量作重量感;
+// 节律用"快起 + 指数衰减"的拍击包络 (WaveShaper), 而非平滑正弦。
+import { VEHICLE_ENGINES, VEHICLE_ENGINE_BY_TYPE, buildChopCurve, buildLimitCurve } from './VehicleEngine.js'
+
+// 载具声浪源级增益 (与 render-audio.mjs 的 VEHICLE_GAIN 保持一致)
+const VEHICLE_GAIN = 2.6
 
 export class AudioSystem {
   constructor() {
@@ -506,7 +467,7 @@ export class AudioSystem {
 
   // === 接应载具引擎循环声 (过关接送: 大声接近 → 小声怠机 → 大声离开) ===
   // 音量由外部逐帧调用 setVehicleLevel(0..1) 平滑控制 (电平曲线由 Extraction 给出)。
-  //   - 浏览器端: Web Audio 实时合成 (基频 + 啸叫 + 周期斩波噪声), 增益节点平滑斜坡
+  //   - 浏览器端: Web Audio 实时合成 (音色定义见 VehicleEngine.js)
   //   - 小游戏端: 平台后端播放预渲染循环 WAV, 直接改 InnerAudioContext.volume
   // 类型对应: helicopter 旋翼 / submarine 潜艇螺旋桨 / walker 步行战车活塞
   startVehicle(type) {
@@ -523,12 +484,26 @@ export class AudioSystem {
     // 但节点不存在则无声, 这里仍尝试建图, suspended 状态下起播也不会叠加爆音)
     try {
       const ctx = this.ctx
-      const spec = VEHICLE_SPECS[key]
+      const spec = VEHICLE_ENGINES[VEHICLE_ENGINE_BY_TYPE[key] || 'helicopter']
       const gain = ctx.createGain()
       gain.gain.value = 0
-      // 直连 master (绕过 sfxBus 的 tanh 软饱和): 载具声浪需要大动态 ——
-      // 进场/离开时接近满幅轰鸣, 怠机时仍能明显降下来
-      gain.connect(this.master || this.sfxOut)
+      // 源级增益与离线预渲染端一致 (render-audio.mjs 的 VEHICLE_GAIN)
+      const srcGain = ctx.createGain()
+      srcGain.gain.value = VEHICLE_GAIN
+      // 直连 master (不走 sfxBus 的 WaveShaper): 载具声浪需要大动态 ——
+      // 进场/离开时接近满幅轰鸣, 怠机时仍能明显降下来。
+      // 末端自建 tanh 软饱和 (与离线预渲染端 drive + tanh 参数一致), 防止叠加爆音。
+      const sat = (typeof ctx.createWaveShaper === 'function') ? ctx.createWaveShaper() : null
+      if (sat) {
+        sat.curve = buildLimitCurve()
+        sat.oversample = '2x'
+        gain.connect(srcGain)
+        srcGain.connect(sat)
+        sat.connect(this.master || this.sfxOut)
+      } else {
+        gain.connect(srcGain)
+        srcGain.connect(this.master || this.sfxOut)
+      }
       const oscs = []
       const sources = []
       const mkOsc = (freq, wave, vol, node) => {
@@ -543,35 +518,65 @@ export class AudioSystem {
         oscs.push(o)
         return o
       }
-      // 周期振幅调制 (旋翼斩波 / 桨叶拍水 / 活塞节奏): 同时调制引擎层与噪声层
-      const lfo = ctx.createOscillator()
-      lfo.type = 'sine'
-      lfo.frequency.value = spec.lfoRate
-      const lfoGain = ctx.createGain()
-      lfoGain.gain.value = spec.lfoDepth
+      // 机械节律: 锯齿 LFO → WaveShaper 拍击包络 (快起 + 指数衰减)
+      // 与离线预渲染端共用 buildChopCurve, 两端节律形状完全一致
       const chop = ctx.createGain()
-      chop.gain.value = spec.chopBase
+      chop.gain.value = 1
+      if (typeof ctx.createWaveShaper === 'function') {
+        const shaper = ctx.createWaveShaper()
+        shaper.curve = buildChopCurve(spec.chop.depth)
+        shaper.oversample = '2x'
+        chop.connect(shaper)
+        shaper.connect(gain)
+      } else {
+        chop.connect(gain)
+      }
+      const lfo = ctx.createOscillator()
+      lfo.type = 'sawtooth'
+      lfo.frequency.value = spec.chop.rate
+      const lfoGain = ctx.createGain()
+      lfoGain.gain.value = 0.5
       lfo.connect(lfoGain)
       lfoGain.connect(chop.gain)
-      const engineChop = ctx.createGain()
-      engineChop.gain.value = spec.engineChopBase
-      engineChop.connect(gain)
-      const engineLfoGain = ctx.createGain()
-      engineLfoGain.gain.value = spec.engineLfoDepth
-      lfo.connect(engineLfoGain)
-      engineLfoGain.connect(engineChop.gain)
       lfo.start()
       oscs.push(lfo)
-      // 引擎轰鸣: 基频 + 中频谐波多层叠加 (手机小喇叭也能听到厚实轰鸣)
-      for (const layer of spec.layers) mkOsc(layer.freq, layer.type, layer.vol, engineChop)
-      // 高频啸叫 (涡轮 / 螺旋桨 / 活塞高频)
-      mkOsc(spec.whine, spec.whineType, spec.whineVol, gain)
-      // 循环气流/水流噪声 (双层: 低频轰鸣 + 高频气流/水声), 全部经斩波调制
+      // 引擎体: 基频 + 中频谐波 (受节律调制 -> 活塞行程 / 叶片拍击的打击感)
+      for (const layer of spec.body) mkOsc(layer.freq, layer.type, layer.vol, chop)
+      // 涡轮啸叫 / 空化声: 以较浅深度参与节律 (保留持续感, 但不掩盖机械拍击)
+      for (const layer of spec.whine) {
+        const wd = layer.chopDepth || 0
+        if (wd <= 0) {
+          mkOsc(layer.freq, layer.type, layer.vol, gain)
+          continue
+        }
+        const wchop = ctx.createGain()
+        wchop.gain.value = 1
+        const wlfo = ctx.createOscillator()
+        wlfo.type = 'sawtooth'
+        wlfo.frequency.value = spec.chop.rate
+        const wlfoGain = ctx.createGain()
+        wlfoGain.gain.value = 0.5
+        wlfo.connect(wlfoGain)
+        wlfoGain.connect(wchop.gain)
+        wlfo.start()
+        oscs.push(wlfo)
+        if (typeof ctx.createWaveShaper === 'function') {
+          const wshaper = ctx.createWaveShaper()
+          wshaper.curve = buildChopCurve(wd)
+          wshaper.oversample = '2x'
+          wchop.connect(wshaper)
+          wshaper.connect(gain)
+        } else {
+          wchop.connect(gain)
+        }
+        mkOsc(layer.freq, layer.type, layer.vol, wchop)
+      }
+      // 循环气流/水流噪声 (高频为主, 保证手机可听)
       const sr = ctx.sampleRate || 44100
       const buf = ctx.createBuffer(1, Math.floor(sr), sr)
       const data = buf.getChannelData(0)
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-      for (const nl of spec.noiseLayers) {
+      for (const nl of spec.noise) {
         const src = ctx.createBufferSource()
         src.buffer = buf
         src.loop = true
@@ -587,7 +592,26 @@ export class AudioSystem {
         src.start()
         sources.push(src)
       }
-      chop.connect(gain)
+      // 叶片拍击瞬态 (短促带通噪声, 让"啪"更突出)
+      if (spec.slap) {
+        const sBuf = ctx.createBuffer(1, Math.floor(sr * 0.12), sr)
+        const sData = sBuf.getChannelData(0)
+        for (let i = 0; i < sData.length; i++) sData[i] = Math.random() * 2 - 1
+        const sSrc = ctx.createBufferSource()
+        sSrc.buffer = sBuf
+        sSrc.loop = true
+        const sFilter = ctx.createBiquadFilter()
+        sFilter.type = 'bandpass'
+        sFilter.frequency.value = spec.slap.freq
+        if (sFilter.Q) sFilter.Q.value = spec.slap.q
+        const sGain = ctx.createGain()
+        sGain.gain.value = spec.slap.vol
+        sSrc.connect(sFilter)
+        sFilter.connect(sGain)
+        sGain.connect(gain)
+        sSrc.start()
+        sources.push(sSrc)
+      }
       this.vehicle = { key, gain, oscs, src: sources[0] || null, srcs: sources, level: 0 }
       // 初始音量为 0 (随后由 setVehicleLevel 平滑拉起)
     } catch (e) {

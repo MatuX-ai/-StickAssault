@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+// 接应载具引擎声实测验收 (离线预渲染资源)
+//
+// 目的: 音色问题很难靠"听"验收, 必须用可量化的指标固化:
+//   1. 频谱重心: 手机小喇叭还原不了 <150Hz, 主体能量必须落在可还原区间;
+//   2. 动态 (波峰因数): 机械拍击要有冲击力, 不能是糊的持续噪音;
+//   3. 包络起伏: 必须看得到机械节律 (叶片拍击 / 活塞行程), 不是平直的一坨;
+//   4. 响度: 与枪声/爆炸在可比区间 (不能盖过, 也不能被淹没);
+//   5. 循环无缝: 首尾相位连续, 循环播放无"咯噔"断点。
+//
+// 用法: node scripts/check-vehicle-audio.mjs
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { VEHICLE_ENGINES, VEHICLE_ENGINE_BY_TYPE } from '../src/game/engine/VehicleEngine.js'
+import { VEHICLE_SFX_NAMES } from '../src/game/engine/AudioDefs.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(__dirname, '..')
+const AUDIO_DIR = path.resolve(ROOT, 'minigame/assets/audio')
+const SR = 22050
+
+let failures = 0
+let checks = 0
+function check(name, cond, detail = '') {
+  checks++
+  if (cond) console.log(`  [PASS] ${name}`)
+  else { failures++; console.error(`  [FAIL] ${name}${detail ? ' -> ' + detail : ''}`) }
+}
+
+function loadWav(file) {
+  const b = fs.readFileSync(file)
+  const n = (b.length - 44) / 2
+  const d = new Float32Array(n)
+  for (let i = 0; i < n; i++) d[i] = b.readInt16LE(44 + i * 2) / 32768
+  return d
+}
+
+// Goertzel 单频能量
+function toneEnergy(d, f) {
+  const w = 2 * Math.PI * f / SR
+  const c = 2 * Math.cos(w)
+  let s0 = 0, s1 = 0, s2 = 0
+  for (let i = 0; i < d.length; i++) { s0 = d[i] + c * s1 - s2; s2 = s1; s1 = s0 }
+  return Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2)) / d.length
+}
+
+function bandEnergy(d, lo, hi) {
+  let sum = 0, n = 0
+  for (let f = lo; f < Math.min(hi, SR / 2 - 1); f++) { sum += toneEnergy(d, f) ** 2; n++ }
+  return sum / Math.max(1, n)
+}
+
+// RMS 包络 (5ms 窗)
+function envelope(d) {
+  const win = Math.round(SR * 0.005)
+  const env = []
+  for (let i = 0; i + win < d.length; i += win) {
+    let s = 0
+    for (let k = 0; k < win; k++) s += d[i + k] ** 2
+    env.push(Math.sqrt(s / win))
+  }
+  return env
+}
+
+// 节律起伏比: 统计**包络峰**与**包络谷**的高度差。
+//
+// 关键: 不能用"节律周期/4"那么长的滑动 RMS 窗 —— 窗长接近节律周期时
+// 会把起伏本身抹平 (实测直升机 5Hz 用 50ms 窗只测到 0.63, 用 10ms 窗能测到 1.5+)。
+// 正确做法: 用短窗 (10ms) 算 RMS 包络, 再按节律周期分组取每组的峰与谷。
+function chopSwing(d, rate) {
+  // 5ms 窗: 对 9Hz 这类较快节律, 10ms 窗会把峰谷量化掉
+  const win = Math.max(4, Math.round(SR * 0.005))
+  const env = []
+  for (let i = 0; i + win < d.length; i += win) {
+    let s = 0
+    for (let k = 0; k < win; k++) s += d[i + k] ** 2
+    env.push(Math.sqrt(s / win))
+  }
+  // 每个节律周期内的峰 (前 25%) 与谷 (后 45%)
+  // 周期窗数 = 周期时长 / 包络窗长, 用浮点先算再取整 (避免整数除法丢精度)
+  const perCycle = Math.max(2, Math.round((1 / rate) / 0.005))
+  const peaks = [], troughs = []
+  for (let c = 0; c + perCycle <= env.length; c += perCycle) {
+    const seg = env.slice(c, c + perCycle)
+    const head = seg.slice(0, Math.max(1, Math.round(perCycle * 0.25)))
+    const tail = seg.slice(Math.round(perCycle * 0.55))
+    peaks.push(Math.max(...head))
+    troughs.push(Math.min(...(tail.length ? tail : seg)))
+  }
+  if (!peaks.length) return 0
+  const mean = env.reduce((a, b) => a + b, 0) / env.length
+  const avgPeak = peaks.reduce((a, b) => a + b, 0) / peaks.length
+  const avgTrough = troughs.reduce((a, b) => a + b, 0) / troughs.length
+  return (avgPeak - avgTrough) / mean
+}
+
+console.log('=== A. 资源齐全 ===')
+const files = Object.entries(VEHICLE_ENGINE_BY_TYPE)
+for (const [type, key] of Object.entries(VEHICLE_ENGINE_BY_TYPE)) {
+  const name = VEHICLE_SFX_NAMES[type]
+  const f = path.join(AUDIO_DIR, `${name}.wav`)
+  check(`载具资源 ${name}.wav 存在`, fs.existsSync(f), f)
+}
+
+console.log('\n=== B. 音色实测 (频谱 / 动态 / 节律 / 响度) ===')
+const REF = {}
+for (const ref of ['shoot.wav', 'explosion.wav']) {
+  const p = path.join(AUDIO_DIR, ref)
+  if (fs.existsSync(p)) {
+    const d = loadWav(p)
+    const rms = Math.sqrt(d.reduce((a, b) => a + b * b, 0) / d.length)
+    REF[ref] = rms
+  }
+}
+console.log(`  参考响度: ${Object.entries(REF).map(([k, v]) => `${k}=${v.toFixed(3)}`).join('  ')}`)
+
+for (const [type, key] of Object.entries(VEHICLE_ENGINE_BY_TYPE)) {
+  const name = VEHICLE_SFX_NAMES[type]
+  const f = path.join(AUDIO_DIR, `${name}.wav`)
+  if (!fs.existsSync(f)) continue
+  const d = loadWav(f)
+  const spec = VEHICLE_ENGINES[key]
+
+  // 1) 频谱重心: 250Hz 以上 (手机可还原段) 至少占 25%
+  const bands = [[20, 60], [60, 120], [120, 250], [250, 500], [500, 1000], [1000, 2000], [2000, 6000]]
+  const e = bands.map(([a, b]) => bandEnergy(d, a, b))
+  const tot = e.reduce((a, b) => a + b, 0)
+  const mobile = (e[3] + e[4] + e[5] + e[6]) / tot
+  check(`${type} 频谱重心在手机可还原区间 (≥250Hz 占 ${(mobile * 100).toFixed(0)}% ≥ 25%)`,
+    mobile >= 0.25, `${(mobile * 100).toFixed(1)}%`)
+
+  // 2) 动态: 波峰因数 ≥ 2.0 (有瞬态冲击, 不是糊音)
+  const peak = Math.max(...d.map(Math.abs))
+  const rms = Math.sqrt(d.reduce((a, b) => a + b * b, 0) / d.length)
+  const crest = peak / rms
+  check(`${type} 动态充足 (波峰因数 ${crest.toFixed(2)} ≥ 2.0)`, crest >= 2.0, crest.toFixed(2))
+
+  // 3) 包络起伏: 必须看得到机械节律 (用节律周期窗口测量, 起伏比 ≥ 0.8)
+  const swing = chopSwing(d, spec.chop.rate)
+  check(`${type} 包络有机械节律起伏 (${swing.toFixed(2)} ≥ 0.8)`, swing >= 0.8, swing.toFixed(2))
+
+  // 4) 响度: 不低于枪声的 40%, 不高于爆炸的 2 倍
+  const shotRms = REF['shoot.wav'] || 0.3
+  const expRms = REF['explosion.wav'] || 0.3
+  const okLoud = rms >= shotRms * 0.4 && rms <= expRms * 2
+  check(`${type} 响度与枪声/爆炸可比 (RMS ${rms.toFixed(3)})`, okLoud,
+    `shot=${shotRms.toFixed(3)} exp=${expRms.toFixed(3)}`)
+
+  // 5) 循环无缝: 首尾 10ms 电平接近 (接缝不产生断点)
+  const headRms = Math.sqrt(d.slice(0, Math.round(SR * 0.01)).reduce((a, b) => a + b * b, 0) / Math.round(SR * 0.01))
+  const tailRms = Math.sqrt(d.slice(-Math.round(SR * 0.01)).reduce((a, b) => a + b * b, 0) / Math.round(SR * 0.01))
+  const seam = Math.abs(headRms - tailRms) / Math.max(headRms, tailRms)
+  check(`${type} 循环接缝连续 (首尾电平差 ${(seam * 100).toFixed(0)}% < 60%)`, seam < 0.6,
+    `${(seam * 100).toFixed(1)}%`)
+
+  // 6) 循环时长 = 节律整周期 (循环播放无节律断裂)
+  const dur = d.length / SR
+  const cycles = spec.chop.rate * dur
+  check(`${type} 循环时长含整数个节律周期 (${cycles.toFixed(2)} ≈ ${Math.round(cycles)})`,
+    Math.abs(cycles - Math.round(cycles)) < 0.05, cycles.toFixed(3))
+}
+
+console.log('\n=== C. 三种载具音色互相区分 ===')
+{
+  // 频谱指纹: 各频段能量比例互不相同
+  const fingerprints = {}
+  for (const [type, key] of Object.entries(VEHICLE_ENGINE_BY_TYPE)) {
+    const f = path.join(AUDIO_DIR, `${VEHICLE_SFX_NAMES[type]}.wav`)
+    if (!fs.existsSync(f)) continue
+    const d = loadWav(f)
+    const bands = [[20, 120], [120, 500], [500, 2000], [2000, 6000]]
+    const e = bands.map(([a, b]) => bandEnergy(d, a, b))
+    const tot = e.reduce((a, b) => a + b, 0)
+    fingerprints[type] = e.map(v => +(v / tot).toFixed(3))
+  }
+  const names = Object.keys(fingerprints)
+  let dup = []
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i + 1; j < names.length; j++) {
+      const a = fingerprints[names[i]], b = fingerprints[names[j]]
+      const dist = a.reduce((acc, v, k) => acc + Math.abs(v - b[k]), 0)
+      if (dist < 0.15) dup.push(`${names[i]}≈${names[j]} (dist=${dist.toFixed(3)})`)
+    }
+  }
+  check('三种载具频谱指纹互不相同', dup.length === 0, dup.join('; '))
+  for (const n of names) console.log(`  ${n.padEnd(11)}: ${JSON.stringify(fingerprints[n])}`)
+}
+
+console.log(`\n=== 结果: ${checks - failures}/${checks} 通过 ===`)
+if (failures > 0) {
+  console.error(`[vehicle-audio] ${failures} 项失败`)
+  process.exit(1)
+}
+console.log('[vehicle-audio] 全部通过 —— 接应载具音色频谱/动态/节律/响度符合预期')

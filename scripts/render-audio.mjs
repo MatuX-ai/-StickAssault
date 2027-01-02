@@ -19,6 +19,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SFX_DEFS, MUSIC_DEF, MIX, SFX_NAMES, SFX_BOOST, SFX_BOOST_BY_NAME } from '../src/game/engine/AudioDefs.js'
+import { VEHICLE_ENGINES, VEHICLE_ENGINE_BY_TYPE, chopGain, softLimit } from '../src/game/engine/VehicleEngine.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -26,6 +27,10 @@ const OUT_DIR = path.resolve(ROOT, 'minigame/assets/audio')
 
 const SAMPLE_RATE = 22050
 const EPS = 0.0001
+
+// 载具声浪源级增益: 引擎体/啸叫/噪声的源电平较温和, 需要统一提升到与枪声
+// 可比的响度区间; 该值同时用于 Web 端 (见 Audio.js VEHICLE_GAIN), 两端一致。
+const VEHICLE_GAIN = 2.6
 
 // ---------------------------------------------------------------- 波形生成
 function wave(type, phase) {
@@ -40,7 +45,7 @@ function wave(type, phase) {
 }
 
 // 振荡器: 频率随时间指数变化 (与 Web Audio exponentialRampToValueAtTime 一致)
-function renderOsc(buf, startSample, durSec, type, freqFrom, freqTo, vol, whenSec = 0, sustain = false) {
+function renderOsc(buf, startSample, durSec, type, freqFrom, freqTo, vol, whenSec = 0, sustain = false, chop = null) {
   const start = Math.round(whenSec * SAMPLE_RATE)
   const n = Math.round(durSec * SAMPLE_RATE)
   let phase = 0
@@ -53,21 +58,24 @@ function renderOsc(buf, startSample, durSec, type, freqFrom, freqTo, vol, whenSe
     phase += f / SAMPLE_RATE
   let env
   if (sustain) {
-    // 循环声资源: 持续满幅 (仅首尾 12ms 淡入淡出防爆音), 避免每秒掉音量的脉冲感
-    const fade = Math.min(0.012, durSec * 0.1)
-    env = t < fade ? t / fade : (t > durSec - fade ? Math.max(0, (durSec - t) / fade) : 1)
+    // 循环声资源: 持续满幅。**不做首尾淡入淡出** —— 淡出会让循环接缝产生
+    // 明显断点 (每 1 秒"咯噔"一下)。接缝连续性由节律整周期保证:
+    // 每个节律周期的起点都是拍击峰值, 首尾自然衔接。
+    env = 1
   } else {
     const amp = Math.min(1, t / Math.min(0.004, durSec * 0.25))
     const hold = durSec * 0.38
     env = t < hold ? amp : Math.max(0, 1 - (t - hold) / Math.max(1e-5, durSec - hold))
   }
+  // 机械节律调制 (拍击包络): 与 Web 端 WaveShaper 同一数学定义
+  if (chop) env *= chopGain(t * chop.rate, chop.depth)
   buf[idx] += wave(type, phase) * vol * env
   }
 }
 
 // 噪声: 白噪 → 二阶滤波 (RBJ lowpass/highpass/bandpass, 对齐 Web Audio BiquadFilter)
 // 包络与 Audio.js noise() 一致: 快速起音 → 保持 25% → 线性衰减
-function renderNoise(buf, durSec, vol, filterFreq, whenSec = 0, seed = 12345, filterType = 'lowpass', q = 1, sustain = false) {
+function renderNoise(buf, durSec, vol, filterFreq, whenSec = 0, seed = 12345, filterType = 'lowpass', q = 1, sustain = false, chop = null) {
   const start = Math.round(whenSec * SAMPLE_RATE)
   const n = Math.round(durSec * SAMPLE_RATE)
   // 确定性伪随机 (避免每次渲染结果不同)
@@ -107,12 +115,13 @@ function renderNoise(buf, durSec, vol, filterFreq, whenSec = 0, seed = 12345, fi
     if (idx < 0 || idx >= buf.length) continue
     let env
     if (sustain) {
-      const fade = Math.min(0.012, durSec * 0.1)
-      env = t < fade ? t / fade : (t > durSec - fade ? Math.max(0, (durSec - t) / fade) : 1)
+      // 同上: 循环资源不做首尾淡入淡出, 接缝由节律整周期保证连续
+      env = 1
     } else {
       const amp = Math.min(1, t / Math.max(1e-5, attack))
       env = t < hold ? amp : Math.max(0, 1 - (t - hold) / Math.max(1e-5, durSec - hold))
     }
+    if (chop) env *= chopGain(t * chop.rate, chop.depth)
     buf[idx] += y * vol * env
   }
 }
@@ -135,16 +144,16 @@ function renderPlan(plan) {
   for (const s of plan) {
     switch (s.op) {
       case 'sweep':
-        renderOsc(buf, 0, s.dur, s.type, s.from, s.to, s.vol, s.when || 0, !!s.sustain)
+        renderOsc(buf, 0, s.dur, s.type, s.from, s.to, s.vol, s.when || 0, !!s.sustain, s.chop || null)
         break
       case 'tone':
-        renderOsc(buf, 0, s.dur, s.type, s.freq, s.freq, s.vol, s.when || 0)
+        renderOsc(buf, 0, s.dur, s.type, s.freq, s.freq, s.vol, s.when || 0, false, s.chop || null)
         break
       case 'sparkle':
         renderOsc(buf, 0, s.dur, 'triangle', s.freq, s.freq, s.vol, s.when || 0)
         break
       case 'noise':
-        renderNoise(buf, s.dur, s.vol, s.filter, s.when || 0, 12345, s.filterType || 'lowpass', s.q || 1, !!s.sustain)
+        renderNoise(buf, s.dur, s.vol, s.filter, s.when || 0, 12345, s.filterType || 'lowpass', s.q || 1, !!s.sustain, s.chop || null)
         break
       case 'notes':
         s.notes.forEach((f, i) => {
@@ -245,6 +254,56 @@ function renderMusic() {
   return buf
 }
 
+// ---------------------------------------------------------------- 接应载具引擎声
+//
+// 专用渲染 (不走通用 SFX_DEFS 计划): 需要机械节律包络 + 拍击瞬态 + 声呐提示,
+// 且要与 Web 端 VehicleEngine.js 的定义严格一致。
+// 关键: 循环时长 = 节律周期的整数倍, 接缝处相位连续, 循环播放无"咯噔"断点。
+function renderVehicleEngine(key) {
+  const spec = VEHICLE_ENGINES[key]
+  // 循环时长取"节律整周期", 保证: (1) 循环播放时节律不���裂; (2) 首尾相位连续。
+  const cycles = Math.max(1, Math.round(spec.chop.rate * spec.dur))
+  const rate = spec.chop.rate
+  const dur = cycles / rate
+  const chop = { rate, depth: spec.chop.depth }
+  // 缓冲区长度精确等于循环时长 (不多留尾巴): 否则尾部静音会与下一轮
+  // 的开头形成断点, 循环播放时每秒"咯噔"一下。
+  const n = Math.round(dur * SAMPLE_RATE)
+  const buf = new Float32Array(n)
+
+  // 引擎体 (受节律调制)
+  for (const layer of spec.body) {
+    renderOsc(buf, 0, dur, layer.type, layer.freq, layer.freq, layer.vol, 0, true, chop)
+  }
+  // 涡轮啸叫 / 空化声: 以较浅深度参与节律 (保留持续感, 但不掩盖机械拍击)
+  for (const layer of spec.whine) {
+    const wd = layer.chopDepth || 0
+    const wchop = wd > 0 ? { rate, depth: wd } : null
+    renderOsc(buf, 0, dur, layer.type, layer.freq, layer.freq, layer.vol, 0, true, wchop)
+  }
+  // 循环气流/水流噪声 (同样受节律调制: 否则持续的噪音会盖住机械拍击包络)
+  let seed = 9000
+  for (const nl of spec.noise) {
+    seed += 137
+    renderNoise(buf, dur, nl.vol, nl.freq, 0, seed, nl.type || 'lowpass', nl.q || 1, true, chop)
+  }
+  // 叶片拍击瞬态: 每个节律周期开头叠一记短促带通噪声
+  if (spec.slap) {
+    const slapLen = Math.min(dur, spec.slap.decay * 6)
+    for (let c = 0; c < cycles; c++) {
+      const at = c / rate
+      if (at >= dur) break
+      renderNoise(buf, slapLen, spec.slap.vol, spec.slap.freq, at, 4200 + c, 'bandpass', spec.slap.q, false, null)
+    }
+  }
+  // 声呐 ping (潜艇识别度): 每次循环中段一记
+  if (spec.ping) {
+    renderOsc(buf, 0, spec.ping.decay * 3, 'sine', spec.ping.freq, spec.ping.freq * 0.82,
+      spec.ping.vol, spec.ping.at, false, null)
+  }
+  return buf
+}
+
 // ---------------------------------------------------------------- 主流程
 function main() {
   const checkOnly = process.argv.includes('--check')
@@ -271,16 +330,29 @@ function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true })
   const report = []
 
+  const VEHICLE_RENDER = {
+    vehicleHelicopter: 'helicopter',
+    vehicleSubmarine: 'submarine',
+    vehicleWalker: 'walker'
+  }
   for (const name of SFX_NAMES) {
-    const samples = renderPlan(SFX_DEFS[name])
-    // 与 Web 端音效总线对齐: 3x 推动 + tanh 软饱和 (爆炸按 AudioDefs 的 per-name 系数额外提升)
-    const isVehicle = ['vehicleHelicopter', 'vehicleSubmarine', 'vehicleWalker'].includes(name)
-    const drive = SFX_BOOST * (SFX_BOOST_BY_NAME[name] || 1) * (isVehicle ? 1.25 : 1)
+    const isVehicle = !!VEHICLE_RENDER[name]
+    const samples = isVehicle
+      ? renderVehicleEngine(VEHICLE_RENDER[name])
+      : renderPlan(SFX_DEFS[name])
+    // 与 Web 端音效总线对齐: 3x 推动 + 软饱和 (爆炸按 AudioDefs 的 per-name 系数额外提升)
+    // 载具声浪不做 SFX_BOOST 推动: 3x 推动会把信号推过软限幅 knee,
+    // 机械拍击的动态被压平 (且 Web 端没有这层推动, 两端会不一致)。
+    // 载具音量改由 VEHICLE_GAIN 源级增益 + 总线增益决定, 保证两端表现完全相同。
+    const drive = isVehicle ? VEHICLE_GAIN : SFX_BOOST * (SFX_BOOST_BY_NAME[name] || 1)
     for (let i = 0; i < samples.length; i++) {
       const x = samples[i] * drive
-      samples[i] = Math.tanh(x * 1.6) / Math.tanh(1.6)
+      // 载具声浪用"低电平线性"的软限幅 (保住机械拍击的瞬态冲击),
+      // 其余音效沿用 tanh 软饱和
+      samples[i] = isVehicle ? softLimit(x) : Math.tanh(x * 1.6) / Math.tanh(1.6)
     }
-    normalize(samples, 0.95)
+    // 载具声浪不做归一化压顶: 保留拍击瞬态的冲击力 (归一化会把峰值压平)
+    if (!isVehicle) normalize(samples, 0.95)
     applyGain(samples, MIX.master * MIX.sfxBus)
     const wav = encodeWav(samples)
     const file = path.join(OUT_DIR, `${name}.wav`)
