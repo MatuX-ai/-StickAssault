@@ -543,8 +543,11 @@ export class AudioSystem {
         oscs.push(lfo)
       }
       chop.connect(gain)
-      // 引擎体: 基频 + 中频谐波 (受节律调制 -> 活塞行程 / 叶片拍击的打击感)
-      for (const layer of spec.body) mkOsc(layer.freq, layer.type, layer.vol, chop)
+      // 引擎体: 受节律调制的层 (机械感来源) + 稳定泛音层 (chop: false)
+      for (const layer of spec.body) {
+        if (layer.chop === false) mkOsc(layer.freq, layer.type, layer.vol, gain)
+        else mkOsc(layer.freq, layer.type, layer.vol, chop)
+      }
       // 涡轮啸叫 / 空化声: 以较浅深度参与节律 (保留持续感, 但不掩盖机械拍击)
       for (const layer of spec.whine) {
         const wd = layer.chopDepth || 0
@@ -573,7 +576,9 @@ export class AudioSystem {
         wchop.connect(gain)
         mkOsc(layer.freq, layer.type, layer.vol, wchop)
       }
-      // 循环气流/水流噪声 (高频为主, 保证手机可听)
+      // 循环气流/水流噪声
+      // **默认不接 chop**: 被斩波调制的宽带噪声会变成"周期性嘶-嘶脉冲",
+      // 听感是电流而不是气流。spec 显式声明 chop: true 才参与调制。
       const sr = ctx.sampleRate || 44100
       const buf = ctx.createBuffer(1, Math.floor(sr), sr)
       const data = buf.getChannelData(0)
@@ -590,7 +595,7 @@ export class AudioSystem {
         nGain.gain.value = nl.vol
         src.connect(filter)
         filter.connect(nGain)
-        nGain.connect(chop)
+        nGain.connect(nl.chop === true ? chop : gain)
         src.start()
         sources.push(src)
       }

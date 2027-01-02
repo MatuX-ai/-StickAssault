@@ -38,72 +38,89 @@ export function buildChopCurve(depth, n = 1024) {
 }
 
 export const VEHICLE_ENGINES = {
-  // 救援直升机: 旋翼 5Hz 拍击 (真实叶片通过率) + 涡轮啸叫 + 高频下洗气流
-  // 配比要点: 持续啸叫必须明显弱于受节律调制的引擎体, 否则会盖住机械节律,
-  // 听感就变成"糊的持续嗡鸣"而不是"有节奏的引擎"
+  // === 接应载具引擎声 (音色真源) ===
+  //
+  // 踩过的坑与结论 (三轮调音):
+  //   1. **禁止 2kHz 以上宽带噪声** —— 那是电弧/电流的典型频段, 听感就是"电流声";
+  //      气流一律低通压到 1200Hz 以下。
+  //   2. **噪声不要深度参与 chop 调制** —— 被斩波调制的宽带噪声会变成
+  //      "周期性嘶-嘶脉冲", 听感仍是电流。噪声只做很浅的调制 (≤0.3)。
+  //   3. **机械感来自中频共振体 (250~520Hz) 被拍击**, 不是来自低频, 也不是
+  //      来自高频噪声 —— 低频段的包络起伏人耳几乎感知不到, 中频段才"有劲"。
+  //   4. **节律速率要落在"能听出快慢"的范围** (5~15Hz): 太快 (>18Hz) 变成颤音,
+  //      太慢 (<4Hz) 变成脉冲。
+  //   5. **主体不能压在 20~120Hz** —— 手机小喇叭还原不了, 会变成"闷嗡"。
+  //
+  // 直升机: 旋翼 12Hz 叶片拍击 + 机体共振 + 柔和涡轮
   helicopter: {
     dur: 1.0,
-    chop: { rate: 5, depth: 0.86 },
+    chop: { rate: 12, depth: 0.86 },
     body: [
-      { freq: 156, type: 'sawtooth', vol: 0.28 },
-      { freq: 312, type: 'square', vol: 0.16 },
-      { freq: 468, type: 'triangle', vol: 0.08 },
-      { freq: 78, type: 'triangle', vol: 0.10 }
+      // 中频共振体 (受强节律调制 -> 叶片拍击的"有劲"起伏)
+      { freq: 262, type: 'sawtooth', vol: 0.24 },
+      { freq: 349, type: 'square', vol: 0.14 },
+      { freq: 523, type: 'triangle', vol: 0.09 },
+      // 低频重量感 (少量, 浅调制)
+      { freq: 131, type: 'triangle', vol: 0.11, chopDepth: 0.35 }
     ],
     whine: [
-      // whineChop: 啸叫层参与节律的深度 (低于引擎体, 保留涡轮的持续感)
-      { freq: 1420, type: 'sawtooth', vol: 0.19, chopDepth: 0.35 },
-      { freq: 2130, type: 'sawtooth', vol: 0.09, chopDepth: 0.35 }
+      // 涡轮体: 三角波柔和, 浅调制 (避免尖锐锯齿带来的电流感)
+      { freq: 784, type: 'triangle', vol: 0.10, chopDepth: 0.15 },
+      { freq: 1046, type: 'triangle', vol: 0.05, chopDepth: 0.15 }
     ],
     noise: [
-      { freq: 2700, type: 'bandpass', q: 0.7, vol: 0.30 },
-      { freq: 900, type: 'lowpass', vol: 0.12 }
+      // 下洗气流: 低通压住, 浅调制
+      { freq: 700, type: 'lowpass', vol: 0.15, chopDepth: 0.25 },
+      { freq: 1100, type: 'lowpass', vol: 0.04, chopDepth: 0.25 }
     ],
-    // 叶片拍击瞬态 (离线端叠加, 让"啪"更突出)
-    slap: { freq: 1150, q: 0.9, vol: 0.34, decay: 0.05 }
+    // 叶片拍击瞬态: 闷区, 避免电弧感
+    slap: { freq: 950, q: 0.8, vol: 0.24, decay: 0.022 }
   },
-  // 深潜艇: 螺旋桨 2Hz 慢涌 + 水中空化 + 声呐提示音
-  // 潜艇靠"水下空化闷响 + 声呐 ping"识别, 主体放在 240~900Hz
+  // 深潜艇: 螺旋桨 5Hz 慢涌 + 船体共振 + 声呐提示音
   submarine: {
     dur: 1.0,
-    chop: { rate: 2, depth: 0.74 },
+    chop: { rate: 5, depth: 0.72 },
     body: [
-      { freq: 240, type: 'sawtooth', vol: 0.20 },
-      { freq: 360, type: 'square', vol: 0.10 },
-      { freq: 128, type: 'triangle', vol: 0.17 },
-      { freq: 64, type: 'sine', vol: 0.15 }
+      // 潜艇走"水下低频涌动"路线 (与直升机的高频拍击明确区分)
+      { freq: 147, type: 'sawtooth', vol: 0.17 },
+      { freq: 220, type: 'triangle', vol: 0.14 },
+      { freq: 294, type: 'square', vol: 0.10 },
+      { freq: 74, type: 'sine', vol: 0.13 }
     ],
     whine: [
-      { freq: 460, type: 'triangle', vol: 0.13, chopDepth: 0.4 },
-      { freq: 900, type: 'sine', vol: 0.09, chopDepth: 0.4 }
+      // 水下空化 (中频, 比柴油机柔和、比直升机低沉)
+      { freq: 370, type: 'triangle', vol: 0.09, chopDepth: 0.18 },
+      { freq: 554, type: 'sine', vol: 0.05, chopDepth: 0.18 }
     ],
     noise: [
-      { freq: 820, type: 'bandpass', q: 0.8, vol: 0.30 },
-      { freq: 190, type: 'lowpass', vol: 0.13 }
+      { freq: 620, type: 'lowpass', vol: 0.15, chopDepth: 0.22 },
+      { freq: 1050, type: 'lowpass', vol: 0.03, chopDepth: 0.22 }
     ],
-    slap: { freq: 620, q: 1.1, vol: 0.16, decay: 0.08 },
+    slap: { freq: 520, q: 1.0, vol: 0.18, decay: 0.05 },
     // 声呐 ping (水下识别度, 每次循环一次)
-    ping: { freq: 1180, vol: 0.24, decay: 0.16, at: 0.5 }
+    ping: { freq: 1180, vol: 0.20, decay: 0.16, at: 0.5 }
   },
-  // 步行战车: 柴油机 9Hz 活塞行程 + 排气管嘶声 + 金属敲击
-  // 主体放在 176~352Hz (活塞), 620/1240Hz 为排气泛音
+  // 步行战车: 柴油机 14Hz 活塞行程 + 排气轰鸣 + 金属敲击
   walker: {
     dur: 1.0,
-    chop: { rate: 9, depth: 0.90 },
+    chop: { rate: 14, depth: 0.88 },
     body: [
-      { freq: 176, type: 'sawtooth', vol: 0.26 },
-      { freq: 352, type: 'triangle', vol: 0.13 },
-      { freq: 88, type: 'square', vol: 0.13 }
+      // 活塞中频体 (柴油机的"哒哒"感)
+      { freq: 233, type: 'sawtooth', vol: 0.20 },
+      { freq: 349, type: 'square', vol: 0.15 },
+      { freq: 466, type: 'triangle', vol: 0.09 },
+      { freq: 116, type: 'square', vol: 0.09, chopDepth: 0.35 }
     ],
     whine: [
-      { freq: 620, type: 'sawtooth', vol: 0.16, chopDepth: 0.3 },
-      { freq: 1240, type: 'square', vol: 0.08, chopDepth: 0.3 }
+      { freq: 660, type: 'triangle', vol: 0.09, chopDepth: 0.22 },
+      { freq: 880, type: 'triangle', vol: 0.05, chopDepth: 0.22 }
     ],
     noise: [
-      { freq: 2100, type: 'bandpass', q: 0.9, vol: 0.27 },
-      { freq: 360, type: 'lowpass', vol: 0.15 }
+      // 排气低频轰鸣 + 粗糙感
+      { freq: 620, type: 'lowpass', vol: 0.17, chopDepth: 0.26 },
+      { freq: 1000, type: 'lowpass', vol: 0.05, chopDepth: 0.26 }
     ],
-    slap: { freq: 1500, q: 1.0, vol: 0.32, decay: 0.045 }
+    slap: { freq: 780, q: 0.9, vol: 0.28, decay: 0.02 }
   }
 }
 

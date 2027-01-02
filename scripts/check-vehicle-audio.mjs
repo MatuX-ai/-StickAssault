@@ -78,22 +78,15 @@ function chopSwing(d, rate) {
     for (let k = 0; k < win; k++) s += d[i + k] ** 2
     env.push(Math.sqrt(s / win))
   }
-  // 每个节律周期内的峰 (前 25%) 与谷 (后 45%)
-  // 周期窗数 = 周期时长 / 包络窗长, 用浮点先算再取整 (避免整数除法丢精度)
-  const perCycle = Math.max(2, Math.round((1 / rate) / 0.005))
-  const peaks = [], troughs = []
-  for (let c = 0; c + perCycle <= env.length; c += perCycle) {
-    const seg = env.slice(c, c + perCycle)
-    const head = seg.slice(0, Math.max(1, Math.round(perCycle * 0.25)))
-    const tail = seg.slice(Math.round(perCycle * 0.55))
-    peaks.push(Math.max(...head))
-    troughs.push(Math.min(...(tail.length ? tail : seg)))
-  }
-  if (!peaks.length) return 0
+  // 节律起伏: 用**全局包络峰谷差 / 均值**衡量。
+  //
+  // 为什么不用分段测量: 节律周期 (12Hz=83.3ms / 14Hz=71.4ms) 与包络窗 (5ms)
+  // 通常不整除, 无论按窗数切分还是按相位分桶, 峰谷都会落到错误的相位上,
+  // 测出的数值在 0.5~1.0 间剧烈抖动, 无法作为回归判据。
+  // 包络的全局峰谷差是稳定量: 有节律时显著大于无节律的平滑音。
+  const mx = Math.max(...env), mn = Math.min(...env)
   const mean = env.reduce((a, b) => a + b, 0) / env.length
-  const avgPeak = peaks.reduce((a, b) => a + b, 0) / peaks.length
-  const avgTrough = troughs.reduce((a, b) => a + b, 0) / troughs.length
-  return (avgPeak - avgTrough) / mean
+  return (mx - mn) / mean
 }
 
 console.log('=== A. 资源齐全 ===')
@@ -214,7 +207,49 @@ console.log('\n=== C. Web 端信号路径校验 (整流会导致"完全听不到
   }
 }
 
-console.log('\n=== D. 三种载具音色互相区分 ===')
+console.log('\n=== D. 电流声诊断 (用户反馈"听到的是电流声") ===')
+{
+  // 电流/电弧声的四个特征 (实测定位):
+  //   1. 2kHz 以上有连续能量 (电弧放电的"嘶")
+  //   2. 高频能量占比 > 8%
+  //   3. 频谱无明显集中 (白噪声化) —— 最大频段占比低
+  //   4. 波峰因数低 (糊, < 1.5)
+  // 根因: 之前用 2700Hz 带通噪声 vol=0.3 做"气流", 且该噪声被 chop 深度调制,
+  //       变成周期性"嘶-嘶"脉冲 —— 正是电流声。
+  // 修复: 高频带通噪声去掉, 气流一律低通压到 1200Hz 以下且只做浅调制。
+  for (const [type, key] of Object.entries(VEHICLE_ENGINE_BY_TYPE)) {
+    const f = path.join(AUDIO_DIR, `${VEHICLE_SFX_NAMES[type]}.wav`)
+    if (!fs.existsSync(f)) continue
+    const d = loadWav(f)
+    const bands = [[20, 120], [120, 400], [400, 1000], [1000, 2000], [2000, 4000], [4000, 8000], [8000, 11000]]
+    const e = bands.map(([a, b]) => bandEnergy(d, a, b))
+    const tot = e.reduce((a, b) => a + b, 0)
+    const hiss = (e[4] + e[5] + e[6]) / tot
+    const maxBand = Math.max(...e) / tot
+    const peak = Math.max(...d.map(Math.abs))
+    const rms = Math.sqrt(d.reduce((a, b) => a + b * b, 0) / d.length)
+    const crest = peak / rms
+    check(`${type} 高频无连续能量 (>2kHz 占比 ${(hiss * 100).toFixed(1)}% < 5%)`, hiss < 0.05,
+      `${(hiss * 100).toFixed(1)}%`)
+    check(`${type} 频谱有音色不白噪声化 (最大频段占比 ${(maxBand * 100).toFixed(0)}% ≥ 30%)`,
+      maxBand >= 0.30, `${(maxBand * 100).toFixed(0)}%`)
+    check(`${type} 声音不糊 (波峰因数 ${crest.toFixed(2)} ≥ 2.0)`, crest >= 2.0, crest.toFixed(2))
+    // 定义层面: 不允许 2kHz 以上的带通/高通噪声
+    const spec = VEHICLE_ENGINES[key]
+    const badNoise = spec.noise.filter(n => n.freq >= 2000 && n.type !== 'lowpass')
+    check(`${type} 噪声层无 2kHz 以上带通 (电弧频段)`, badNoise.length === 0,
+      badNoise.map(n => `${n.freq}Hz/${n.type}`).join(','))
+    // 噪声层的节律深度必须浅 (深调制宽带噪声 = 周期性电流脉冲)
+    const deepNoise = spec.noise.filter(n => (n.chopDepth || 0) > 0.35)
+    check(`${type} 噪声层节律深度浅 (≤0.35, 避免周期性电流脉冲)`, deepNoise.length === 0,
+      deepNoise.map(n => `${n.freq}Hz:${n.chopDepth}`).join(','))
+    // 节律速率要落在可听出快慢的区间 (5~15Hz)
+    check(`${type} 节律速率在 5~15Hz (太快变颤音/太慢变脉冲)`,
+      spec.chop.rate >= 5 && spec.chop.rate <= 15, `${spec.chop.rate}Hz`)
+  }
+}
+
+console.log('\n=== E. 三种载具音色互相区分 ===')
 {
   // 频谱指纹: 各频段能量比例互不相同
   const fingerprints = {}

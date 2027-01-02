@@ -271,9 +271,12 @@ function renderVehicleEngine(key) {
   const n = Math.round(dur * SAMPLE_RATE)
   const buf = new Float32Array(n)
 
-  // 引擎体 (受节律调制)
+  // 引擎体: 每层可用 chopDepth 指定自己的节律深度
+  // (chopDepth 未给 = 跟随全局 chop; 0 = 完全不调制)
   for (const layer of spec.body) {
-    renderOsc(buf, 0, dur, layer.type, layer.freq, layer.freq, layer.vol, 0, true, chop)
+    const lChop = layer.chopDepth === undefined ? chop
+      : (layer.chopDepth > 0 ? { rate, depth: layer.chopDepth } : null)
+    renderOsc(buf, 0, dur, layer.type, layer.freq, layer.freq, layer.vol, 0, true, lChop)
   }
   // 涡轮啸叫 / 空化声: 以较浅深度参与节律 (保留持续感, 但不掩盖机械拍击)
   for (const layer of spec.whine) {
@@ -281,11 +284,15 @@ function renderVehicleEngine(key) {
     const wchop = wd > 0 ? { rate, depth: wd } : null
     renderOsc(buf, 0, dur, layer.type, layer.freq, layer.freq, layer.vol, 0, true, wchop)
   }
-  // 循环气流/水流噪声 (同样受节律调制: 否则持续的噪音会盖住机械拍击包络)
+  // 循环气流/水流噪声
+  // **默认不做节律调制**: 被斩波调制的宽带噪声会变成"周期性嘶-嘶脉冲",
+  // 听感是电流/电弧而不是气流。需要参与调制时由 spec 显式声明 chop: true。
   let seed = 9000
   for (const nl of spec.noise) {
     seed += 137
-    renderNoise(buf, dur, nl.vol, nl.freq, 0, seed, nl.type || 'lowpass', nl.q || 1, true, chop)
+    const nlChop = nl.chopDepth === undefined ? (nl.chop === true ? chop : null)
+      : (nl.chopDepth > 0 ? { rate, depth: nl.chopDepth } : null)
+    renderNoise(buf, dur, nl.vol, nl.freq, 0, seed, nl.type || 'lowpass', nl.q || 1, true, nlChop)
   }
   // 叶片拍击瞬态: 每个节律周期开头叠一记短促带通噪声
   if (spec.slap) {

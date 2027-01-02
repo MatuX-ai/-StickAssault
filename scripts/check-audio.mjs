@@ -405,8 +405,9 @@ async function main() {
         const freqs = [...spec.body, ...spec.whine].map(l => l.freq).sort((a, b) => a - b)
         const median = freqs[Math.floor(freqs.length / 2)]
         if (median < 150) { okMobile = false; detail.push(`${k} median=${median}`) }
-        // 节律深度必须够大 (>=0.5) 才有打击感, 且速率在 2~12Hz (真实叶片/活塞通过率)
-        if (spec.chop.depth < 0.5 || spec.chop.rate < 2 || spec.chop.rate > 12) {
+        // 节律深度必须够大 (>=0.5) 才有打击感, 且速率在 5~15Hz
+        // (真实叶片/活塞通过率; >18Hz 变颤音, <4Hz 变脉冲)
+        if (spec.chop.depth < 0.5 || spec.chop.rate < 5 || spec.chop.rate > 15) {
           okChop = false; detail.push(`${k} chop=${spec.chop.rate}Hz/${spec.chop.depth}`)
         }
         // 拍击包络: 峰值 1.0, 谷值 = 1-depth, 且必须单调衰减
@@ -421,7 +422,7 @@ async function main() {
         }
       }
       check('载具音色频谱重心在手机可还原区间 (主体中位频率 ≥ 150Hz)', okMobile, detail.join(' '))
-      check('载具节律为机械拍击 (深度 ≥0.5, 速率 2~12Hz, 包络与 Web 曲线同向)', okChop, detail.join(' '))
+      check('载具节律为机械拍击 (深度 ≥0.5, 速率 5~15Hz, 包络与 Web 曲线同向)', okChop, detail.join(' '))
       // 三种载具节律速率必须互相区分 (听感上不能是一个声音)
       const rates = keys.map(k => VEHICLE_ENGINES[k].chop.rate)
       check('三种载具节律速率互相区分', new Set(rates).size === 3, rates.join(','))
